@@ -5,6 +5,7 @@ import { groupOf, railFor, screenDef, screenHref, setSettingsOpen, settingsOpen,
 import { Chip } from '@/components/ui/chip'
 import { cn } from '@/lib/utils'
 import { follow, labelClass, monogram, tileClass } from './railStyles'
+import { VersionMark } from './VersionMark'
 import { txt } from '@/i18n'
 
 const T = txt.components.rail
@@ -66,7 +67,7 @@ function RailGroup({ item, screen, go }: { item: Extract<RailItem, { kind: 'grou
 /**
  * The app's navigation on desktop (DESIGN.md §2, after nfl-fantasy's rail): a 72 px dark rail, the household's
  * monogram on top, one icon-over-label tile per screen (Payments only while the household's switch is on), the open
- * screen's tile in lime, and the Settings group that folds Household, Data and the Guide. The `dark` class makes the rail a dark scope of its own on the light pages.
+ * screen's tile in lime, the Settings group that folds Household, Data and the Guide, and the app's version at the foot. The `dark` class makes the rail a dark scope of its own on the light pages.
  * Phones get the bottom tabs instead.
  */
 export const AppRail = memo(function AppRail({ householdName }: { householdName?: string }) {
@@ -88,6 +89,8 @@ export const AppRail = memo(function AppRail({ householdName }: { householdName?
       {railFor({ payments }).map((it) => (it.kind === 'page'
         ? <RailLink key={it.key} item={screenDef(it.key)} active={screen === it.key} go={go} />
         : <RailGroup key={it.key} item={it} screen={screen} go={go} />))}
+      {/* the foot of the rail: the app's version, and "What's new" behind it */}
+      <VersionMark className="mt-auto text-white/60 hover:text-white" />
     </nav>
   )
 })

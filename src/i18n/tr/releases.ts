@@ -1,0 +1,110 @@
+import type { Messages } from '../en'
+
+/** "Yenilikler" (DESIGN.md §14): ekrandaki sürümün ve her sürümün sözleri. Denetimler ekrandaki Türkçe adlarıyla anılır. */
+export const releases: Messages['releases'] = {
+  title: 'Yenilikler',
+  lead: 'Casa Papel\'in her sürümünün ne eklediği; en yenisi en üstte.',
+  open: (version) => `Sürüm ${version}: yenilikler`,
+  updated: 'Son baktığından beri güncellendi',
+  thisVersion: 'bu sürüm',
+  notes: {
+    '1.10.0': {
+      title: 'Sürüm ve yenilikler',
+      items: [
+        'Uygulama hangi sürüm olduğunu söyler: bilgisayarda kenar çubuğunun altında, telefonda Ayarlar sayfalarının altında.',
+        'Bu liste için sürüme bas: her sürümün ne eklediği, en yenisi en üstte.',
+        'Sürümün yanındaki nokta, uygulamanın son baktığından beri kendini güncellediğini söyler.',
+      ],
+    },
+    '1.9.0': {
+      title: 'Tahmin demedikçe kesin',
+      items: [
+        'Her yeni satır kesindir. Yalnızca tahmin ettiklerini işaretle: "Ne kadar kesin" altında "Tahmin" ya da satır menüsünde "Yeni değerleri tahmin say".',
+        'Tekrarlayan bir kalemde yeni bir "Ne kadar kesin" seçimi "Yalnızca bu ay" ya da "Bu ay ve sonrası" diye sorar ve sonraki aylar onu korur.',
+        'İşaret, tutarın ne kadar kesin olduğunu hatırlar: kaldırınca tutar eskisi gibi olur.',
+        'Yalnızca varsayılan öyle olduğu için tahmin sayılan satırlar, içinde bulunulan aydan itibaren kesin oldu.',
+      ],
+    },
+    '1.8.1': {
+      title: 'Ekranlar arasında tek ay',
+      items: [
+        'Bilanço ve Ödemeler arasında geçerken seçtiğin ay yerinde kalır.',
+        'Tablo\'daki "Bilanço\'da aç" da o ayı belirler.',
+      ],
+    },
+    '1.8.0': {
+      title: 'Türkçe',
+      items: [
+        'Uygulamanın tamamı İngilizcenin yanında Türkçe de konuşur: her ekran, Kılavuz ve demo hane.',
+        'Dil her cihaz için ayrı seçilir: karşılama ekranında ve Veriler altında.',
+      ],
+    },
+    '1.7.0': {
+      title: 'Kredi kartları birer borçtur',
+      items: [
+        'Kredi kartı, kredi gibi bir borçtur: ödemesi borcu azaltır.',
+        'Kartla aldığın şey diğerleri gibi bir giderdir; kartla ödendiğini "Ödeme yöntemi" söyler.',
+        'Ayda bir, ekstrenin borç dediğini yaz; o zamana kadar kart "ekstreyle karşılaştırılmadı" der.',
+      ],
+    },
+    '1.6.0': {
+      title: 'Ödemeler',
+      items: [
+        'Hane altında "Ödemeleri güne ve yönteme göre planla" ile açılan yeni bir sayfa: bir ayda çıkan her şey, gün gün.',
+        'Ödeme yöntemleri, her tutarda "Ödeme günü" ve "Ödeme yöntemi"; bütün bir satır için "Olağan ödeme…".',
+        'İçinde bulunulan ayda önce gecikenler, sonra bugün, sonra gelecek olanlar durur; oradaki işaret Bilanço\'nun işaretidir.',
+        'Gün ve yöntem birer etikettir: hiçbir rakamı oynatmaz.',
+      ],
+    },
+    '1.5.0': {
+      title: 'Grafikler',
+      items: [
+        'Grafiklerden oluşan bir sayfa: aylar boyunca net varlık, gelir, giderler, hesaplar ve borçlar.',
+        'Plan, olanın yanında noktalı çizgiyle durur; hedefler de grafiğin üstündedir.',
+        'Grafikler planın 3, 5 ya da 10 yıl ötesine bakabilir.',
+      ],
+    },
+    '1.4.0': {
+      title: 'Tek ana hesap',
+      items: [
+        'Ayı tek bir ana hesap öder; diğer vadesiz hesapların kendi bakiyesi vardır.',
+        'Geçmiş bir aya uzanan değişiklik önce sorar ve ayları adıyla söyler.',
+        'Bir yatırımın büyümesi bir aydan itibaren değişebilir.',
+      ],
+    },
+    '1.3.0': {
+      title: 'Para birimleri',
+      items: [
+        'On beş para birimi; resmî kurlar güncel tutulur ve gelecek aylar için bir öngörü vardır.',
+        'Kaydettiğin bir dönüşüm olduğu gibi saklanır: iki para birimindeki tutar ve kur.',
+        'Bir sanal hesap, bağlı olduğu birikim hesabının para biriminde tutulur.',
+      ],
+    },
+    '1.2.0': {
+      title: 'Hiçbir ay kapatılmaz',
+      items: [
+        'Aylar artık kapatılmaz: geçmiş bir ay "geçmiş" der ve yine de değiştirilebilir.',
+        '"Bakiyeler…" her hesabın gerçekte ne tuttuğunu sorar ve bütün ayı tamam sayabilir.',
+        'Bilanço\'nun üstündeki ay şeridi, ayın değiştirildiği yerdir.',
+        'Bir tutarın bir aydan itibaren geçerli olduğu her yerde "Bu ay ve sonrası"; sonraki ayların tuttuğunun yerini alır.',
+      ],
+    },
+    '1.1.0': {
+      title: 'Hesaplar düzenli',
+      items: [
+        'Varlıklar türlerine göre başlıklar altında durur; nakit de kendi başına bir varlıktır.',
+        'Bir gider herhangi bir hesaptan çıkabilir: "Nereden çıkar".',
+        'Tutar alanları toplam alır: "1200+150-30" yaz.',
+        'Bir hesap için "Net varlığın dışında tut", harçlık için "Nereye yatar".',
+      ],
+    },
+    '1.0.0': {
+      title: 'Bilanço',
+      items: [
+        'Bilanço ilk ekrandır: bir ayda giren paranın yanında çıkan para, sahip olduklarının yanında borçların.',
+        'Yeni bir hane sayfanın üstünde adım adım kurulur; olağan satırlar için öneriler vardır.',
+        'Her satırın tek bir penceresi vardır: tutarı, ne kadar kesin olduğu ve nasıl tekrarladığı.',
+      ],
+    },
+  },
+}

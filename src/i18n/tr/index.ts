@@ -19,6 +19,7 @@ import { names } from './names'
 import { past } from './past'
 import { payments } from './payments'
 import { recurring } from './recurring'
+import { releases } from './releases'
 import { remove } from './remove'
 import { rules } from './rules'
 import { setup } from './setup'
@@ -31,4 +32,4 @@ import { trends } from './trends'
  * Every text the app shows, in Turkish (DESIGN.md §13 has the words it uses). A part that is still imported from
  * `../en` has not been written yet; the Guide's topics stay English until they are.
  */
-export const tr: Messages = { app, common, components, data, demo, engine, errors, goals, grid, guide, help, home, household, impact, main, model, names, past, payments, recurring, remove, rules, setup, statement, store, sync, trends }
+export const tr: Messages = { app, common, components, data, demo, engine, errors, goals, grid, guide, help, home, household, impact, main, model, names, past, payments, recurring, releases, remove, rules, setup, statement, store, sync, trends }

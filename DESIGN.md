@@ -52,7 +52,7 @@ Payments frame   full width, space-y-4 under the sticky header: grid grid-cols-1
   it and `getByRole('link', { name: 'Household' })` stays unambiguous), then one tile per screen: a 40 × 30 `rounded-lg` tile holding a 20 px lucide icon over a `text-[10px] font-semibold`
   label. The open screen's tile is `bg-primary text-primary-foreground` with `aria-current="page"`; the others are
   `text-white/70`, hover `bg-white/10`. Items are real links (`?screen=…`, every other parameter kept, so `?demo=1`
-  survives); a plain click opens in place, Cmd-click opens a tab. The rail's order is `RAIL`: Statement, Grid, Payments
+  survives); a plain click opens in place, Cmd-click opens a tab. The app's version is the rail's foot (§14). The rail's order is `RAIL`: Statement, Grid, Payments
   (§12; only while the household's switch is on, `railFor`), Trends (§11), then
   **Settings**, a group after nfl-fantasy's Research: a `<button aria-expanded aria-controls="rail-settings">` tile with a
   caret in its label, and when unfolded a `role="group"` block on `bg-white/5` holding its pages Household, Data and Guide
@@ -1471,3 +1471,27 @@ whichever device wrote it. Nothing is stored for this; a name is compared.
 
 `tests/i18n/turkish.test.ts` holds the Turkish catalogue to this: the same texts as the English one, the rules of
 the (i) texts (360 characters), no sentence left in English, and the core words.
+
+## 14. The version and "What's new"
+
+- **One list** (`src/app/releases.ts`): `RELEASES`, newest first, each a version (`1.10.0`) and the day it went live;
+  `APP_VERSION` is the first. Shown as `v1.10.0` (`versionLabel`). A new feature raises the middle number, a smaller
+  change or a fix the last. The words are in the catalogue (`src/i18n/<lang>/releases.ts`, `notes` keyed by
+  version): a title of at most 40 characters and two to five short sentences, written for the people who use the app
+  (what they can do now, the controls by the names the screens give them), never a commit log.
+  `tests/app/releases.test.ts` holds it together: `package.json` and the lock file say `APP_VERSION`, the list runs
+  from the newest to the oldest, and every release has its words in both languages and no words are without a release.
+- **A change someone would notice adds its release in the same commit**: the list, both catalogues, `package.json`
+  and the lock file. A change nobody sees (tests, docs, a refactor) gets no number.
+- **The version on screen** (`src/components/VersionMark.tsx`): a quiet `text-[10px] font-medium tabular-nums` button,
+  named `Version v1.10.0: what's new`. On a computer it is the foot of the rail (`mt-auto`, `text-white/60`, hover
+  white), on every screen. A phone has no rail: one centred muted line `Casa Papel v1.10.0` stands under the Settings
+  pages (Household, Data, the Guide) and the welcome screen (`App.tsx`, `md:hidden`).
+- **The dot**: a 6 px lime disc after the version while this device last opened the list on an older version
+  (`version.seen` in the device's prefs; `hasUnseenVersion`). Opening the list clears it. A device that never opened
+  the list is told nothing: it remembers the version it runs, so a new household starts without a dot and sees one
+  after the next update.
+- **The dialog** (`src/features/releases/WhatsNewDialog.tsx`, `sm:max-w-lg`): `What's new` over one muted sentence,
+  then the releases as an ordered list: a `text-xs` muted line with the version in ink, the day in the page's
+  language (`1 Dec 2026`) and an emerald chip `this version` on the one the device runs; the title (`h3 text-sm
+  font-semibold`); the lines as a `text-xs` muted bulleted list. No footer: the close button and Escape close it.
