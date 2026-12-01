@@ -84,7 +84,11 @@ test.describe('a browser that speaks Turkish', () => {
     await expect(moneyOut).toContainText('₺12.000,00')
     // the names it wrote stay Turkish; the rows this device offers are English and are filed under the Turkish category
     await page.getByRole('button', { name: 'Leave setup' }).click()
-    await page.getByRole('button', { name: 'Suggestions', exact: true }).click()
+    // once setup is left: until then the suggestions still show, and the press would put them away
+    await expect(page.getByTestId('setup-guide')).toHaveCount(0)
+    const suggestions = page.getByRole('button', { name: 'Suggestions', exact: true })
+    await expect(suggestions).toHaveAttribute('aria-pressed', 'false')
+    await suggestions.click()
     const housing = page.getByRole('group', { name: 'Suggestions for Konut' })
     await expect(housing.locator('[data-suggestion]').first()).toHaveText(/^Daire – Utilities/)
     await expect(page.locator('[data-suggestion]').filter({ hasText: 'Rent or mortgage' })).toHaveCount(0)
