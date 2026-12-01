@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { useStore } from '@/app/store'
 import { useStoreVersion } from '@/app/useStoreVersion'
 import { SyncIndicator } from '@/features/sync/SyncIndicator'
+import { VersionMark } from './VersionMark'
 import { txt } from '@/i18n'
 
 const T = txt.components.header
@@ -19,7 +20,8 @@ const BAR = 'md:sticky md:top-0 md:z-30 md:-mx-6 md:mb-2 md:bg-background md:px-
 
 /**
  * The top of every screen (DESIGN.md §2, after nfl-fantasy's page header): open on the page ground, no card. The
- * screen's name as the H1 over a muted subline (the household), and under them the toolbar, ordered by what a
+ * screen's name as the H1 over a muted subline (the household), the app's version in the top right corner (§14), and
+ * under them the toolbar, ordered by what a
  * control is about: the screen's own controls at the left (`children`), and at the right end how the page is shown
  * (`tools`, quiet buttons), then the app's own: Undo, Redo and the sync cloud. `notes` are lines of their own under
  * the row (an alert, a warning).
@@ -41,9 +43,13 @@ export function PageHeader({ title, subline, children, tools, notes, controls = 
   const { mark, stuck } = useStuck(sticky)
   return (
     <header className={cn('flex flex-col gap-y-2', sticky && 'md:contents')}>
-      <div className="min-w-0">
-        <h1 className="text-2xl font-semibold leading-8 tracking-tight">{title}</h1>
-        {subline && <p className="text-xs leading-4 text-muted-foreground">{subline}</p>}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight">{title}</h1>
+          {subline && <p className="text-xs leading-4 text-muted-foreground">{subline}</p>}
+        </div>
+        {/* the page's top right corner, on every screen and every device: the app's version, and "What's new" behind it */}
+        <VersionMark className="mt-2 shrink-0 text-muted-foreground hover:text-foreground" />
       </div>
       {/* where the bar stands while nothing is scrolled: once this is above the window, the bar is stuck */}
       {sticky && <div ref={mark} className="-mb-px h-px max-md:hidden" aria-hidden />}

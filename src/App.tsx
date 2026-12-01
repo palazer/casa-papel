@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ErrorBoundary } from '@/app/ErrorBoundary'
-import { ScreenContext, groupOf, isUtility, readScreen, rememberScreen, shownScreen, type Screen } from '@/app/screens'
+import { ScreenContext, isUtility, readScreen, rememberScreen, shownScreen, type Screen } from '@/app/screens'
 import { createAppStore, isDemoMode, useStore } from '@/app/store'
 import { StoreProvider } from '@/app/StoreProvider'
 import { takeInviteFromUrl } from '@/app/url'
 import { useAutoRates } from '@/app/useAutoRates'
 import { activeHousehold, defaultMonths, useTables } from '@/app/useEngine'
 import { AppRail } from '@/components/AppRail'
-import { VersionMark } from '@/components/VersionMark'
 import { BottomTabs } from '@/components/BottomTabs'
 import { DataScreen } from '@/features/data/DataScreen'
 import { GridScreen } from '@/features/grid/GridScreen'
@@ -146,8 +145,6 @@ function Shell() {
               : screen === 'trends' ? <TrendsScreen />
               : screen === 'household' ? <HouseholdScreen />
               : <StatementScreen />}
-            {/* a phone has no rail: the version stands under the Settings pages and the welcome screen */}
-            {(showHome || groupOf(screen) === 'settings') && <p className="mt-6 text-center md:hidden"><VersionMark named className="text-muted-foreground" /></p>}
           </div>
         </main>
         <BottomTabs />

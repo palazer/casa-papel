@@ -16,6 +16,7 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  { version: '1.10.1', date: '2026-12-01' },
   { version: '1.10.0', date: '2026-12-01' },
   { version: '1.9.0', date: '2026-12-01' },
   { version: '1.8.1', date: '2026-11-27' },

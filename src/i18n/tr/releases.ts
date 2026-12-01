@@ -8,6 +8,13 @@ export const releases: Messages['releases'] = {
   updated: 'Son baktığından beri güncellendi',
   thisVersion: 'bu sürüm',
   notes: {
+    '1.10.1': {
+      title: 'Sürüm sağ üstte',
+      items: [
+        'Sürüm her ekranın sağ üst köşesinde durur; bilgisayarda da telefonda da.',
+        'Artık kenar çubuğunun altında ya da Ayarlar sayfalarının altında değildir.',
+      ],
+    },
     '1.10.0': {
       title: 'Sürüm ve yenilikler',
       items: [

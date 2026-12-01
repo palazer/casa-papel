@@ -11,6 +11,13 @@ export const releases = {
   updated: 'Updated since you last looked',
   thisVersion: 'this version',
   notes: {
+    '1.10.1': {
+      title: 'The version, top right',
+      items: [
+        'The version stands in the top right corner of every screen, on a computer and on a phone alike.',
+        'It is no longer at the foot of the rail or under the Settings pages.',
+      ],
+    },
     '1.10.0': {
       title: 'The version, and what is new',
       items: [

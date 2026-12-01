@@ -8,10 +8,10 @@ const T = txt.releases
 
 /**
  * The app's version, and the way into "What's new" (DESIGN.md §14): a quiet button that reads `v1.10.0`. A lime dot
- * stands beside it while the app has updated itself since the list was last opened on this device. `named` puts the
- * app's name before the version (the line under the Settings pages on a phone); the rail shows the version alone.
+ * stands beside it while the app has updated itself since the list was last opened on this device. It stands in the
+ * top right corner of every screen (`PageHeader`).
  */
-export function VersionMark({ named = false, className }: { named?: boolean; className?: string }) {
+export function VersionMark({ className }: { className?: string }) {
   const [open, setOpen] = useState(false)
   const [unseen, setUnseen] = useState(hasUnseenVersion)
   const show = () => {
@@ -25,7 +25,6 @@ export function VersionMark({ named = false, className }: { named?: boolean; cla
         type="button" onClick={show} aria-label={T.open(versionLabel(APP_VERSION))} title={unseen ? T.updated : T.title} data-testid="version" data-unseen={unseen || undefined}
         className={cn('inline-flex items-center gap-1 rounded text-[10px] font-medium leading-4 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
       >
-        {named && <span>{txt.common.appName}</span>}
         <span>{versionLabel(APP_VERSION)}</span>
         {unseen && <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />}
       </button>

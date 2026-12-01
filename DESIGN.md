@@ -52,7 +52,7 @@ Payments frame   full width, space-y-4 under the sticky header: grid grid-cols-1
   it and `getByRole('link', { name: 'Household' })` stays unambiguous), then one tile per screen: a 40 × 30 `rounded-lg` tile holding a 20 px lucide icon over a `text-[10px] font-semibold`
   label. The open screen's tile is `bg-primary text-primary-foreground` with `aria-current="page"`; the others are
   `text-white/70`, hover `bg-white/10`. Items are real links (`?screen=…`, every other parameter kept, so `?demo=1`
-  survives); a plain click opens in place, Cmd-click opens a tab. The app's version is the rail's foot (§14). The rail's order is `RAIL`: Statement, Grid, Payments
+  survives); a plain click opens in place, Cmd-click opens a tab. The rail's order is `RAIL`: Statement, Grid, Payments
   (§12; only while the household's switch is on, `railFor`), Trends (§11), then
   **Settings**, a group after nfl-fantasy's Research: a `<button aria-expanded aria-controls="rail-settings">` tile with a
   caret in its label, and when unfolded a `role="group"` block on `bg-white/5` holding its pages Household, Data and Guide
@@ -1484,9 +1484,10 @@ the (i) texts (360 characters), no sentence left in English, and the core words.
 - **A change someone would notice adds its release in the same commit**: the list, both catalogues, `package.json`
   and the lock file. A change nobody sees (tests, docs, a refactor) gets no number.
 - **The version on screen** (`src/components/VersionMark.tsx`): a quiet `text-[10px] font-medium tabular-nums` button,
-  named `Version v1.10.0: what's new`. On a computer it is the foot of the rail (`mt-auto`, `text-white/60`, hover
-  white), on every screen. A phone has no rail: one centred muted line `Casa Papel v1.10.0` stands under the Settings
-  pages (Household, Data, the Guide) and the welcome screen (`App.tsx`, `md:hidden`).
+  named `Version v1.10.1: what's new`, muted, ink on hover. It stands in the top right corner of every screen, on a
+  computer and on a phone alike: at the right end of the page header's title row (`PageHeader`), level with the
+  screen's name. One place, so nobody has to know which device shows it where. (v1.10.0 had it at the foot of the
+  rail and, on a phone, under the Settings pages.)
 - **The dot**: a 6 px lime disc after the version while this device last opened the list on an older version
   (`version.seen` in the device's prefs; `hasUnseenVersion`). Opening the list clears it. A device that never opened
   the list is told nothing: it remembers the version it runs, so a new household starts without a dot and sees one
