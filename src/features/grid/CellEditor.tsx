@@ -14,7 +14,7 @@ import { useStore } from '@/app/store'
 import { cellKey, conversionCurrency, householdFx, rateInfo, typedAmount, type EngineOutput } from '@/engine'
 import { RepeatField } from '@/features/recurring/RepeatField'
 import {
-  addMonths, cadenceOf, canCarryRule, compareMonths, dateOn, dayOfDate, fromMinor, isDue, isPaymentRow, isTakenFromAccount, isoDateOfToday, lastDayOfMonth, newId, nextDue, parseMonth, payContext, isPayOffRow, repeatOf, runningSchedules, sameRepeat, toMinor, usualMethod,
+  addMonths, cadenceOf, canCarryRule, certaintyOf, compareMonths, dateOn, dayOfDate, fromMinor, isDue, isPaymentRow, isTakenFromAccount, isoDateOfToday, lastDayOfMonth, newId, nextDue, parseMonth, payContext, isPayOffRow, repeatOf, runningSchedules, sameRepeat, scheduleCertainty, toMinor, usualMethod, withStatus,
   type CellItem, type Conversion, type Household, type ItemStatus, type MonthKey, type RepeatChoice, type Repeating, type Row, type Tables,
 } from '@/model'
 import {
@@ -207,7 +207,7 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
   const thirdCurrency = useMemo(() => {
     const sources = mode === 'value' ? [fundedBy] : items.filter((i) => !i.skipped).map((i) => i.fundedBy)
     const asked: Mutation[] = sources.length ? [cellPut(tables.cells.find((c) => c.rowId === row.id && c.month === month), {
-      rowId: row.id, month, mode: 'items', value: null, items: sources.map((s) => ({ ...blankItem(), amount: 0, status: 'projected' as const, fundedBy: s })),
+      rowId: row.id, month, mode: 'items', value: null, items: sources.map((s) => ({ ...blankItem(), amount: 0, status: row.defaultStatus, fundedBy: s })),
     }, 0)] : []
     if (newCurrency !== undefined) asked.push({ op: 'put', table: 'rows', record: { ...row, currency: newCurrency } })
     // a month that holds a recorded conversion keeps the row in its currency
@@ -292,8 +292,11 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
     // A single amount that is stored as one item keeps what that item holds beside its amount, above all the
     // conversion that was recorded for it (`CellItem.conversion`): built anew field by field, it would lose it.
     // what the item held beside its amount stays; its conversion is the one the panel has now
-    const { conversion: _was, ...kept } = soloItem ? storedItem(soloItem) : blankItem()
-    const single: CellItem = { ...kept, amount: minor, status: status === 'default' ? row.defaultStatus : status, fundedBy, ...(conversion && !onSchedule ? { conversion } : {}) }
+    const { conversion: _was, was: _sure, ...kept } = soloItem ? storedItem(soloItem) : blankItem()
+    const chosen = status === 'default' ? row.defaultStatus : status
+    // a tick keeps how sure the amount was, so that the months after it and taking the tick off keep it too
+    const sure = soloItem ? certaintyOf(storedItem(soloItem), row.defaultStatus) : row.defaultStatus
+    const single: CellItem = { ...kept, amount: minor, status: chosen, ...(chosen === 'done' ? { was: sure } : {}), fundedBy, ...(conversion && !onSchedule ? { conversion } : {}) }
     if (onSchedule && !ruleRuns) {
       if (minor === 0) return setError(T.typeTheAmountThat)
       if (rhythm.kind === 'months' && rhythm.months.length === 0) return setError(txt.common.pickAMonth)
@@ -309,7 +312,9 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
   /** A scheduled item whose amount, funding, day or method was edited here. */
   const changedScheduled = (it: CellItem) => {
     const o = original.get(it.id)
-    return !!it.recurringItemId && !!o && (o.amount !== it.amount || o.fundedBy !== it.fundedBy || (o.date ?? null) !== (it.date ?? null) || (o.methodId ?? null) !== (it.methodId ?? null))
+    // how sure it is counts as a change too; a tick does not
+    const sure = o != null && o.status !== 'done' && it.status !== 'done' && o.status !== it.status
+    return !!it.recurringItemId && !!o && (o.amount !== it.amount || o.fundedBy !== it.fundedBy || sure || (o.date ?? null) !== (it.date ?? null) || (o.methodId ?? null) !== (it.methodId ?? null))
   }
 
   const usualFields = payments && (
@@ -343,10 +348,15 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
     setItems((list) => list.map((it) => (it.id === id ? { ...it, ...patch } : it)))
   }
 
+  /** An item's status: a tick keeps how sure it was; taking it off gives that back, else its schedule's or the row's. */
+  function setItemStatusTo(id: string, next: ItemStatus | 'undone') {
+    setItems((list) => list.map((it) => (it.id === id ? withStatus(it, next, scheduleCertainty(it.recurringItemId ? schedules.get(it.recurringItemId) : null, row)) : it)))
+  }
+
   const liveItems = items.filter((i) => !i.skipped)
   const doneCount = liveItems.filter((i) => i.status === 'done').length
   function markAllDone() {
-    setItems((list) => list.map((it) => (it.skipped ? it : { ...it, status: 'done' })))
+    setItems((list) => list.map((it) => (it.skipped ? it : withStatus(it, 'done', row.defaultStatus))))
   }
 
   function addItem() {
@@ -622,7 +632,7 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
                           />
                           <AmountHint text={typedAmounts[it.id] ?? ''} currency={currency} locale={locale} />
                         </div>
-                        <NativeSelect aria-label={T.itemStatus} value={it.status} onChange={(e) => updateItem(it.id, { status: e.target.value as ItemStatus })}>
+                        <NativeSelect aria-label={T.itemStatus} value={it.status} onChange={(e) => setItemStatusTo(it.id, e.target.value as ItemStatus)}>
                           {(['projected', 'committed', 'done'] as ItemStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
                         </NativeSelect>
                         <NativeSelect aria-label={txt.common.comesOutOf} value={it.fundedBy} onChange={(e) => updateItem(it.id, { fundedBy: e.target.value as CellItem['fundedBy'] })} disabled={row.section !== 'expense'}>
@@ -634,7 +644,10 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
                         <ConversionPanel
                           amount={Number.isFinite(it.amount) ? it.amount : null} currency={currency} home={base} foreign={itemForeign} value={it.conversion ?? null}
                           monthRate={monthRateOf(itemForeign)} day={rateDay} locale={locale} done={it.status === 'done'} of={T.ofItem(it.label.trim())}
-                          onChange={(c) => updateItem(it.id, c ? { conversion: c, status: 'done' } : { conversion: undefined })}
+                          onChange={(c) => {
+                            if (c) setItemStatusTo(it.id, 'done')
+                            updateItem(it.id, c ? { conversion: c } : { conversion: undefined })
+                          }}
                           onAmount={(m) => {
                             updateItem(it.id, { amount: m })
                             setTypedAmounts((t) => ({ ...t, [it.id]: amountToInput(m, currency, locale) }))

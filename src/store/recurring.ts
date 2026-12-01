@@ -1,7 +1,7 @@
 import { txt } from '@/i18n'
 import { cellKey, computeEngine, typedAmount } from '@/engine'
 import {
-  RecurringItemSchema, addMonths, compareMonths, dateOn, isDue, monthOfDate, monthRange, newId,
+  RecurringItemSchema, addMonths, compareMonths, dateOn, isDue, monthOfDate, monthRange, newId, scheduleCertainty, withStatus,
   type Cell, type CellItem, type MonthKey, type RecurringItem, type Row, type Tables,
 } from '@/model'
 import { NO_QUESTION, type Mutation, type Store } from './store'
@@ -13,10 +13,10 @@ import { defaultMonths } from './months'
 
 const now = () => Date.now()
 
-/** The item a schedule posts into a month it lands in. */
+/** The item a schedule posts into a month it lands in, as sure as the schedule is. */
 export function managedItem(item: RecurringItem, row: Row): CellItem {
   return {
-    id: newId(), label: item.name, amount: item.amount, status: row.defaultStatus, fundedBy: item.fundedBy,
+    id: newId(), label: item.name, amount: item.amount, status: scheduleCertainty(item, row), fundedBy: item.fundedBy,
     date: null, note: null, recurringItemId: item.id, kind: 'normal', skipped: false,
   }
 }
@@ -28,7 +28,8 @@ const sig = (items: CellItem[]) =>
  * Make the given months agree with the recurring register. Idempotent: running it
  * twice yields no mutations the second time.
  * - due items missing from a cell are added as managed items
- * - managed items that are not done, skipped or pinned follow the register's amount, label and funding
+ * - managed items that are not done, skipped or pinned follow the register's amount, label and funding, and how sure
+ *   it is where the schedule says so itself (`RecurringItem.status`)
  * - managed items whose register entry is no longer due are removed unless done
  * - a plain value or carried-forward cell becomes an items cell; a bare value equal
  *   to a managed amount is treated as the same payment and dropped
@@ -79,7 +80,7 @@ export function planRecurringPosts(tables: Tables, months: MonthKey[], only?: It
           .map((i) => {
             if (!i.recurringItemId || i.status === 'done' || i.skipped || i.pinned) return i
             const src = due.find((d) => d.id === i.recurringItemId)
-            return src ? { ...i, label: src.name, amount: src.amount, fundedBy: src.fundedBy } : i
+            return src ? { ...i, label: src.name, amount: src.amount, fundedBy: src.fundedBy, ...(src.status ? { status: src.status } : {}) } : i
           })
       }
       for (const d of due) {
@@ -349,7 +350,7 @@ export async function deleteRecurringItem(store: Store, id: string): Promise<voi
   await store.commit(planDropSchedule(tables, item, now()))
 }
 
-/** Mark the posted item for `month` paid (done) or back to the row default. */
+/** Mark the posted item for `month` paid (done), or back to how sure it was before. */
 export async function setRecurringPaid(store: Store, id: string, month: MonthKey, paid: boolean): Promise<void> {
   const tables = await loadTables(store)
   const item = tables.recurringItems.find((r) => r.id === id)
@@ -360,8 +361,9 @@ export async function setRecurringPaid(store: Store, id: string, month: MonthKey
   const cell: Cell | undefined = tables.cells.find((c) => c.rowId === item.rowId && c.month === month)
   const items = cell?.mode === 'items' ? [...cell.items] : []
   const idx = items.findIndex((i) => i.recurringItemId === id)
-  if (idx === -1) items.push({ ...managedItem(item, row), status: paid ? 'done' : row.defaultStatus })
-  else items[idx] = { ...items[idx], status: paid ? 'done' : row.defaultStatus, skipped: false }
+  const sure = scheduleCertainty(item, row)
+  if (idx === -1) items.push(withStatus(managedItem(item, row), paid ? 'done' : 'undone', sure))
+  else items[idx] = { ...withStatus(items[idx], paid ? 'done' : 'undone', sure), skipped: false }
   await store.commit([cellPut(cell, { rowId: item.rowId, month, mode: 'items', value: null, items }, now())], NO_QUESTION)
 }
 
@@ -409,7 +411,7 @@ export async function endRecurringFrom(store: Store, id: string, month: MonthKey
 }
 
 /** What a schedule can be given from a month on: another amount, source or name, another rhythm, another day or method of payment. */
-export type SchedulePatch = Partial<Pick<RecurringItem, 'amount' | 'fundedBy' | 'name' | 'cadence' | 'dueMonths' | 'endMonth' | 'payDay' | 'methodId'>>
+export type SchedulePatch = Partial<Pick<RecurringItem, 'amount' | 'fundedBy' | 'name' | 'cadence' | 'dueMonths' | 'endMonth' | 'payDay' | 'methodId' | 'status'>>
 
 /** Which of a schedule's values a change really changes: only those replace what later months hold for themselves. */
 const reallyChanges = (item: RecurringItem, patch: SchedulePatch) => ({
@@ -470,6 +472,7 @@ export function planChangeRecurringFrom(tables: Tables, item: RecurringItem, mon
   }
   const newDay = patch.payDay !== undefined && (patch.payDay ?? null) !== (item.payDay ?? null)
   const newMethod = patch.methodId !== undefined && (patch.methodId ?? null) !== (item.methodId ?? null)
+  const newStatus = patch.status !== undefined
   /** The day and the method a paid item had from the schedule, where the change would give it others. */
   const paidAs = (i: CellItem, m: MonthKey): Partial<CellItem> => ({
     ...(newDay && i.date == null && item.payDay != null ? { date: dateOn(m, item.payDay) } : {}),
@@ -481,6 +484,8 @@ export function planChangeRecurringFrom(tables: Tables, item: RecurringItem, mon
     const items = cell.items.map((i): CellItem => {
       if (i.recurringItemId !== item.id) return i
       if (i.status === 'done') return { ...i, recurringItemId: targetId, ...paidAs(i, cell.month) }
+      // how sure it is, set from this month on, holds for every month of it that is not done, as an amount would
+      if (newStatus) i = { ...i, status: patch.status! }
       if (i.pinned) {
         if (!changes.amount && !changes.source) return { ...i, recurringItemId: targetId }
         const next: CellItem = { ...i, recurringItemId: targetId, amount: changes.amount ? patch.amount! : i.amount, fundedBy: changes.source ? patch.fundedBy! : i.fundedBy }

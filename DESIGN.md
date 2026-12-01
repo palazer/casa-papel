@@ -179,7 +179,14 @@ Truncation idiom: a `min-w-0` parent, `truncate` on the name, `shrink-0` on sibl
   and `statusClass.projected` in `src/app/display.ts`), on every screen: the amount in a rounded pill of the shade,
   upright, in ink. On the Statement a category's subtotal is shaded while a line under it still is. The shade means an
   estimate and nothing else; certain and done are plain, and done has the dot. (Until November 2026 an estimate was
-  italic with a dashed underline in the Grid; the Statement's trial settled it.)
+  italic with a dashed underline in the Grid; the Statement's trial settled it.) Every row is certain unless it is
+  tagged as an estimate (schema 24: `Row.defaultStatus` defaults to certain; a category's estimate row is the
+  exception by what it is). A household from before had its rows that were estimates by the old default made certain
+  from the current month on, once (`planCertainRows`, marked by `Household.certainByDefault`). A schedule keeps its
+  own certainty (`RecurringItem.status`, read with `?? row.defaultStatus`): a changed "How sure" on a scheduled item
+  is a change like its amount, with `Only this month` / `This and following months`. A tick keeps what the item was
+  (`CellItem.was`, `withStatus` in `src/model/certainty.ts`): taking it off gives it back, and the months that carry
+  a ticked amount on stay as sure as it was.
 - **Done**: one mark only, the `DoneDot` (8 px): a green disc for done in any month; in the current month also a
   red ring for nothing done and an amber half disc for partly done.
 - **Chips** (`src/components/ui/chip.tsx`, `rounded px-1.5 leading-4 text-[10px] font-medium`): zinc a neutral fact or

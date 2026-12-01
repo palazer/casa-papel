@@ -307,7 +307,7 @@ export function StatementScreen() {
     setBusy(line.id)
     setError(null)
     const run = line.itemId
-      ? setItemStatus(store, row.id, m, line.itemId, done ? 'done' : row.defaultStatus)
+      ? setItemStatus(store, row.id, m, line.itemId, done ? 'done' : 'undone')
       : cell.source === 'derived' ? setDerivedDone(store, row.id, m, done) : setCellDone(store, row.id, m, done)
     run.catch((e) => setError(saveError(e, txt.common.actionFailed))).finally(() => setBusy(null))
   }

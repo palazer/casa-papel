@@ -363,7 +363,8 @@ test.describe('working the month in the Statement', () => {
     await dlg.getByLabel('Amount in EUR').fill('40')
     await dlg.getByRole('button', { name: 'Save' }).click()
     await expect(dlg).toBeHidden()
-    await expect(moneyOut.getByRole('button', { name: /^Climbing:/ })).toHaveAccessibleName('Climbing: €40.00, an estimate')
+    // a new row is certain until it is tagged as an estimate
+    await expect(moneyOut.getByRole('button', { name: /^Climbing:/ })).toHaveAccessibleName('Climbing: €40.00')
     await expect(hobbies).toContainText('€40.00')
 
     // a row added at the foot of Income opens the editor too; the total follows and the sides still agree
@@ -2927,5 +2928,74 @@ test.describe('the Statement on a phone', () => {
     await dlg.getByRole('button', { name: 'Save' }).click()
     await expect(dlg).toBeHidden()
     await expect(moneyOut.getByRole('button', { name: /^Health:/ })).toHaveAccessibleName(/^Health: €42\.50/)
+  })
+})
+
+test.describe('how sure an amount is, in the months after', () => {
+  test('a scheduled item set to certain "this and following months" stays certain, and an estimate the same way', async ({ page }) => {
+    await openStatement(page)
+    await page.getByRole('button', { name: 'Expand all' }).click()
+    const line = () => page.getByRole('button', { name: /^Subscriptions:/ })
+    const dlg = page.getByRole('dialog')
+    await expect(line()).toHaveAccessibleName('Subscriptions: €18.00, an estimate')
+
+    // November on: certain, and the dialog asks how far the change reaches, as it does for an amount
+    await line().click()
+    await dlg.getByLabel('Item status').selectOption('committed')
+    await dlg.getByRole('radio', { name: 'This and following months' }).click()
+    await dlg.getByRole('button', { name: 'Save' }).click()
+    await expect(dlg).toBeHidden()
+    await expect(line()).toHaveAccessibleName('Subscriptions: €18.00')
+    await goToMonth(page, 'December 2026')
+    await expect(line()).toHaveAccessibleName('Subscriptions: €18.00')
+
+    // January on: an estimate again; December stays certain
+    await goToMonth(page, 'January 2027')
+    await line().click()
+    await dlg.getByLabel('Item status').selectOption('projected')
+    await dlg.getByRole('radio', { name: 'This and following months' }).click()
+    await dlg.getByRole('button', { name: 'Save' }).click()
+    await expect(dlg).toBeHidden()
+    await expect(line()).toHaveAccessibleName('Subscriptions: €18.00, an estimate')
+    await goToMonth(page, 'February 2027')
+    await expect(line()).toHaveAccessibleName('Subscriptions: €18.00, an estimate')
+    await goToMonth(page, 'December 2026')
+    await expect(line()).toHaveAccessibleName('Subscriptions: €18.00')
+
+    // "Only this month" changes December alone
+    await line().click()
+    await dlg.getByLabel('Item status').selectOption('projected')
+    await dlg.getByRole('radio', { name: 'Only this month' }).click()
+    await dlg.getByRole('button', { name: 'Save' }).click()
+    await expect(dlg).toBeHidden()
+    await expect(line()).toHaveAccessibleName('Subscriptions: €18.00, an estimate')
+    await goToMonth(page, 'November 2026')
+    await expect(line()).toHaveAccessibleName('Subscriptions: €18.00')
+  })
+
+  test('a single amount set to certain "this and following months" stays certain after its month is ticked, and the tick taken off', async ({ page }) => {
+    await openStatement(page)
+    await page.getByRole('button', { name: 'Expand all' }).click()
+    const line = () => page.getByRole('button', { name: /^Groceries:/ })
+    const dlg = page.getByRole('dialog')
+    await expect(line()).toHaveAccessibleName(/^Groceries: €[\d,.]+, an estimate$/)
+    await line().click()
+    await dlg.getByRole('radio', { name: 'Certain' }).click()
+    await dlg.getByRole('radio', { name: 'This and following months' }).click()
+    await dlg.getByRole('button', { name: 'Save' }).click()
+    await expect(dlg).toBeHidden()
+    await expect(line()).toHaveAccessibleName(/^Groceries: €[\d,.]+$/)
+
+    // ticked, November is done, and December still carries a certain amount on
+    const tick = page.getByRole('checkbox', { name: 'Groceries done' })
+    await tick.click()
+    await expect(tick).toBeChecked()
+    await goToMonth(page, 'December 2026')
+    await expect(line()).toHaveAccessibleName(/^Groceries: €[\d,.]+$/)
+    // the tick taken off: November is as sure as it was
+    await goToMonth(page, 'November 2026')
+    await tick.click()
+    await expect(tick).not.toBeChecked()
+    await expect(line()).toHaveAccessibleName(/^Groceries: €[\d,.]+$/)
   })
 })

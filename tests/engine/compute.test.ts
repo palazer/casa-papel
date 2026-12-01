@@ -42,8 +42,8 @@ describe('engine: cell resolution', () => {
       months,
     })
     // done is what is ticked, nothing else: the store ticks such a month once, when it meets it (`planHousekeeping`)
-    expect(out.cells[cellKey(gym.id, '2026-01')].status).toBe('projected')
-    expect(out.cells[cellKey(gym.id, '2026-02')].status).toBe('projected')
+    expect(out.cells[cellKey(gym.id, '2026-01')].status).toBe('committed')
+    expect(out.cells[cellKey(gym.id, '2026-02')].status).toBe('committed')
     expect(out.cells[cellKey(gym.id, '2026-03')].source).toBe('archived')
     expect(out.totals['2026-02'].expensesTotal).toBe(4000)
     expect(out.totals['2026-03'].expensesTotal).toBe(0)

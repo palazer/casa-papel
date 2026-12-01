@@ -8,7 +8,7 @@ import { FUNDED_BY_PATTERN, type FundedBy } from './fundedBy'
 z.config({ jitless: true })
 
 /** Bump when the shape of stored data changes; add a migration in migrations.ts. */
-export const SCHEMA_VERSION = 23
+export const SCHEMA_VERSION = 24
 
 // ---------- primitives ----------
 export const IdSchema = z.string().regex(ID_PATTERN, 'expected ULID')
@@ -90,6 +90,12 @@ export const HouseholdSchema = BaseRecord.extend({
    * false once that is settled. A household made since is made with false. Read it with `== null`, never `=== undefined`.
    */
   askMainAccount: z.boolean().optional(),
+  /**
+   * Every row is certain unless it was tagged as an estimate (schema 24). Unset in data from before it: the app makes
+   * the rows that were estimates only by the old default certain from the current month on (`planCertainRows`) and
+   * sets the mark. A household made since is made with it. Read it by truthiness.
+   */
+  certainByDefault: z.boolean().optional(),
   /**
    * "Plan payments by day and method": the Payments page, the list of payment methods and the fields "Paid on" and
    * "Paid with" exist while this is on. Off or unset, they are hidden and nothing is lost: what was set stays. None
@@ -274,7 +280,8 @@ export const RowSchema = BaseRecord.extend({
    */
   accountId: IdSchema.nullable().default(null),
   defaultFundedBy: FundedBySchema.default('cash'),
-  defaultStatus: DefaultStatusSchema.default('projected'),
+  /** How sure the row's new amounts are: certain unless tagged as an estimate (schema 24; estimate before). */
+  defaultStatus: DefaultStatusSchema.default('committed'),
   pocketMode: z.enum(['fixed', 'share-of-pocket-total']).nullable().default(null),
   pocketShare: FractionSchema.nullable().default(null),
   /** Mirror another row's amount every month; this row's own cells are ignored while set. */
@@ -335,6 +342,11 @@ export const CellItemSchema = z.object({
   date: IsoDateSchema.nullable().default(null),
   /** "Paid with": this item's own payment method. Absent or null = the row's usual one. Read it with `?? null`. */
   methodId: IdSchema.nullable().optional(),
+  /**
+   * A done item: how sure it was before it was ticked, so that unticking it, and the months that carry its amount
+   * on, keep it (schema 24). Absent on items ticked before: they follow their schedule or their row.
+   */
+  was: DefaultStatusSchema.optional(),
   note: z.string().nullable().default(null),
   recurringItemId: IdSchema.nullable().default(null),
   /** 'carry' contributes the previous month's effective value. */
@@ -396,6 +408,11 @@ export const RecurringItemSchema = BaseRecord.extend({
    */
   payDay: PayDaySchema.nullable().optional(),
   methodId: IdSchema.nullable().optional(),
+  /**
+   * How sure the items it posts are, where it was set for the schedule ("This and following months" in the row's
+   * dialog). Absent: as the row says. Schedules from before schema 24 have none: read it with `?? row.defaultStatus`.
+   */
+  status: DefaultStatusSchema.optional(),
 })
 
 // ---------- pools, fx, months ----------

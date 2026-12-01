@@ -99,6 +99,12 @@ const STEPS: Record<number, Step> = {
   // bill stops being tracked. The version keeps an older app from syncing: it would read a card without a mode as one
   // whose purchases are expense rows, and leave its payment out of the month.
   22: (raw) => raw,
+  // 23 → 24: every row is certain unless tagged as an estimate. Optional fields: a schedule's own certainty
+  // (`RecurringItem.status`), what a ticked item was before the tick (`CellItem.was`) and the household's mark that
+  // its rows were put right (`certainByDefault`). Nothing is rewritten here; the app makes the rows that were
+  // estimates by the old default certain from the current month on when it opens the data (`planCertainRows`). The
+  // version keeps an older app from syncing: it would drop the fields from what it writes.
+  23: (raw) => raw,
 }
 
 export function migrateExport(raw: unknown): unknown {

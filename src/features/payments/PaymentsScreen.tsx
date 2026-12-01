@@ -162,7 +162,7 @@ export function PaymentsScreen() {
     setBusy(p.id)
     setError(null)
     const run = p.itemId
-      ? setItemStatus(store, row.id, m!, p.itemId, done ? 'done' : row.defaultStatus)
+      ? setItemStatus(store, row.id, m!, p.itemId, done ? 'done' : 'undone')
       : cell.source === 'derived' ? setDerivedDone(store, row.id, m!, done) : setCellDone(store, row.id, m!, done)
     run.catch((e) => setError(saveError(e, txt.common.actionFailed))).finally(() => setBusy(null))
   }

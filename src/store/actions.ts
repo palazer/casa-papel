@@ -2,8 +2,8 @@ import { inEveryLanguage, txt } from '@/i18n'
 import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing'
 import { computeEngine, cellKey, sortRows, typedAmount, type EngineOutput } from '@/engine'
 import {
-  ACCOUNT_TYPE_INFO, AccountSchema, HouseholdSchema, MonthStateSchema, PoolSchema, RecurringItemSchema, RowSchema, accountIdOf, addMonths, canCarryRule, canTakeRest, compareMonths, currencyExponent, fromMinor, holdsBalance, isOldPocketShare, isOutsideNetWorth, isPayOffRow, isShareRule, monthKey, monthOfDate, monthRange, newId, ownBalance, parseMonth, paysExpenses, poolIdOf, resolveRules, sharePercent, toMinor,
-  type Account, type Category, type Cell, type CellItem, type FundedBy, type Household, type ItemStatus, type Money, type MonthKey, type Pool, type Row, type RowKind, type Tables,
+  ACCOUNT_TYPE_INFO, AccountSchema, HouseholdSchema, MonthStateSchema, PoolSchema, RecurringItemSchema, RowSchema, accountIdOf, addMonths, canCarryRule, canTakeRest, compareMonths, currencyExponent, fromMinor, holdsBalance, isOldPocketShare, isOutsideNetWorth, isPayOffRow, isShareRule, monthKey, monthOfDate, monthRange, newId, ownBalance, parseMonth, paysExpenses, poolIdOf, resolveRules, sharePercent, toMinor, scheduleCertainty, withStatus,
+  type Account, type Category, type Cell, type CellItem, type Certainty, type FundedBy, type Household, type ItemStatus, type Money, type MonthKey, type Pool, type Row, type RowKind, type Tables,
 } from '@/model'
 import { NO_QUESTION, type Mutation, type Store } from './store'
 import { cellPut, cellRecord } from './cells'
@@ -352,12 +352,25 @@ export function itemsFromCurrent(engineCell: { source: string; value: Money; ask
   return [{ id: newId(), label: '', amount: engineCell.asked ?? engineCell.value, status: defaultStatus, fundedBy: defaultFundedBy, date: null, note: null, recurringItemId: null, kind: 'normal', skipped: false }]
 }
 
-export async function setItemStatus(store: Store, rowId: string, month: MonthKey, itemId: string, status: ItemStatus): Promise<void> {
+/**
+ * One item's status. A tick keeps how sure the item was; 'undone' takes the tick off and gives that back, or what its
+ * schedule or its row says where the item does not know (ticked before schema 24).
+ */
+export async function setItemStatus(store: Store, rowId: string, month: MonthKey, itemId: string, status: ItemStatus | 'undone'): Promise<void> {
   const tables = await loadTables(store)
   const cell = cellOf(tables, rowId, month)
   if (!cell || cell.mode !== 'items') throw new Error(txt.errors.cellNoItems)
   if (!cell.items.some((it) => it.id === itemId)) throw new Error(txt.errors.itemGone)
-  await store.commit([cellPut(cell, { rowId, month, items: cell.items.map((it) => (it.id === itemId ? { ...it, status } : it)) }, now())], NO_QUESTION)
+  const row = tables.rows.find((r) => r.id === rowId)
+  if (!row) throw new Error(txt.errors.rowNotFound)
+  const items = cell.items.map((it) => (it.id === itemId ? withStatus(it, status, itemCertainty(tables, row, it)) : it))
+  await store.commit([cellPut(cell, { rowId, month, items }, now())], NO_QUESTION)
+}
+
+/** How sure an item is when nothing of its own says so: as its schedule, else as its row. */
+function itemCertainty(tables: Tables, row: Row, it: CellItem): Certainty {
+  const schedule = it.recurringItemId ? tables.recurringItems.find((r) => r.id === it.recurringItemId) : null
+  return scheduleCertainty(schedule, row)
 }
 
 // ---------- rows ----------
@@ -574,7 +587,7 @@ export function categoryEstimateMutations(tables: Tables, category: Category, mo
   const mutations: Mutation[] = []
   let row = estimateRowOf(tables, category.id)
   if (!row) {
-    const made = newRowMutation(tables, { name: estimateRowName(category), section: 'expense', kind: 'category-estimate', categoryId: category.id })
+    const made = newRowMutation(tables, { name: estimateRowName(category), section: 'expense', kind: 'category-estimate', categoryId: category.id, defaultStatus: 'projected' })
     row = made.row
     mutations.push(made.mutation)
   } else if (row.archivedMonth) {
@@ -648,7 +661,7 @@ export interface QuickHousehold {
 export async function quickCreateHousehold(store: Store, input: QuickHousehold): Promise<Household> {
   const ts = now()
   // made since rule B9: there is nothing from before it to put right
-  const household = HouseholdSchema.parse({ id: newId(), createdAt: ts, updatedAt: ts, askMainAccount: false, ...input })
+  const household = HouseholdSchema.parse({ id: newId(), createdAt: ts, updatedAt: ts, askMainAccount: false, certainByDefault: true, ...input })
   const savings: Account = AccountSchema.parse({
     id: newId(), createdAt: ts, updatedAt: ts, name: txt.names.starter.savings, type: 'savings', currency: input.baseCurrency,
     openingBalance: 0, openingMonth: input.startMonth, tracked: true,
@@ -709,14 +722,15 @@ export function lineDoneMutations(tables: Tables, engine: EngineOutput, row: Row
     if ((existing?.markedDone ?? false) === done) return []
     return [cellPut(existing, { rowId: row.id, month, markedDone: done }, ts)]
   }
-  const status = done ? 'done' : row.defaultStatus
-  if (existing?.mode === 'items' && existing.items.every((it) => it.skipped || it.status === status)) return []
+  // a tick keeps how sure each amount was; taking it off gives that back
+  if (existing?.mode === 'items' && existing.items.every((it) => it.skipped || (it.status === 'done') === done)) return []
+  const sure: Certainty = current.status === 'projected' || current.status === 'committed' ? current.status : row.defaultStatus
   const items: CellItem[] =
     existing?.mode === 'items'
-      ? existing.items.map((it) => (it.skipped ? it : { ...it, status }))
+      ? existing.items.map((it) => (it.skipped ? it : withStatus(it, done ? 'done' : 'undone', itemCertainty(tables, row, it))))
       : typedAmount(current) === 0
         ? []
-        : [{ id: newId(), label: '', amount: typedAmount(current), status, fundedBy: row.defaultFundedBy, date: null, note: null, recurringItemId: null, kind: 'normal', skipped: false }]
+        : [{ id: newId(), label: '', amount: typedAmount(current), status: done ? 'done' : sure, ...(done ? { was: sure } : {}), fundedBy: row.defaultFundedBy, date: null, note: null, recurringItemId: null, kind: 'normal', skipped: false }]
   if (items.length === 0 && !existing) return []
   return [cellPut(existing, { rowId: row.id, month, mode: 'items', value: null, items, markedDone: false, ...(current.source === 'inherit' ? { once: true } : {}) }, ts)]
 }

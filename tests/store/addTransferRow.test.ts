@@ -79,7 +79,7 @@ describe('addRowOfKind under Transfers', () => {
     expect(out.cells[cellKey(pocket.id, '2026-02')].value).toBe(5000)
     expect(computePersonBudgets(t, out, '2026-01').find((p) => p.entityId === pat.id)?.pocket).toBe(5000)
     const plain = await addRowOfKind(store, { section: 'transfer', name: 'To the joint account', categoryId: null, kind: 'plain' })
-    expect(plain).toMatchObject({ kind: 'plain', accountId: null, defaultStatus: 'projected' })
+    expect(plain).toMatchObject({ kind: 'plain', accountId: null, defaultStatus: 'committed' })
   })
 
   it('a row that moves money names the account that receives it: one with a balance of its own, which may name the row', async () => {

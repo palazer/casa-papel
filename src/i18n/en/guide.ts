@@ -71,7 +71,7 @@ export const guide = {
       title: 'Income',
       summary: 'Income rows are what arrives; a few switches say whose income it is and what comes off it first.',
       what: [
-        'Salaries count as certain from the start; other income is an estimate until you say otherwise. An income line that belongs to an adult ("Belongs to…") is that adult\'s own: it shows under their name in "Per person" under the Statement, and a pocket money rule can take a percentage of it.',
+        'Income counts as certain from the start, like every new line; set "How sure" to "Estimate" for income you only expect. An income line that belongs to an adult ("Belongs to…") is that adult\'s own: it shows under their name in "Per person" under the Statement, and a pocket money rule can take a percentage of it.',
         'A tax or pension contribution is a spending row of its own, marked "Deducted from an income…". The salary cell then shows "net €…" beneath the gross, the cell editor lists what was taken off under "Deducted from this income" with a "Net" line, and percentages of income use the net amount.',
         '"Follow another row…" makes a row mirror another month by month, whole or as a "Share (%)": a tax at 25 of a salary, or Robin\'s long-term savings following "Robin – Child benefit".',
       ],
@@ -86,7 +86,7 @@ export const guide = {
       title: 'Spending & categories',
       summary: 'Spending rows hold what leaves; categories group them, and every amount says how sure you are and what it comes out of.',
       what: [
-        'Every amount is an "Estimate" (on a light yellow shade), "Certain" or "Done" (green dot). That changes how it looks and what the month\'s progress counts, never how it adds up. "Treat new values as…" in the row menu sets the default for new amounts in that row.',
+        'Every amount is an "Estimate" (on a light yellow shade), "Certain" or "Done" (green dot). That changes how it looks and what the month\'s progress counts, never how it adds up. Every new row is certain; "Treat new values as estimates" in the row menu tags a row you only guess. On something that repeats, a new "How sure" asks "Only this month" or "This and following months", as a new amount does, and the months after keep it. A tick remembers it too: take the tick off and the amount is as sure as it was.',
         'A cell is a "Single amount" or "Itemized": a list of items with a "What", an amount, a status and a source each, and "Mark all done" for the whole list. Every amount field takes a sum: type "1200+150-30" and the result shows under the field, "= €1,320.00"; saving keeps the result. Only + and - are worked out.',
         '"Comes out of" says where the money is taken from: "This month\'s income", one of your accounts ("Savings account: Savings", "Investment account: Index fund") or a "Virtual account: Travel". An account that pays falls by the amount, shows as "From Savings" under "From accounts" on the Statement, and never touches the month\'s leftover. Categories ("Housing", "Living", "Transport", "Family & pets", "Fun", "Personal") group rows under a label line on a faint band.',
       ],

@@ -1,8 +1,8 @@
 import { txt } from '@/i18n'
 import { cellKey, type EngineOutput } from '@/engine'
 import {
-  RecurringItemSchema, cadenceOf, compareMonths, dayOfDate, isDue, monthOfDate, newId, repeatOf, sameRepeat,
-  type CellItem, type Money, type MonthKey, type RecurringItem, type RepeatChoice, type Repeating, type Tables,
+  RecurringItemSchema, cadenceOf, certaintyOf, compareMonths, dayOfDate, isDue, monthOfDate, newId, repeatOf, sameRepeat,
+  type CellItem, type Certainty, type Money, type MonthKey, type RecurringItem, type RepeatChoice, type Repeating, type Row, type Tables,
 } from '@/model'
 import { carriesForward, engineUpTo, itemsAmount, planFollowing, rowChangePut, rowInNewCurrency, standingMoves, withoutRewritten, type EditScope, type RowChange } from './actions'
 import { cellPut } from './cells'
@@ -27,6 +27,12 @@ export interface RowMonthSave {
   scope: EditScope
   /** What the dialog changed on the row itself, for every month of it: its currency, its category. */
   row?: RowChange
+}
+
+/** A schedule made from an item keeps how sure the item is, where that is not what the row says anyway. */
+const ownCertainty = (it: CellItem, row: Row): { status?: Certainty } => {
+  const sure = certaintyOf(it, row.defaultStatus)
+  return sure !== row.defaultStatus ? { status: sure } : {}
 }
 
 /** An item that names no day and no method of its own: it follows its schedule, or the row. */
@@ -91,14 +97,17 @@ export function planRowMonthSave(stored: Tables, calculated: EngineOutput, rowId
       push(pinCarriedMonths(t, rowId, month, ts))
       const made = RecurringItemSchema.parse({
         id: newId(), createdAt: ts, updatedAt: ts, name: it.label.trim() || row.name, rowId, amount: it.amount, fundedBy: it.fundedBy, ...cadenceOf(choice), startMonth: month,
-        payDay: dayOfDate(it.date, month), methodId: it.methodId ?? null,
+        payDay: dayOfDate(it.date, month), methodId: it.methodId ?? null, ...ownCertainty(it, row),
       })
       push([putSchedule(made)])
       if (isDue(made, month)) items.push({ ...it, label: made.name, recurringItemId: made.id, ...FOLLOWS })
       continue
     }
     const was = before.get(it.id)
-    const edited = !!was && (was.amount !== it.amount || was.fundedBy !== it.fundedBy)
+    // how sure it is was changed here (a tick is not that): from this month on, the schedule's own
+    const sure = !!was && was.status !== 'done' && it.status !== 'done' && was.status !== it.status
+    const edited = !!was && (was.amount !== it.amount || was.fundedBy !== it.fundedBy || sure)
+    const status = sure ? { status: certaintyOf(it, row.defaultStatus) } : {}
     // the day or the method it names for itself was set here: as a change of its schedule, that is the schedule's from this month on
     const paid = !!was && ((was.date ?? null) !== (it.date ?? null) || (was.methodId ?? null) !== (it.methodId ?? null))
     const ownDay = dayOfDate(it.date, month)
@@ -113,14 +122,14 @@ export function planRowMonthSave(stored: Tables, calculated: EngineOutput, rowId
         items.push(edited ? { ...it, pinned: true } : it)
       } else {
         // one that had ended runs again from here, without an end
-        const { mutations, targetId } = planChangeRecurringFrom(t, schedule, month, { ...cadenceOf(choice), amount: it.amount, fundedBy: it.fundedBy, ...pay, ...(ended ? { endMonth: null } : {}) }, ts)
+        const { mutations, targetId } = planChangeRecurringFrom(t, schedule, month, { ...cadenceOf(choice), amount: it.amount, fundedBy: it.fundedBy, ...pay, ...status, ...(ended ? { endMonth: null } : {}) }, ts)
         push(mutations)
         const now = scheduleOf(targetId)
         // what is done stays where it was done, whatever the new rhythm says
         if ((now && isDue(now, month)) || it.status === 'done') items.push({ ...it, recurringItemId: targetId, pinned: false, ...handed })
       }
     } else if ((edited || paid) && (save.applyTo?.[it.id] ?? 'this-month') === 'from-now-on') {
-      const { mutations, targetId } = planChangeRecurringFrom(t, schedule, month, { amount: it.amount, fundedBy: it.fundedBy, ...pay }, ts)
+      const { mutations, targetId } = planChangeRecurringFrom(t, schedule, month, { amount: it.amount, fundedBy: it.fundedBy, ...pay, ...status }, ts)
       push(mutations)
       items.push({ ...it, recurringItemId: targetId, pinned: false, ...handed })
     } else {

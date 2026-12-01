@@ -38,7 +38,7 @@ describe('setRowFundedBy', () => {
     expect(jan.mode).toBe('items')
     expect(jan.items).toHaveLength(1)
     expect(jan.items[0]).toMatchObject({ amount: 30000, fundedBy: 'cash', label: '' })
-    expect(feb.items[0]).toMatchObject({ amount: 30000, fundedBy: 'cash', status: 'projected' })
+    expect(feb.items[0]).toMatchObject({ amount: 30000, fundedBy: 'cash', status: 'committed' })
     expect(t.cells.find((c) => c.rowId === trips.id && c.month === '2026-03')).toBeUndefined()
 
     const out = computeEngine({ tables: t, months })

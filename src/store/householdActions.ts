@@ -353,7 +353,7 @@ export interface SetupInput {
 export function buildSetupMutations(input: SetupInput): { mutations: Mutation[]; household: Household } {
   const ts = now()
   // made since rule B9: there is nothing from before it to put right
-  const household = HouseholdSchema.parse({ id: newId(), createdAt: ts, updatedAt: ts, askMainAccount: false, ...input.household })
+  const household = HouseholdSchema.parse({ id: newId(), createdAt: ts, updatedAt: ts, askMainAccount: false, certainByDefault: true, ...input.household })
   const mutations: Mutation[] = [{ op: 'put', table: 'household', record: household }]
 
   const entityOrders = generateNKeysBetween(null, null, input.adults.length + input.dependents.length)

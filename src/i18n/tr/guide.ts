@@ -72,7 +72,7 @@ export const guide: Messages['guide'] = {
       title: `Gelir`,
       summary: `Gelir satırları gelen paradır; birkaç seçenek kimin geliri olduğunu ve ondan önce neyin kesildiğini söyler.`,
       what: [
-        `Maaşlar baştan kesin sayılır; diğer gelirler sen aksini söyleyene kadar tahmindir. Bir yetişkine ait gelir satırı ("Kime ait…") o yetişkinin kendi geliridir: Bilanço'nun altındaki "Kişi başına" bölümünde onun adı altında görünür ve bir harçlık kuralı onun bir yüzdesini alabilir.`,
+        `Gelir, her yeni satır gibi baştan kesin sayılır; yalnızca beklediğin bir gelir için "Ne kadar kesin" seçimini "Tahmin" yap. Bir yetişkine ait gelir satırı ("Kime ait…") o yetişkinin kendi geliridir: Bilanço'nun altındaki "Kişi başına" bölümünde onun adı altında görünür ve bir harçlık kuralı onun bir yüzdesini alabilir.`,
         `Bir vergi ya da emeklilik kesintisi, "Bir gelirden kesilir…" ile işaretlenmiş, kendi başına bir harcama satırıdır. Maaş hücresi o zaman brüt tutarın altında "net €…" gösterir; hücre düzenleyici kesilenleri "Bu gelirden kesilenler" altında bir "Net" satırıyla listeler ve gelir yüzdeleri net tutarı kullanır.`,
         `"Başka bir satırı izle…" bir satırın başka bir satırı ay ay, tümüyle ya da "Pay (%)" olarak yansıtmasını sağlar: bir maaşın 25'ini alan bir vergi ya da "Robin – Çocuk yardımı" satırını izleyen Robin'in uzun vadeli birikimi gibi.`,
       ],
@@ -87,7 +87,7 @@ export const guide: Messages['guide'] = {
       title: `Harcama ve kategoriler`,
       summary: `Harcama satırları çıkan parayı tutar; kategoriler onları gruplar ve her tutar ne kadar kesin olduğunu ve nereden çıktığını söyler.`,
       what: [
-        `Her tutar bir "Tahmin" (açık sarı zeminde), "Kesin" ya da "Tamam" (yeşil nokta) olur. Bu, görünüşünü ve ayın ilerlemesinin neyi saydığını değiştirir; toplanışını değil. Satır menüsündeki "Yeni değerleri … say" o satırdaki yeni tutarların varsayılanını belirler.`,
+        `Her tutar bir "Tahmin" (açık sarı zeminde), "Kesin" ya da "Tamam" (yeşil nokta) olur. Bu, görünüşünü ve ayın ilerlemesinin neyi saydığını değiştirir; toplanışını değil. Her yeni satır kesindir; satır menüsündeki "Yeni değerleri tahmin say" yalnızca tahmin ettiğin bir satırı işaretler. Tekrarlayan bir kalemde yeni bir "Ne kadar kesin" seçimi, yeni bir tutar gibi "Yalnızca bu ay" ya da "Bu ay ve sonrası" diye sorar ve sonraki aylar onu korur. İşaret de bunu hatırlar: işareti kaldırınca tutar önceki kadar kesin olur.`,
         `Bir hücre "Tek tutar" ya da "Kalem kalem" olur: her birinin bir "Ne" alanı, tutarı, durumu ve kaynağı olan bir kalem listesi ve bütün liste için "Hepsini tamam işaretle". Her tutar alanı bir toplam kabul eder: "1200+150-30" yaz, sonuç alanın altında görünür, "= €1.320,00"; kaydedince sonuç kalır. Yalnızca + ve - hesaplanır.`,
         `"Nereden çıkar" paranın nereden alındığını söyler: "Bu ayın geliri", hesaplarından biri ("Birikim hesabı: Birikim", "Yatırım hesabı: Endeks fonu") ya da bir "Sanal hesap: Seyahat". Ödeyen bir hesap o tutar kadar azalır, Bilanço'da "Hesaplardan" altında "Kaynak: Birikim" olarak görünür ve ayın arta kalanına hiç dokunmaz. Kategoriler ("Konut", "Yaşam", "Ulaşım", "Aile ve evcil hayvanlar", "Eğlence", "Kişisel") satırları soluk bir bant üzerinde, bir etiket satırı altında gruplar.`,
       ],

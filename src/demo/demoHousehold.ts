@@ -35,6 +35,8 @@ const ORDER_KEYS = generateNKeysBetween(null, null, 200)
 let orderCursor = 0
 /** Sequential, valid fractional-index keys; the literal hints only document intent. */
 const base = (recordId: string, _hint: string) => ({ id: recordId, createdAt: T0, updatedAt: T0, deletedAt: null, order: ORDER_KEYS[orderCursor++ % ORDER_KEYS.length] })
+/** A row of the demo: an estimate unless it says otherwise, so the demo shows both kinds of amount. */
+const rowBase = (recordId: string, hint: string) => ({ ...base(recordId, hint), defaultStatus: 'projected' })
 
 /** A plain value cell. Status is carried by the row default; items stay empty. */
 const value = (rowId: string, month: string, amount: number) => ({
@@ -70,33 +72,33 @@ export function buildDemoTables(N: Messages['demo'] = txt.demo): Tables {
   orderCursor = 0
   const rows = [
     // income
-    { ...base(ID.rowSamSalary, 'a0'), name: N.row.samSalary, section: 'income', kind: 'salary', scope: ID.sam, defaultStatus: 'committed' },
-    { ...base(ID.rowAlexSalary, 'a1'), name: N.row.alexSalary, section: 'income', kind: 'salary', scope: ID.alex, defaultStatus: 'committed' },
-    { ...base(ID.rowChildBenefit, 'a2'), name: N.row.childBenefit, section: 'income', scope: ID.robin, entityTags: [ID.robin], defaultStatus: 'committed' },
-    { ...base(ID.rowOtherIncome, 'a3'), name: N.row.otherIncome, section: 'income' },
+    { ...rowBase(ID.rowSamSalary, 'a0'), name: N.row.samSalary, section: 'income', kind: 'salary', scope: ID.sam, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowAlexSalary, 'a1'), name: N.row.alexSalary, section: 'income', kind: 'salary', scope: ID.alex, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowChildBenefit, 'a2'), name: N.row.childBenefit, section: 'income', scope: ID.robin, entityTags: [ID.robin], defaultStatus: 'committed' },
+    { ...rowBase(ID.rowOtherIncome, 'a3'), name: N.row.otherIncome, section: 'income' },
     // expenses
-    { ...base(ID.rowRent, 'b0'), name: N.row.rent, section: 'expense', categoryId: ID.catHousing, entityTags: [ID.flat], accountId: ID.main, defaultStatus: 'committed' },
-    { ...base(ID.rowUtilities, 'b1'), name: N.row.utilities, section: 'expense', categoryId: ID.catHousing, entityTags: [ID.flat], accountId: ID.main, payDay: 12, payMethodId: ID.payDebit },
-    { ...base(ID.rowGroceries, 'b2'), name: N.row.groceries, section: 'expense', categoryId: ID.catLiving, accountId: ID.main },
-    { ...base(ID.rowTransport, 'b3'), name: N.row.transport, section: 'expense', categoryId: ID.catTransport, accountId: ID.main },
-    { ...base(ID.rowCarInsurance, 'b4'), name: N.row.carInsurance, section: 'expense', categoryId: ID.catTransport, entityTags: [ID.car], accountId: ID.main, defaultStatus: 'committed' },
-    { ...base(ID.rowDog, 'b5'), name: N.row.dog, section: 'expense', categoryId: ID.catFamily, entityTags: [ID.biscuit], accountId: ID.main },
-    { ...base(ID.rowChildcare, 'b6'), name: N.row.childcare, section: 'expense', categoryId: ID.catFamily, entityTags: [ID.robin], scope: ID.robin, accountId: ID.main, defaultStatus: 'committed', payDay: 25, payMethodId: ID.payTransfer },
-    { ...base(ID.rowSubscriptions, 'b7'), name: N.row.subscriptions, section: 'expense', categoryId: ID.catFun, payDay: null, payMethodId: ID.payCard },
-    { ...base(ID.rowHealth, 'b8'), name: N.row.health, section: 'expense', categoryId: ID.catLiving, accountId: ID.main },
-    { ...base(ID.rowSamPersonal, 'b9'), name: N.row.samPersonal, section: 'expense', categoryId: ID.catPersonal, scope: ID.sam, accountId: ID.main },
-    { ...base(ID.rowAlexPersonal, 'ba'), name: N.row.alexPersonal, section: 'expense', categoryId: ID.catPersonal, scope: ID.alex, accountId: ID.main },
-    { ...base(ID.rowTravel, 'bb'), name: N.row.travel, section: 'expense', categoryId: ID.catFun, defaultFundedBy: poolRef(ID.poolTravel) },
-    { ...base(ID.rowClothing, 'bc'), name: N.row.clothing, section: 'expense', categoryId: ID.catFun, defaultFundedBy: poolRef(ID.poolClothing) },
+    { ...rowBase(ID.rowRent, 'b0'), name: N.row.rent, section: 'expense', categoryId: ID.catHousing, entityTags: [ID.flat], accountId: ID.main, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowUtilities, 'b1'), name: N.row.utilities, section: 'expense', categoryId: ID.catHousing, entityTags: [ID.flat], accountId: ID.main, payDay: 12, payMethodId: ID.payDebit },
+    { ...rowBase(ID.rowGroceries, 'b2'), name: N.row.groceries, section: 'expense', categoryId: ID.catLiving, accountId: ID.main },
+    { ...rowBase(ID.rowTransport, 'b3'), name: N.row.transport, section: 'expense', categoryId: ID.catTransport, accountId: ID.main },
+    { ...rowBase(ID.rowCarInsurance, 'b4'), name: N.row.carInsurance, section: 'expense', categoryId: ID.catTransport, entityTags: [ID.car], accountId: ID.main, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowDog, 'b5'), name: N.row.dog, section: 'expense', categoryId: ID.catFamily, entityTags: [ID.biscuit], accountId: ID.main },
+    { ...rowBase(ID.rowChildcare, 'b6'), name: N.row.childcare, section: 'expense', categoryId: ID.catFamily, entityTags: [ID.robin], scope: ID.robin, accountId: ID.main, defaultStatus: 'committed', payDay: 25, payMethodId: ID.payTransfer },
+    { ...rowBase(ID.rowSubscriptions, 'b7'), name: N.row.subscriptions, section: 'expense', categoryId: ID.catFun, payDay: null, payMethodId: ID.payCard },
+    { ...rowBase(ID.rowHealth, 'b8'), name: N.row.health, section: 'expense', categoryId: ID.catLiving, accountId: ID.main },
+    { ...rowBase(ID.rowSamPersonal, 'b9'), name: N.row.samPersonal, section: 'expense', categoryId: ID.catPersonal, scope: ID.sam, accountId: ID.main },
+    { ...rowBase(ID.rowAlexPersonal, 'ba'), name: N.row.alexPersonal, section: 'expense', categoryId: ID.catPersonal, scope: ID.alex, accountId: ID.main },
+    { ...rowBase(ID.rowTravel, 'bb'), name: N.row.travel, section: 'expense', categoryId: ID.catFun, defaultFundedBy: poolRef(ID.poolTravel) },
+    { ...rowBase(ID.rowClothing, 'bc'), name: N.row.clothing, section: 'expense', categoryId: ID.catFun, defaultFundedBy: poolRef(ID.poolClothing) },
     // Sam carries a debt on the card and pays it down: an expense of the month that brings what is owed down (rule C2)
-    { ...base(ID.rowCardPayment, 'bd'), name: N.row.cardPayment, section: 'expense', kind: 'card-payment', categoryId: ID.catPersonal, scope: ID.sam, accountId: ID.card, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowCardPayment, 'bd'), name: N.row.cardPayment, section: 'expense', kind: 'card-payment', categoryId: ID.catPersonal, scope: ID.sam, accountId: ID.card, defaultStatus: 'committed' },
     // transfers
-    { ...base(ID.rowToSavings, 'c0'), name: N.row.toSavings, section: 'transfer', kind: 'to-savings', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed', payDay: 28, payMethodId: ID.payStanding },
-    { ...base(ID.rowToInvestment, 'c1'), name: N.row.toInvestment, section: 'transfer', kind: 'to-investment', categoryId: ID.catTransfers, accountId: ID.invest, defaultStatus: 'committed' },
-    { ...base(ID.rowTravelAlloc, 'c2'), name: N.row.travelAlloc, section: 'transfer', kind: 'pool-allocation', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed' },
-    { ...base(ID.rowClothingAlloc, 'c3'), name: N.row.clothingAlloc, section: 'transfer', kind: 'pool-allocation', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed' },
-    { ...base(ID.rowPocketSam, 'c4'), name: N.row.pocketSam, section: 'transfer', kind: 'pocket-money', categoryId: ID.catTransfers, scope: ID.sam, pocketMode: 'fixed', defaultStatus: 'committed' },
-    { ...base(ID.rowPocketAlex, 'c5'), name: N.row.pocketAlex, section: 'transfer', kind: 'pocket-money', categoryId: ID.catTransfers, scope: ID.alex, pocketMode: 'fixed', defaultStatus: 'committed' },
+    { ...rowBase(ID.rowToSavings, 'c0'), name: N.row.toSavings, section: 'transfer', kind: 'to-savings', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed', payDay: 28, payMethodId: ID.payStanding },
+    { ...rowBase(ID.rowToInvestment, 'c1'), name: N.row.toInvestment, section: 'transfer', kind: 'to-investment', categoryId: ID.catTransfers, accountId: ID.invest, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowTravelAlloc, 'c2'), name: N.row.travelAlloc, section: 'transfer', kind: 'pool-allocation', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowClothingAlloc, 'c3'), name: N.row.clothingAlloc, section: 'transfer', kind: 'pool-allocation', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowPocketSam, 'c4'), name: N.row.pocketSam, section: 'transfer', kind: 'pocket-money', categoryId: ID.catTransfers, scope: ID.sam, pocketMode: 'fixed', defaultStatus: 'committed' },
+    { ...rowBase(ID.rowPocketAlex, 'c5'), name: N.row.pocketAlex, section: 'transfer', kind: 'pocket-money', categoryId: ID.catTransfers, scope: ID.alex, pocketMode: 'fixed', defaultStatus: 'committed' },
   ]
 
   const cells = [
@@ -126,7 +128,7 @@ export function buildDemoTables(N: Messages['demo'] = txt.demo): Tables {
   const tables = {
     household: [{
       ...base(ID.household, 'a0'), name: N.household, baseCurrency: 'EUR', locale: N.locale, startMonth: '2026-09',
-      closingRule: 'savings-plug', cashBuffer: 0, displayExpensesNegative: true, fxDriftDefault: 0, fxMonthRate: 'first', askMainAccount: false,
+      closingRule: 'savings-plug', cashBuffer: 0, displayExpensesNegative: true, fxDriftDefault: 0, fxMonthRate: 'first', askMainAccount: false, certainByDefault: true,
     }],
     entities: [
       { ...base(ID.sam, 'a0'), kind: 'adult', name: N.entity.sam, attributes: {} },

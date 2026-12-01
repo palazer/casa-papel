@@ -41,8 +41,8 @@ describe('a recorded conversion stays on its item, whatever writes its month', (
   it('the tick on the line taken back, and set again', async () => {
     const { store, pay } = await fresh()
     await setCellDone(store, pay.id, '2026-03', false)
-    // the item goes back to the row's usual certainty, an estimate for this row
-    expect(await stored(store, pay.id, '2026-03')).toMatchObject({ items: [{ status: 'projected', conversion: salary }] })
+    // the item goes back to the row's usual certainty (it was ticked before items kept theirs): certain, as rows are
+    expect(await stored(store, pay.id, '2026-03')).toMatchObject({ items: [{ status: 'committed', conversion: salary }] })
     await setCellDone(store, pay.id, '2026-03', true)
     expect(await stored(store, pay.id, '2026-03')).toMatchObject({ items: [{ status: 'done', conversion: salary }] })
   })

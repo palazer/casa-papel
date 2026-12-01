@@ -219,7 +219,7 @@ export function computeEngine(input: EngineInput): EngineOutput {
     const rowCells = cellsByRow.get(row.id)
     let prev: Money = 0
     let everSet = false
-    /** Certainty carried into inheriting months; 'done' hands the row default forward. */
+    /** Certainty carried into inheriting months; 'done' hands the row default forward, unless the ticked items said how sure they were. */
     let prevBase: CellStatus = row.defaultStatus
 
     for (const m of months) {
@@ -237,6 +237,8 @@ export function computeEngine(input: EngineInput): EngineOutput {
       let recorded: RecordedPart[] | undefined
       /** The month's own amount is this month's alone (`Cell.once`): the month hands on what it was given. */
       let alone = false
+      /** A month whose items are all done hands on how sure they were before the tick (`CellItem.was`), where that is known. */
+      let wasBefore: CellStatus | null = null
       // A rule fills the month unless an amount was typed into it (the months before the rule started keep theirs
       // that way). The rest row and the idle ones beside it are worked out even when archived, as they always were;
       // a share stops with its row.
@@ -287,6 +289,8 @@ export function computeEngine(input: EngineInput): EngineOutput {
         if (!alone) everSet = true
         let anyProjected = false
         let allDone = true
+        let wasProjected = false
+        let wasCommitted = false
         for (const it of cell.items) {
           const effectiveAmount = it.kind === 'carry' ? prev : it.amount
           items.push({ ...it, effectiveAmount })
@@ -297,9 +301,12 @@ export function computeEngine(input: EngineInput): EngineOutput {
           if (held) (recorded ??= []).push({ source: it.fundedBy, amount: it.amount, conversion: held })
           if (it.status === 'projected') anyProjected = true
           if (it.status !== 'done') allDone = false
+          else if (it.was === 'projected') wasProjected = true
+          else if (it.was === 'committed') wasCommitted = true
         }
         const live = cell.items.filter((i) => !i.skipped)
         baseStatus = live.length === 0 ? row.defaultStatus : anyProjected ? 'projected' : allDone ? 'done' : 'committed'
+        if (baseStatus === 'done') wasBefore = wasProjected ? 'projected' : wasCommitted ? 'committed' : null
       }
 
       // an automatic amount is done once the user ticked it as moved (`markedDone`)
@@ -349,7 +356,7 @@ export function computeEngine(input: EngineInput): EngineOutput {
       // an amount that is this month's alone leaves no trace in the months after it: not the amount, not how sure it is
       if (!byRule && !archived && !alone) {
         prev = value
-        if (baseStatus !== 'derived') prevBase = baseStatus
+        if (baseStatus !== 'derived') prevBase = baseStatus === 'done' && wasBefore ? wasBefore : baseStatus
       }
       result.handsOn = everSet ? prev : null
     }
