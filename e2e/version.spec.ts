@@ -41,6 +41,8 @@ test.describe('the version on a computer', () => {
     await page.addInitScript(() => { if (!window.localStorage.getItem('casa.version.seen')) window.localStorage.setItem('casa.version.seen', JSON.stringify('1.10.0')) })
     await page.goto('?demo=1')
     await page.getByRole('button', { name: 'Load the demo household' }).click()
+    // the household's first screen is up: pressed while the welcome screen is still leaving, the list would go with it
+    await expect(page.getByRole('heading', { level: 1, name: 'Statement' })).toBeVisible()
     const version = page.getByRole('main').getByTestId('version')
     await expect(version).toHaveAttribute('data-unseen', 'true')
     await expect(version).toHaveAttribute('title', 'Updated since you last looked')
