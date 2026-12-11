@@ -1220,12 +1220,26 @@ Tip        a popover-ground box beside the pointer (on the side with room): the 
   a sticky head and at most 384 px of height. Every figure a pointer can show is in it, so nothing on the page is
   reachable with a pointer only.
 
-## 12. Payments by day and method
+## 12. The Calendar: days and methods
+
+The page was called Payments until v1.12.0 and listed only what leaves. Since income has a day too it is the
+**Calendar**; its key in the code and in the address stays `payments`, so no device loses its place.
+
+- **Income on the Calendar.** An income row can say the day it arrives on (`Arrives on`; for the row `Usually
+  arrives…`), in the same three places a payment says its day (the item of a month, its schedule, the row), and never
+  a method (`isArrivingRow`, `takesDay` in `src/model/payments.ts`). Money taken out of an account says neither. On
+  the page income stands in the one list by day, among what leaves: its amount in the income hue with a plus, and no
+  method after its name. In the current month income whose day has passed without a tick stands under its own
+  heading `Not arrived yet`, after `Overdue` and in the plain muted tone: it is not the household being late. In any
+  other month what is not ticked stands under `Open`. A heading sums what leaves, then what arrives with its plus
+  (`2 · €2,749.00 · +€500.00`). The line under the month reads `€… to pay · €… done · €… to come in`, then
+  `n overdue`, `n not arrived yet`, `n untracked`. "By method" and "By person" are about what leaves. A day stays a
+  label (rule W1): it moves no figure.
 
 Everything in this section exists only while the household's switch is on (`Household.payments`). It is the app's one
 feature switch; a second one follows the same form.
 
-- **The switch** is a `Check` in "Household settings", `Plan payments by day and method`, with its (i) beside it
+- **The switch** is a `Check` in "Household settings", `Plan by day and method`, with its (i) beside it
   (`payments.switch`). It is the household's, not the device's: every device shows the same. A screen asks
   `household.payments` and renders nothing of the feature when it is off; nothing is deleted by turning it off. The
   box shows what is stored, so it changes once the save is through.
@@ -1271,7 +1285,7 @@ feature switch; a second one follows the same form.
   change of either brings up the same `Apply the change to` choice as a changed amount.
 - **The schedule's dialog** shows `Paid on` and `Paid with` where it showed the account "for your overview" (which
   stays for an income, and while the switch is off); their first options read `The row's usual day: 1st`.
-- **The Payments page** (`src/features/payments/PaymentsScreen.tsx`) is the third tile of the rail (`CalendarCheck`)
+- **The page** (`src/features/payments/PaymentsScreen.tsx`) is the third tile of the rail (`CalendarCheck`)
   while the switch is on; with it off the tile is gone and the page's address opens the Statement (`shownScreen`).
   It is the month's Statement read another way (`buildPayments`), so nothing on it is a figure of its own, and
   nothing on it speaks of an account or of what a card owes: a day and a method are labels. Its header is the
@@ -1442,7 +1456,8 @@ whichever device wrote it. Nothing is stored for this; a name is compared.
 
 | English | Turkish |
 |---|---|
-| Statement · Grid · Payments · Trends | Bilanço · Tablo · Ödemeler · Grafikler |
+| Statement · Grid · Calendar · Trends | Bilanço · Tablo · Takvim · Grafikler |
+| Arrives on · Usually arrives · Not arrived yet | Geliş günü · Olağan geliş · Henüz gelmedi |
 | Household · Data · Guide · Settings | Hane · Veriler · Kılavuz · Ayarlar |
 | Income · Expenses · Transfers | Gelir · Giderler · Transferler |
 | Money in · Money out · From accounts | Giren para · Çıkan para · Hesaplardan |

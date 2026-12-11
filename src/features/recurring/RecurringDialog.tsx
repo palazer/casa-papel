@@ -10,7 +10,7 @@ import { AmountHint } from '@/components/AmountHint'
 import { amountToInput, formatMonth, parseAmount, unreadableAmount } from '@/app/format'
 import { useStore } from '@/app/store'
 import { sortRows } from '@/engine'
-import { isPaymentRow, monthOfDate, payContext, type Household, type MonthKey, type RecurringItem, type Row, type Section, type Tables } from '@/model'
+import { isArrivingRow, monthOfDate, payContext, takesDay, type Household, type MonthKey, type RecurringItem, type Row, type Section, type Tables } from '@/model'
 import { addRecurringItem, rowCurrencyOf, updateRecurringItem, type RecurringInput } from '@/store'
 import { fundingOptions } from '@/features/grid/funding'
 import { DaySelect, MethodSelect } from '@/features/payments/PaidFields'
@@ -65,7 +65,9 @@ export function RecurringDialog({ tables, household, item, defaultMonth, onClose
   // while the household plans its payments, a schedule of something that leaves says its day and method; the account "for
   // the overview" gives way to them
   const target = rowId === '__new__' ? { section: newRowSection, kind: 'plain' as const } : rows.find((r) => r.id === rowId)
-  const paid = !!household.payments && !!target && isPaymentRow(target)
+  const paid = !!household.payments && !!target && takesDay(target)
+  /** A schedule of income says the day it arrives on, and no method. */
+  const arrives = !!target && isArrivingRow(target)
   const usual = rowId === '__new__' ? undefined : rows.find((r) => r.id === rowId)
   const ctx = payContext(tables)
   const accountHelp = section === 'income' ? T.whichOfYourAccounts : T.whichAccountLeaves
@@ -88,7 +90,7 @@ export function RecurringDialog({ tables, household, item, defaultMonth, onClose
         dueMonths: cadence === 'months' ? [...dueMonths] : null,
         accountId: accountId || null, scope, fundedBy: section === 'expense' ? (fundedBy as RecurringInput['fundedBy']) : 'cash',
         startMonth, endMonth: endMonth || null, notes,
-        ...(paid ? { payDay, methodId } : {}),
+        ...(paid ? { payDay, methodId: arrives ? null : methodId } : {}),
       }
       if (item) await updateRecurringItem(store, item.id, base, newRow)
       else await addRecurringItem(store, base as Parameters<typeof addRecurringItem>[1], newRow)
@@ -146,8 +148,8 @@ export function RecurringDialog({ tables, household, item, defaultMonth, onClose
           )}
           {paid ? (
             <>
-              <div className="space-y-1.5"><Label htmlFor="rc-day">{txt.common.paidOn}</Label><DaySelect id="rc-day" className="w-full" value={payDay} onChange={setPayDay} none={usual?.payDay != null ? T.theRowsUsualDay(ordinalDay(usual.payDay)) : txt.common.noDay} /></div>
-              <div className="space-y-1.5"><Label htmlFor="rc-method">{txt.common.paidWith}</Label><MethodSelect id="rc-method" className="w-full" tables={tables} value={methodId} onChange={setMethodId} none={usual?.payMethodId && ctx.methods.get(usual.payMethodId) ? T.theRowsUsualMethod(ctx.methods.get(usual.payMethodId)!.name) : txt.common.noMethod} /></div>
+              <div className="space-y-1.5"><Label htmlFor="rc-day">{arrives ? txt.common.arrivesOn : txt.common.paidOn}</Label><DaySelect id="rc-day" className="w-full" value={payDay} onChange={setPayDay} none={usual?.payDay != null ? T.theRowsUsualDay(ordinalDay(usual.payDay)) : txt.common.noDay} /></div>
+              {!arrives && <div className="space-y-1.5"><Label htmlFor="rc-method">{txt.common.paidWith}</Label><MethodSelect id="rc-method" className="w-full" tables={tables} value={methodId} onChange={setMethodId} none={usual?.payMethodId && ctx.methods.get(usual.payMethodId) ? T.theRowsUsualMethod(ctx.methods.get(usual.payMethodId)!.name) : txt.common.noMethod} /></div>}
             </>
           ) : (
             <>

@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { useStore } from '@/app/store'
-import { canCarryRule, isPaymentRow, type Household, type Row, type Tables } from '@/model'
+import { canCarryRule, isArrivingRow, takesDay, type Household, type Row, type Tables } from '@/model'
 import { derivedRowReason, moveRow, removeIfFree, renameRow, restoreRow, restoredText, updateRow } from '@/store'
 import { RemoveDialog } from '@/features/remove/RemoveDialog'
 import { RowAccountDialog, RowCurrencyDialog, RowDeductionDialog, RowFollowDialog, RowPaidDialog, RowScopeDialog, RowSourceDialog } from './RowDialogs'
@@ -43,7 +43,7 @@ export function RowMenu({ row, tables, household, onError, onDeleted, onRestored
   const followed = row.followsRowId ? tables.rows.find((r) => r.id === row.followsRowId) : undefined
   const deductedFrom = row.deductedFromRowId ? tables.rows.find((r) => r.id === row.deductedFromRowId) : undefined
   /** While the household plans its payments, a row whose amounts leave says how it is usually paid. */
-  const paid = !!household.payments && isPaymentRow(row)
+  const paid = !!household.payments && takesDay(row)
   /** Rows the app works out itself have no amount of their own to follow with. */
   const canFollow = !derivedRowReason(row, household.closingRule)
 
@@ -80,7 +80,7 @@ export function RowMenu({ row, tables, household, onError, onDeleted, onRestored
           {row.section === 'expense' && <DropdownMenuItem onClick={() => setOpen('source')}>{T.comesOutOf}</DropdownMenuItem>}
           {row.section === 'expense' && <DropdownMenuItem onClick={() => setOpen('deduction')}>{deductedFrom ? T.deductedFrom(deductedFrom.name) : T.deductedFromAnIncome}</DropdownMenuItem>}
           {row.kind !== 'pool-allocation' && hasAccountChoice(row) && <DropdownMenuItem onClick={() => setOpen('account')}>{accountVerb(row)}…</DropdownMenuItem>}
-          {paid && <DropdownMenuItem onClick={() => setOpen('paid')}>{T.usuallyPaid}</DropdownMenuItem>}
+          {paid && <DropdownMenuItem onClick={() => setOpen('paid')}>{isArrivingRow(row) ? T.usuallyArrives : T.usuallyPaid}</DropdownMenuItem>}
           {onRule && canCarryRule(row) && !row.archivedMonth && <DropdownMenuItem onClick={onRule}>{T.rule}</DropdownMenuItem>}
           {canFollow && <DropdownMenuItem onClick={() => setOpen('follow')}>{followed ? T.follows(followed.name) : T.followAnotherRow}</DropdownMenuItem>}
           <DropdownMenuSeparator />

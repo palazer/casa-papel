@@ -35,28 +35,35 @@ describe('a month\'s payments are its Statement\'s money out', () => {
         expect(mine.length, `${line.label} ${month}`).toBeGreaterThan(0)
         expect(sum(mine), `${line.label} ${month}`).toBe(line.amount)
       }
-      expect(new Set(pay.payments.map((p) => p.rowId)).size).toBe(rows.length)
-      // no income is on the list
-      const incoming = new Set(flat(statement.flow.left.lines.filter((l) => l.id === 'income')).map((l) => l.rowId).filter(Boolean))
-      expect(incoming.size).toBeGreaterThan(0)
-      expect(pay.payments.some((p) => incoming.has(p.rowId))).toBe(false)
+      expect(new Set(pay.payments.filter((p) => p.direction === 'out').map((p) => p.rowId)).size).toBe(rows.length)
+      // income is on the list too, as what arrives; what is taken out of an account is not
+      const incoming = flat(statement.flow.left.lines.filter((l) => l.id === 'income')).filter((l) => l.kind === 'row' && l.rowId && l.amount !== 0)
+      expect(incoming.length).toBeGreaterThan(0)
+      const arriving = pay.payments.filter((p) => p.direction === 'in')
+      expect(new Set(arriving.map((p) => p.rowId))).toEqual(new Set(incoming.map((l) => l.rowId)))
+      expect(sum(arriving)).toBe(sum(incoming))
+      // income names no method, so it is tracked by a day alone
+      for (const p of arriving) expect(p, p.label).toMatchObject({ methodId: null, ask: null, ownerId: null })
     }
   })
 
   it('with what the Statement works out besides (kept, the leftover), the list is the whole of "Money out"', () => {
     const { statement, pay } = of(demo)
     const figures = flat(statement.flow.right.lines).filter((l) => l.kind === 'figure' && !l.memo)
-    expect(sum(pay.payments.filter((p) => !p.memo)) + sum(figures)).toBe(statement.flow.right.total)
+    expect(sum(pay.payments.filter((p) => !p.memo && p.direction === 'out')) + sum(figures)).toBe(statement.flow.right.total)
   })
 
   it('what is tracked and what is not add up to the list; "to pay", "done" and the sums per method and person are over what is tracked', () => {
     const { pay } = of(demo)
-    const tracked = pay.payments.filter((p) => p.tracked)
+    // the sums are about what leaves; income is counted apart
+    const leaving = pay.payments.filter((p) => p.direction === 'out')
+    const tracked = leaving.filter((p) => p.tracked)
     const loose = pay.payments.filter((p) => !p.tracked)
     expect(tracked.length).toBeGreaterThan(3)
     expect(loose.length).toBeGreaterThan(3)
-    expect(pay.untracked).toEqual({ count: loose.length, total: sum(loose) })
-    expect(sum(tracked) + pay.untracked.total).toBe(sum(pay.payments))
+    expect(pay.untracked).toEqual({ count: loose.length, total: sum(loose.filter((p) => p.direction === 'out')), totalIn: sum(loose.filter((p) => p.direction === 'in')) })
+    expect(sum(tracked) + pay.untracked.total).toBe(sum(leaving))
+    expect([pay.toCome, pay.arrived]).toEqual([0, 0])
     for (const p of loose) expect(p, p.label).toMatchObject({ day: null, methodId: null, dayFrom: null, methodFrom: null, state: 'untracked' })
     for (const p of tracked) expect(p.day != null || p.methodId != null, p.label).toBe(true)
     expect(pay.toPay + pay.paid).toBe(sum(tracked))
@@ -122,7 +129,33 @@ describe('where a payment stands, and what says its day and its method', () => {
     expect(named('Cleaning')).toMatchObject({ done: true, state: 'untracked', tracked: false })
     expect(named('To savings')).toMatchObject({ automatic: true, state: 'untracked' })
     expect(pay.overdue).toBe(pay.payments.filter((p) => p.state === 'overdue').length)
-    expect(pay.untracked).toEqual({ count: 3, total: 600_00 + 60_00 + named('To savings').amount })
+    // the salary names no day: it is untracked income
+    expect(named('Salary')).toMatchObject({ direction: 'in', state: 'untracked', tracked: false })
+    expect(pay.untracked).toEqual({ count: 4, total: 600_00 + 60_00 + named('To savings').amount, totalIn: 3000_00 })
+  })
+
+  it('income with a day: not arrived yet once its day has passed, then coming, open in another month, done once ticked; counted apart from what leaves', () => {
+    // today is the 22nd: a salary due on the 10th has not arrived, a bonus on the 27th is still coming
+    const bonus = row({ name: 'Bonus', section: 'income', order: 'a1', payDay: 27 })
+    const refund = row({ name: 'Refund', section: 'income', order: 'a2', payDay: 5 })
+    const withDays: Tables = {
+      ...t, rows: [...t.rows.map((r) => (r.id === salary.id ? { ...r, payDay: 10 } : r)), bonus, refund],
+      cells: [...t.cells, cellValue(bonus.id, '2026-11', 500_00), cellItems(refund.id, '2026-11', [{ amount: 80_00, status: 'done' }])],
+    }
+    const now = of(withDays).pay
+    const one = (label: string) => now.payments.find((p) => p.label === label)!
+    expect(one('Salary')).toMatchObject({ direction: 'in', day: 10, state: 'late-in', tracked: true, methodId: null })
+    expect(one('Bonus')).toMatchObject({ direction: 'in', day: 27, state: 'coming' })
+    expect(one('Refund')).toMatchObject({ direction: 'in', day: 5, state: 'done', done: true })
+    expect([now.toCome, now.arrived, now.notArrived]).toEqual([3000_00 + 500_00, 80_00, 1])
+    // what leaves is counted as before: income is in none of its sums
+    expect([now.toPay, now.paid, now.overdue]).toEqual([pay.toPay, pay.paid, pay.overdue])
+    expect(now.methods).toEqual(pay.methods)
+    expect(now.people).toEqual(pay.people)
+    // the salary is tracked now; what is left untracked is all money out (the rest of the month grew with the income)
+    expect([now.untracked.count, now.untracked.totalIn]).toEqual([pay.untracked.count - 1, 0])
+    // in a month that is not the current one it is simply open
+    expect(of(withDays, '2026-10').pay.payments.find((p) => p.label === 'Salary')).toMatchObject({ day: 10, state: 'open' })
   })
 
   it('in any other month a payment with a day is open, whenever today is', () => {

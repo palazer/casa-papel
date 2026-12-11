@@ -6,7 +6,7 @@ import { applyMutations, planRecurringPosts } from '@/store'
 import { buildDemoTables } from '@/demo/demoHousehold'
 
 const pay = (id: string, state: PaymentState, day: number | null, over: Partial<Payment> = {}): Payment => ({
-  id, rowId: id, label: id, amount: 10_00, day, dayFrom: day != null ? 'row' : null, methodId: null, methodFrom: null, ask: null, tracked: state !== 'untracked', ownerId: null, memo: false,
+  direction: 'out', id, rowId: id, label: id, amount: 10_00, day, dayFrom: day != null ? 'row' : null, methodId: null, methodFrom: null, ask: null, tracked: state !== 'untracked', ownerId: null, memo: false,
   status: state === 'done' ? 'done' : 'projected', done: state === 'done', automatic: false, estimate: false, state, ...over,
 })
 
@@ -17,6 +17,17 @@ describe('the Payments list: its headings', () => {
     ])
     expect(groups.map((g) => g.key)).toEqual(['overdue', 'today', 'coming', 'no-day', 'done'])
     expect(groups.map((g) => GROUP_TITLE[g.key])).toEqual(['Overdue', 'Today', 'Coming', 'No day', 'Done'])
+  })
+  it('income whose day has passed stands under its own heading after what is overdue, and a heading sums what leaves and what arrives apart', () => {
+    const groups = groupPayments([
+      pay('salary', 'late-in', 10, { direction: 'in', amount: 3000_00 }), pay('late', 'overdue', 12), pay('bonus', 'coming', 27, { direction: 'in', amount: 500_00 }), pay('rent', 'coming', 25),
+    ])
+    expect(groups.map((g) => [g.key, GROUP_TITLE[g.key], g.total, g.totalIn])).toEqual([
+      ['overdue', 'Overdue', 10_00, 0], ['late-in', 'Not arrived yet', 0, 3000_00], ['coming', 'Coming', 10_00, 500_00],
+    ])
+    // in one heading what leaves and what arrives stand together, by day
+    expect(groups[2].payments.map((p) => p.id)).toEqual(['rent', 'bonus'])
+    expect(GROUP_TITLE.open).toBe('Open')
   })
   it('what is untracked stands under no heading: it has a list of its own', () => {
     expect(groupPayments([pay('a', 'untracked', null), pay('b', 'coming', 3)]).map((g) => [g.key, g.payments.map((p) => p.id)])).toEqual([['coming', ['b']]])

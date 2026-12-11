@@ -199,10 +199,11 @@ describe('"Usually paid…": a row\'s day and method', () => {
     expect(rowNamed(await loadTables(store), 'Groceries')).toMatchObject({ payMethodId: null, payDay: 9 })
   })
 
-  it('money that comes in has no payment day', async () => {
+  it('income takes the day it arrives on and no method; money taken out of an account takes neither', async () => {
     const { store } = await fresh()
     const salary = rowNamed(await loadTables(store), 'Salary')
-    await expect(setUsualPayment(store, salary.id, { payDay: 28, payMethodId: null })).rejects.toThrow(/comes in/)
+    await setUsualPayment(store, salary.id, { payDay: 28, payMethodId: null })
+    expect(rowNamed(await loadTables(store), 'Salary')).toMatchObject({ payDay: 28, payMethodId: null })
     const rent = rowNamed(await loadTables(store), 'Rent')
     await expect(setUsualPayment(store, rent.id, { payDay: 32, payMethodId: null })).rejects.toThrow(/1 to 31/)
   })

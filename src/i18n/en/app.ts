@@ -2,7 +2,7 @@
 
 export const app = {
   /** The screens, as the rail, the phone bar and each page's heading name them. */
-  screen: { statement: 'Statement', grid: 'Grid', payments: 'Payments', trends: 'Trends', household: 'Household', data: 'Data', guide: 'Guide' },
+  screen: { statement: 'Statement', grid: 'Grid', payments: 'Calendar', trends: 'Trends', household: 'Household', data: 'Data', guide: 'Guide' },
   settings: 'Settings',
   /** How much of a cell is ticked. */
   done: { all: 'Done', none: 'Not done yet', some: (done: number, total: number) => `${done} of ${total} done` },

@@ -29,7 +29,7 @@ export const components = {
     aFaintBandThe: 'A faint band: the rows of one category',
     onAScheduleIt: 'On a schedule: it lands in its months by itself. In the months between, the line is grey and says when it lands next, and with how much',
     sampleDay: '15th',
-    theDayAnAmount: 'The day an amount goes out, on the Statement: press it for the month\'s payments',
+    theDayAnAmount: 'The day an amount goes out or arrives, on the Statement: press it for the month\'s Calendar',
     notInNetWorth: 'Not in net worth, on the Statement: an account that is a person\'s own. Its figures are grey, and no total counts it',
     linkedOnTheStatement: 'Linked, on the Statement: a row and the account it fills, takes from or pays off. Press it to go to the other end; faint and open, no row pays that loan or card off yet',
     moreInTheGuide: 'More in the Guide',

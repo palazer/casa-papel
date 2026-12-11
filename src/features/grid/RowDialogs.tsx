@@ -7,7 +7,7 @@ import { Segmented } from '@/components/Segmented'
 import { formatMonth } from '@/app/format'
 import { useStore } from '@/app/store'
 import { sortRows } from '@/engine'
-import { ENTITY_KIND_LABEL, holdsBalance, monthOfDate, payContext, usualMethod, type Account, type FundedBy, type Household, type Row, type Section, type Tables } from '@/model'
+import { ENTITY_KIND_LABEL, holdsBalance, isArrivingRow, monthOfDate, payContext, usualMethod, type Account, type FundedBy, type Household, type Row, type Section, type Tables } from '@/model'
 import { accountTypeForRow, derivedRowReason, fitsRow, followRow, setRowAccount, setRowDeductedFrom, setRowFundedBy, setRowScope, setUsualPayment, thirdCurrencyReason, updateRow } from '@/store'
 import { NativeSelect } from '@/components/NativeSelect'
 import { UsualPaidFields } from '@/features/payments/PaidFields'
@@ -178,20 +178,22 @@ export function RowPaidDialog({ row, tables, onClose }: Base) {
   const [day, setDay] = useState<number | null>(row.payDay ?? null)
   const [methodId, setMethodId] = useState<string | null>(usual)
   const { error, busy, save } = useSave(onClose)
+  /** An income row: the day its amounts arrive on, and no method. */
+  const arrives = isArrivingRow(row)
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{T.usuallyPaid}</DialogTitle>
+          <DialogTitle>{arrives ? T.usuallyArrives : T.usuallyPaid}</DialogTitle>
           <DialogDescription>{T.row(row.name)}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <UsualPaidFields titled tables={tables} day={day} methodId={methodId} onDay={setDay} onMethod={setMethodId} idPrefix="row-usual" says={T.forEveryMonthOf} />
+          <UsualPaidFields titled tables={tables} day={day} methodId={methodId} onDay={setDay} onMethod={setMethodId} idPrefix="row-usual" arrives={arrives} says={arrives ? T.forEveryMonthOfIncome : T.forEveryMonthOf} />
           {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>{txt.common.cancel}</Button>
-          <Button onClick={() => void save(() => setUsualPayment(store, row.id, { payDay: day, payMethodId: methodId }))} disabled={busy}>{txt.common.save}</Button>
+          <Button onClick={() => void save(() => setUsualPayment(store, row.id, { payDay: day, payMethodId: arrives ? null : methodId }))} disabled={busy}>{txt.common.save}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

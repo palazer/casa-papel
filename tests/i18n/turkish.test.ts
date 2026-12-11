@@ -88,7 +88,7 @@ describe('the Turkish catalogue', () => {
   })
 
   it('uses the words of the word list (DESIGN.md §13)', () => {
-    expect(tr.app.screen).toMatchObject({ statement: 'Bilanço', grid: 'Tablo', payments: 'Ödemeler', trends: 'Grafikler', household: 'Hane', data: 'Veriler', guide: 'Kılavuz' })
+    expect(tr.app.screen).toMatchObject({ statement: 'Bilanço', grid: 'Tablo', payments: 'Takvim', trends: 'Grafikler', household: 'Hane', data: 'Veriler', guide: 'Kılavuz' })
     expect(tr.common).toMatchObject({ cancel: 'İptal', save: 'Kaydet', repeats: 'Tekrarlar', transfers: 'Transferler', comesOutOf: 'Nereden çıkar', thisAndFollowing: 'Bu ay ve sonrası', paidOn: 'Ödeme günü', paidWith: 'Ödeme yöntemi', netWorth: 'Net varlık' })
     expect(tr.grid.page).toMatchObject({ leftover: 'Arta kalan', keptInAccount: 'Hesapta kalan', balances: 'Bakiyeler' })
     expect(tr.household.page.schedules).toBe('Düzenli kalemler')

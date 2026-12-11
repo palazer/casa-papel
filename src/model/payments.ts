@@ -61,6 +61,12 @@ export function dayOfDate(date: string | null | undefined, month: MonthKey): num
 export const isPaymentRow = (row: Pick<Row, 'section' | 'kind'>): boolean =>
   row.section === 'expense' || (row.section === 'transfer' && !isTakenFromAccount(row))
 
+/** Whether a row's amounts arrive: income. Such an amount can say the day it arrives on ("Arrives on"), and never a method. */
+export const isArrivingRow = (row: Pick<Row, 'section'>): boolean => row.section === 'income'
+
+/** Whether a row's amounts can say a day: what leaves ("Paid on") and what arrives ("Arrives on"). Money taken out of an account says neither. */
+export const takesDay = (row: Pick<Row, 'section' | 'kind'>): boolean => isPaymentRow(row) || isArrivingRow(row)
+
 // ---------- item → schedule → row ----------
 
 export interface PayContext {

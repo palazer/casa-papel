@@ -16,7 +16,8 @@ describe('screens and the rail', () => {
     expect(pages(false)).toEqual(['statement', 'grid', 'trends', 'settings'])
     expect(pages(true)).toEqual(['statement', 'grid', 'payments', 'trends', 'settings'])
     expect(SCREENS.filter((s) => s.switched).map((s) => s.key)).toEqual(['payments'])
-    expect(screenDef('payments').label).toBe('Payments')
+    // the page is the Calendar since income has a day too; its key stays, so no device loses its place
+    expect(screenDef('payments').label).toBe('Calendar')
   })
   it('with the switch off, the Payments page gives way to the Statement; every other screen stays', () => {
     expect(shownScreen('payments', { payments: false })).toBe('statement')

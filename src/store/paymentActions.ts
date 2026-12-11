@@ -1,7 +1,7 @@
 import { foldName, inEveryLanguage, txt } from '@/i18n'
 import { generateKeyBetween } from 'fractional-indexing'
 import {
-  HouseholdSchema, PaymentMethodSchema, RowSchema, compareMonths, dateOn, isPaymentRow, methodNote, newId, payContext,
+  HouseholdSchema, PaymentMethodSchema, RowSchema, compareMonths, dateOn, isPaymentRow, methodNote, takesDay, newId, payContext,
   type Cell, type CellItem, type MonthKey, type PaymentKind, type PaymentMethod, type Tables,
 } from '@/model'
 import { NO_QUESTION, type Mutation, type Store } from './store'
@@ -139,7 +139,8 @@ export interface UsualPayment {
 export function planUsualPayment(tables: Tables, rowId: string, usual: UsualPayment, ts: number): Mutation[] {
   const row = tables.rows.find((r) => r.id === rowId && !r.deletedAt)
   if (!row) throw new Error(txt.errors.rowNotFound)
-  if (!isPaymentRow(row)) throw new Error(txt.errors.moneyComesNoPaymentDay(row.name))
+  if (!takesDay(row)) throw new Error(txt.errors.moneyComesNoPaymentDay(row.name))
+  if (usual.payMethodId && !isPaymentRow(row)) throw new Error(txt.errors.incomeNoMethod(row.name))
   if (usual.payDay != null && !(Number.isInteger(usual.payDay) && usual.payDay >= 1 && usual.payDay <= 31)) throw new Error(txt.errors.dayDayMonth)
   const method = usual.payMethodId ? payContext(tables).methods.get(usual.payMethodId) : null
   if (usual.payMethodId && !method) throw new Error(txt.errors.paymentMethodNoLongerExists)
@@ -212,7 +213,8 @@ export function planPaymentOf(tables: Tables, target: PaymentTarget, pay: Paymen
     return [...(same ? [] : planUsualPayment(tables, row.id, { payDay: pay.day, payMethodId: pay.methodId }, ts)), ...itemFollows(cell)]
   }
 
-  if (!isPaymentRow(row)) throw new Error(txt.errors.moneyComesNoPaymentDay(row.name))
+  if (!takesDay(row)) throw new Error(txt.errors.moneyComesNoPaymentDay(row.name))
+  if (pay.methodId && !isPaymentRow(row)) throw new Error(txt.errors.incomeNoMethod(row.name))
   if (pay.day != null && !(Number.isInteger(pay.day) && pay.day >= 1 && pay.day <= 31)) throw new Error(txt.errors.dayDayMonth)
   const schedule = target.level === 'schedule' ? tables.recurringItems.find((r) => r.id === target.scheduleId && !r.deletedAt) : undefined
   const method = pay.methodId ? payContext(tables).methods.get(pay.methodId) : null

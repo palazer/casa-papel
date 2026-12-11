@@ -2,6 +2,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Tick } from '@/components/Tick'
 import { ESTIMATE_SHADE } from '@/app/display'
+import { HUES } from '@/app/hues'
 import { formatAmount, ordinalDay, weekdayOf } from '@/app/format'
 import type { Payment } from '@/engine'
 import { AMOUNT_COL, STRETCHED } from '@/features/statement/StatementLine'
@@ -20,9 +21,11 @@ const fullLabelOf = (p: Payment) => (p.rowLabel ? `${p.rowLabel}: ${p.label}` : 
 const CALCULATED = <Chip tone="zinc" title={T.workedOutByThe}>{T.calculated}</Chip>
 
 function Amount({ payment: p, currency, locale, muted }: { payment: Payment; currency: string; locale: string; muted?: boolean }) {
-  const text = formatAmount(p.amount, currency, locale)
+  // what arrives carries its plus and the income hue; what leaves is plain
+  const arrives = p.direction === 'in'
+  const text = formatAmount(p.amount, currency, locale, arrives ? { sign: 'always' } : {})
   return (
-    <span data-testid="payment-amount" className={cn(AMOUNT_COL, muted && 'text-muted-foreground')} title={p.native ? formatAmount(p.native.amount, p.native.currency, locale) : undefined}>
+    <span data-testid="payment-amount" data-direction={p.direction} className={cn(AMOUNT_COL, arrives && !muted && HUES.income.text, muted && 'text-muted-foreground')} title={p.native ? formatAmount(p.native.amount, p.native.currency, locale) : undefined}>
       {/* the negative margin keeps the shaded digits in their column */}
       {p.estimate ? <span data-estimate className={cn('-mr-1', ESTIMATE_SHADE)}>{text}</span> : text}
     </span>
@@ -51,7 +54,10 @@ export function PaymentLine({ payment: p, month, method, currency, locale, busy,
   const fullLabel = fullLabelOf(p)
   // the number first, in two digits, so the days stand in one column: `05 Sat`, `14 Mon`
   const dayText = p.day != null ? `${String(p.day).padStart(2, '0')} ${weekdayOf(month, p.day, locale)}` : '–'
-  const said = T.said(fullLabel, formatAmount(p.amount, currency, locale), p.day != null ? ordinalDay(p.day) : null, method ? method.name : null, p.done)
+  const arrives = p.direction === 'in'
+  const said = arrives
+    ? T.saidIn(fullLabel, formatAmount(p.amount, currency, locale), p.day != null ? ordinalDay(p.day) : null, p.done)
+    : T.said(fullLabel, formatAmount(p.amount, currency, locale), p.day != null ? ordinalDay(p.day) : null, method ? method.name : null, p.done)
   return (
     <li className={cn('group/line flex min-h-11 items-center gap-1.5 pr-2 text-sm md:min-h-8 md:text-xs', marked && 'rounded bg-muted ring-2 ring-inset ring-ring')} data-payment={p.id} data-state={p.state} data-marked={marked || undefined}>
       <Tick
@@ -63,7 +69,7 @@ export function PaymentLine({ payment: p, month, method, currency, locale, busy,
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 py-1">
           <button type="button" data-line-button aria-label={said} onClick={onOpen} className={cn('min-w-0 truncate', STRETCHED, p.done && 'text-muted-foreground')}>{p.label}</button>
           {p.rowLabel && <span className="min-w-0 truncate text-muted-foreground">{p.rowLabel}</span>}
-          <span className="min-w-0 truncate text-muted-foreground" data-testid="payment-method">{method ? method.name : T.noMethodShown}</span>
+          {!arrives && <span className="min-w-0 truncate text-muted-foreground" data-testid="payment-method">{method ? method.name : T.noMethodShown}</span>}
           {p.ask === 'hand' && !p.done && <Chip tone="sky" title={T.youMakeThisPayment}>{T.byHand}</Chip>}
           {p.automatic && CALCULATED}
         </span>

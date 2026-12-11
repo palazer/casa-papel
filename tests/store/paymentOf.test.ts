@@ -102,10 +102,13 @@ describe('"Payment" for a row: its usual day and method, in every month', () => 
     expect(figures(t)).toEqual(figures(was))
   })
 
-  it('money that comes in has no payment day', async () => {
+  it('income takes the day it arrives on, and no method', async () => {
     const { store } = await fresh()
     const salary = await addRow(store, { name: 'Salary', section: 'income' })
-    await expect(setPaymentOf(store, { level: 'row', rowId: salary.id }, { day: 3, methodId: null })).rejects.toThrow(/money that comes in/)
+    await setPaymentOf(store, { level: 'row', rowId: salary.id }, { day: 3, methodId: null })
+    expect((await loadTables(store)).rows.find((r) => r.id === salary.id)).toMatchObject({ payDay: 3, payMethodId: null })
+    const method = (await loadTables(store)).paymentMethods.find((m) => !m.deletedAt)!
+    await expect(setPaymentOf(store, { level: 'row', rowId: salary.id }, { day: 3, methodId: method.id })).rejects.toThrow(/is income/)
   })
 })
 

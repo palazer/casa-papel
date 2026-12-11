@@ -11,6 +11,15 @@ export const releases = {
   updated: 'Updated since you last looked',
   thisVersion: 'this version',
   notes: {
+    '1.12.0': {
+      title: 'The Calendar, with income',
+      items: [
+        'Payments is now the "Calendar": one list of the month by day, with what arrives beside what leaves.',
+        'An income can say the day it arrives on: "Arrives on" in its dialog, or "Usually arrives…" in the row menu.',
+        'Income stands in the list with a plus and its own tick. Past its day and not ticked, it is under "Not arrived yet".',
+        'The line under the month also counts what is still to come in. The switch is called "Plan by day and method".',
+      ],
+    },
     '1.11.0': {
       title: 'Three ways to start',
       items: [

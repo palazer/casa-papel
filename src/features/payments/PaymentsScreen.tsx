@@ -125,6 +125,8 @@ export function PaymentsScreen() {
   if (!tables || !household || !engine || !m || !data) return null
   const { baseCurrency: ccy, locale } = household
   const money = (v: number) => formatAmount(v, ccy, locale)
+  /** An amount that arrives, as the lines show it: with its plus. */
+  const plus = (v: number) => formatAmount(v, ccy, locale, { sign: 'always' })
   const methods = new Map(tables.paymentMethods.filter((x) => !x.deletedAt).map((x) => [x.id, x]))
   const tracked = data.payments.filter((p) => p.tracked)
   const untracked = data.payments.filter((p) => !p.tracked)
@@ -187,7 +189,9 @@ export function PaymentsScreen() {
     </ul>
   )
   const group = (g: PaymentGroup) => {
-    const count = <span className="font-normal normal-case tracking-normal text-muted-foreground">{g.payments.length} · {money(g.total)}</span>
+    // what leaves, and after it what arrives, each only where the heading holds some
+    const sums = [g.total !== 0 || g.totalIn === 0 ? money(g.total) : null, g.totalIn !== 0 ? plus(g.totalIn) : null].filter(Boolean).join(' · ')
+    const count = <span className="font-normal normal-case tracking-normal text-muted-foreground">{g.payments.length} · {sums}</span>
     if (g.key === 'done') {
       // a payment the Statement pointed at is shown, also when it is done
       const doneShown = doneOpen || g.payments.some(isMarked)
@@ -231,7 +235,9 @@ export function PaymentsScreen() {
           <p role="status" className="flex items-center gap-1 text-muted-foreground" data-testid="payments-summary">
             <span>
               {T.toPayAndDone(money(data.toPay), money(data.paid))}
+              {(data.toCome !== 0 || data.arrived !== 0) && <> · {T.toComeIn(money(data.toCome))}</>}
               {data.overdue > 0 && <> · <span className="text-rose-700 dark:text-rose-300">{T.overdue(data.overdue)}</span></>}
+              {data.notArrived > 0 && <> · {T.notArrived(data.notArrived)}</>}
               {data.untracked.count > 0 && <> · {T.untracked(data.untracked.count)}</>}
             </span>
             <InfoTip help="payments.toPay" />
@@ -272,7 +278,7 @@ export function PaymentsScreen() {
               <Island
                 air title={T.untracked2} help="payments.untracked" data-testid="payments-untracked" data-list="untracked"
                 folded={untrackedFolded} onFold={(to) => { setUntrackedFolded(to); writePref('payments.fold.untracked', to) }}
-                right={<span>{data.untracked.count} · {money(data.untracked.total)}</span>}
+                right={<span>{data.untracked.count} · {[data.untracked.total !== 0 || data.untracked.totalIn === 0 ? money(data.untracked.total) : null, data.untracked.totalIn !== 0 ? plus(data.untracked.totalIn) : null].filter(Boolean).join(' · ')}</span>}
                 description={T.whatLeavesInWith(formatMonth(m, locale, 'long'))}
               >
                 <ul className="-ml-2 divide-y divide-border/60">

@@ -1,6 +1,6 @@
 import { txt } from '@/i18n'
 import {
-  compareMonths, methodFrom, methodOf, payContext, payDayFrom, payDayOf, paymentKindInfo,
+  compareMonths, isArrivingRow, methodFrom, methodOf, payContext, payDayFrom, payDayOf, paymentKindInfo,
   type CellItem, type Money, type MonthKey, type PayFrom, type PaymentAsk, type PaymentMethod, type Row, type Tables,
 } from '@/model'
 import { buildStatement, type StatementLine } from './statement'
@@ -11,10 +11,16 @@ import { cellKey, type CellStatus, type EngineOutput } from './types'
  * of the page. A tracked one that is ticked is done; one without a day cannot be placed; in the current month one
  * with a day is overdue, due today or still coming, and in any other month it is simply open, listed by its day.
  */
-export type PaymentState = 'overdue' | 'today' | 'coming' | 'open' | 'no-day' | 'done' | 'untracked'
+export type PaymentState = 'overdue' | 'late-in' | 'today' | 'coming' | 'open' | 'no-day' | 'done' | 'untracked'
 
-/** One amount that leaves in a month: a line of the Statement's "Money out", or one of its items. */
+/**
+ * One amount of a month that leaves or arrives: a line of the Statement's "Money out" or an income line of its
+ * "Money in", or one of its items. Income can say a day ("Arrives on") and never a method; in the current month one
+ * whose day has passed without a tick has not arrived yet (`late-in`), which is not the household's lateness.
+ */
 export interface Payment {
+  /** `out`: it leaves. `in`: it arrives (income). */
+  direction: 'in' | 'out'
   /** The Statement line's id: the row's, or `<row>:<item>`. */
   id: string
   rowId: string
@@ -75,19 +81,25 @@ export interface PaymentPersonTotal {
 export interface Payments {
   month: MonthKey
   currency: string
-  /** Everything that leaves in the month, tracked or not, in the Statement's order. */
+  /** Everything that leaves or arrives in the month, tracked or not: what leaves first, in the Statement's order, then income. */
   payments: Payment[]
-  /** What is tracked and not ticked yet. */
+  /** What leaves, is tracked and not ticked yet. */
   toPay: Money
-  /** What is tracked and ticked. */
+  /** What leaves, is tracked and ticked. */
   paid: Money
+  /** Income that is tracked and not ticked yet. */
+  toCome: Money
+  /** Income that is tracked and ticked. */
+  arrived: Money
   overdue: number
+  /** Income of the current month whose day has passed without a tick. */
+  notArrived: number
   /** The tracked payments by method, in the methods' own order; what names no method last. */
   methods: PaymentMethodTotal[]
   /** The tracked payments by who pays, the household first. */
   people: PaymentPersonTotal[]
-  /** What names neither a day nor a method: how many amounts, and what they come to. */
-  untracked: { count: number; total: Money }
+  /** What names neither a day nor a method: how many amounts, what of it leaves and what of it arrives. */
+  untracked: { count: number; total: Money; totalIn: Money }
 }
 
 export const NO_METHOD = txt.engine.noMethod
@@ -113,12 +125,12 @@ export function buildPayments(tables: Tables, engine: EngineOutput, month: Month
   const todayDay = Number(today.slice(8, 10))
   const current = compareMonths(month, thisMonth) === 0
 
-  const stateOf = (tracked: boolean, done: boolean, day: number | null): PaymentState => {
+  const stateOf = (tracked: boolean, done: boolean, day: number | null, direction: Payment['direction']): PaymentState => {
     if (!tracked) return 'untracked'
     if (done) return 'done'
     if (day == null) return 'no-day'
     if (!current) return 'open'
-    return day < todayDay ? 'overdue' : day === todayDay ? 'today' : 'coming'
+    return day < todayDay ? (direction === 'in' ? 'late-in' : 'overdue') : day === todayDay ? 'today' : 'coming'
   }
   /** The schedule behind an item, while it is one that can be changed from this month on. */
   const runningSchedule = (item: CellItem | null): string | undefined => {
@@ -128,18 +140,20 @@ export function buildPayments(tables: Tables, engine: EngineOutput, month: Month
   }
 
   const payments: Payment[] = []
+  let direction: Payment['direction'] = 'out'
   const add = (row: Row, line: StatementLine, item: CellItem | null, amount: Money, native: Payment['native'], over: Partial<Payment>) => {
-    const method: PaymentMethod | null = methodOf(item, row, ctx)
+    // income names no method, whatever an older record may hold
+    const method: PaymentMethod | null = direction === 'out' ? methodOf(item, row, ctx) : null
     const day = payDayOf(item, row, month, ctx)
     const done = line.status === 'done'
     const tracked = day != null || method != null
     payments.push({
-      id: line.id, rowId: row.id, label: line.label, amount, native,
+      direction, id: line.id, rowId: row.id, label: line.label, amount, native,
       day, dayFrom: payDayFrom(item, row, month, ctx),
-      methodId: method?.id ?? null, methodFrom: methodFrom(item, row, ctx), ask: method ? paymentKindInfo(method.kind).ask : null,
+      methodId: method?.id ?? null, methodFrom: method ? methodFrom(item, row, ctx) : null, ask: method ? paymentKindInfo(method.kind).ask : null,
       tracked, ownerId: method?.ownerEntityId ?? null, scheduleId: runningSchedule(item),
       status: line.status ?? 'projected', done, automatic: !!line.automatic, estimate: !!line.estimate,
-      state: stateOf(tracked, done, day), ...over,
+      state: stateOf(tracked, done, day, direction), ...over,
     })
   }
 
@@ -152,6 +166,8 @@ export function buildPayments(tables: Tables, engine: EngineOutput, month: Month
       const row = rowsById.get(line.rowId)
       const c = engine.cells[cellKey(line.rowId, month)]
       if (!row || !c || line.amount === 0) continue
+      // of "Money in" only income arrives on a day: what is taken out of an account follows the expense it pays
+      if (direction === 'in' && !isArrivingRow(row)) continue
       const live = c.items.filter((i) => !i.skipped)
       const listed = line.children.filter((ch) => ch.kind === 'item' && ch.itemId && !ch.skipped && !ch.resting)
       if (listed.length === 0) {
@@ -175,9 +191,12 @@ export function buildPayments(tables: Tables, engine: EngineOutput, month: Month
     }
   }
   walk(statement.flow.right.lines)
+  direction = 'in'
+  walk(statement.flow.left.lines)
 
   // ---------- the sums: over what is tracked ----------
-  const tracked = payments.filter((p) => p.tracked)
+  const tracked = payments.filter((p) => p.tracked && p.direction === 'out')
+  const arriving = payments.filter((p) => p.tracked && p.direction === 'in')
   const loose = payments.filter((p) => !p.tracked)
   const sum = (list: Payment[]) => list.reduce((s, p) => s + p.amount, 0)
   const byOrder = <T extends { order: string }>(a: T, b: T) => (a.order < b.order ? -1 : a.order > b.order ? 1 : 0)
@@ -202,9 +221,11 @@ export function buildPayments(tables: Tables, engine: EngineOutput, month: Month
   return {
     month, currency: household.baseCurrency, payments,
     toPay: sum(tracked.filter((p) => !p.done)), paid: sum(tracked.filter((p) => p.done)),
+    toCome: sum(arriving.filter((p) => !p.done)), arrived: sum(arriving.filter((p) => p.done)),
     overdue: payments.filter((p) => p.state === 'overdue').length,
+    notArrived: payments.filter((p) => p.state === 'late-in').length,
     methods: [...byMethod.values()].sort((a, b) => rank(methodOrder, a.methodId) - rank(methodOrder, b.methodId)),
     people: [...byPerson.values()].sort((a, b) => (a.ownerId == null ? -1 : b.ownerId == null ? 1 : rank(entityOrder, a.ownerId) - rank(entityOrder, b.ownerId))),
-    untracked: { count: loose.length, total: sum(loose) },
+    untracked: { count: loose.length, total: sum(loose.filter((p) => p.direction === 'out')), totalIn: sum(loose.filter((p) => p.direction === 'in')) },
   }
 }

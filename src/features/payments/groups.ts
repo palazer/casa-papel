@@ -24,7 +24,8 @@ export function sameFilter(a: PaymentFilter | null, b: PaymentFilter | null): bo
 /** Whether a tracked payment is one of a pressed sum's. The sums are over what is tracked, so nothing untracked is in any of them. */
 export function inFilter(p: Payment, f: PaymentFilter | null): boolean {
   if (!f) return true
-  if (!p.tracked) return false
+  // the sums are about what leaves: income is in none of them
+  if (!p.tracked || p.direction === 'in') return false
   return f.kind === 'method' ? p.methodId === f.methodId : p.ownerId === f.ownerId
 }
 
@@ -34,18 +35,26 @@ export type PaymentGroupKey = Exclude<PaymentState, 'untracked'>
 export interface PaymentGroup {
   key: PaymentGroupKey
   payments: Payment[]
+  /** What leaves under this heading. */
   total: Money
+  /** What arrives under it. */
+  totalIn: Money
 }
 
 /** The headings, top to bottom: what is late first, what is done last. */
-const ORDER: PaymentGroupKey[] = ['overdue', 'today', 'coming', 'open', 'no-day', 'done']
+const ORDER: PaymentGroupKey[] = ['overdue', 'late-in', 'today', 'coming', 'open', 'no-day', 'done']
 
-/** What a heading says. In the current month a payment with a day is late, due today or still coming; in any other month it is simply to pay. */
+/**
+ * What a heading says. In the current month an amount with a day is late, due today or still coming; in any other
+ * month it is simply open. Income whose day has passed stands under a heading of its own: it has not arrived yet,
+ * which is not the household being late.
+ */
 export const GROUP_TITLE: Record<PaymentGroupKey, string> = {
   overdue: T.overdue,
+  'late-in': T.notArrived,
   today: T.today,
   coming: T.coming,
-  open: T.toPay,
+  open: T.open,
   'no-day': txt.common.noDay,
   done: txt.common.done,
 }
@@ -59,6 +68,7 @@ export function groupPayments(payments: Payment[]): PaymentGroup[] {
   return ORDER.map((key) => {
     // `sort` is stable: equal days keep the Statement's order
     const list = payments.filter((p) => p.state === key).sort(byDay)
-    return { key, payments: list, total: list.reduce((s, p) => s + p.amount, 0) }
+    const sum = (direction: Payment['direction']) => list.reduce((s, p) => s + (p.direction === direction ? p.amount : 0), 0)
+    return { key, payments: list, total: sum('out'), totalIn: sum('in') }
   }).filter((g) => g.payments.length > 0)
 }

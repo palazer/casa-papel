@@ -31,7 +31,7 @@ export const components: Messages['components'] = {
     aFaintBandThe: 'Soluk bir bant: tek bir kategorinin satırları',
     onAScheduleIt: 'Düzenli kalem: kendi aylarına kendiliğinden düşer. Aradaki aylarda satır gridir ve bir sonraki sefer ne zaman, ne kadarla düşeceğini söyler',
     sampleDay: 'ayın 15\'i',
-    theDayAnAmount: 'Bir tutarın çıktığı gün, Bilanço\'da: ayın ödemeleri için ona bas',
+    theDayAnAmount: 'Bir tutarın çıktığı ya da geldiği gün, Bilanço\'da: ayın Takvim\'i için ona bas',
     notInNetWorth: 'Net varlıkta değil, Bilanço\'da: bir kişinin kendisine ait hesap. Rakamları gridir ve hiçbir toplam onu saymaz',
     linkedOnTheStatement: 'Bağlantılı, Bilanço\'da: bir satır ve doldurduğu, para aldığı ya da ödediği hesap. Öbür uca gitmek için ona bas; soluk ve açıksa o krediyi ya da kartı henüz hiçbir satır ödemiyor',
     moreInTheGuide: 'Kılavuz\'da daha fazlası',

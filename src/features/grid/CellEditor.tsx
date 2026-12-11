@@ -14,7 +14,7 @@ import { useStore } from '@/app/store'
 import { cellKey, conversionCurrency, householdFx, rateInfo, typedAmount, type EngineOutput } from '@/engine'
 import { RepeatField } from '@/features/recurring/RepeatField'
 import {
-  addMonths, cadenceOf, canCarryRule, certaintyOf, compareMonths, dateOn, dayOfDate, fromMinor, isDue, isPaymentRow, isTakenFromAccount, isoDateOfToday, lastDayOfMonth, newId, nextDue, parseMonth, payContext, isPayOffRow, repeatOf, runningSchedules, sameRepeat, scheduleCertainty, toMinor, usualMethod, withStatus,
+  addMonths, cadenceOf, canCarryRule, certaintyOf, compareMonths, dateOn, dayOfDate, fromMinor, isArrivingRow, isDue, isTakenFromAccount, isoDateOfToday, lastDayOfMonth, newId, nextDue, parseMonth, payContext, isPayOffRow, repeatOf, runningSchedules, sameRepeat, scheduleCertainty, takesDay, toMinor, usualMethod, withStatus,
   type CellItem, type Conversion, type Household, type ItemStatus, type MonthKey, type RepeatChoice, type Repeating, type Row, type Tables,
 } from '@/model'
 import {
@@ -107,7 +107,9 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
   const canPickCategory = categories.length > 0 && row.section !== 'transfer' && (row.kind === 'plain' || row.kind === 'salary' || isPayOffRow(row))
   const newCategory = category !== rowCategory ? category || null : undefined
   // ----- "Usually paid": the row's day and method of payment, while the household plans its payments -----
-  const payments = !!household.payments && isPaymentRow(row)
+  const payments = !!household.payments && takesDay(row)
+  /** An income row says the day its amounts arrive on, and no method. */
+  const arrives = isArrivingRow(row)
   const payCtx = useMemo(() => payContext(tables), [tables])
   const usualNow = usualMethod(row, payCtx)?.id ?? null
   const [payDay, setPayDay] = useState<number | null>(row.payDay ?? null)
@@ -319,7 +321,7 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
 
   const usualFields = payments && (
     <UsualPaidFields
-      tables={tables} day={payDay} methodId={payMethodId} onDay={setPayDay} onMethod={setPayMethodId} idPrefix="cell-usual"
+      tables={tables} day={payDay} methodId={payMethodId} onDay={setPayDay} onMethod={setPayMethodId} idPrefix="cell-usual" arrives={arrives}
       says={T.usualSays(mode === 'value', !!newPay)}
     />
   )
@@ -660,10 +662,10 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
                       )}
                       {payments && (
                         <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="item-paid">
-                          <span className="text-muted-foreground">{txt.common.paidOn}</span>
-                          <DaySelect className="h-7 w-36 text-xs" label={T.paidOn2(itemName)} none={followsDay} value={dayOfDate(it.date, month)} onChange={(d) => updateItem(it.id, { date: d == null ? null : dateOn(month, d) })} />
-                          <span className="text-muted-foreground">{T.with}</span>
-                          <MethodSelect className="h-7 w-52 text-xs" label={T.paidWith(itemName)} none={followsMethod} tables={tables} value={it.methodId ?? null} onChange={(m) => updateItem(it.id, { methodId: m })} />
+                          <span className="text-muted-foreground">{arrives ? txt.common.arrivesOn : txt.common.paidOn}</span>
+                          <DaySelect className="h-7 w-36 text-xs" label={arrives ? T.arrivesOn2(itemName) : T.paidOn2(itemName)} none={followsDay} value={dayOfDate(it.date, month)} onChange={(d) => updateItem(it.id, { date: d == null ? null : dateOn(month, d) })} />
+                          {!arrives && <span className="text-muted-foreground">{T.with}</span>}
+                          {!arrives && <MethodSelect className="h-7 w-52 text-xs" label={T.paidWith(itemName)} none={followsMethod} tables={tables} value={it.methodId ?? null} onChange={(m) => updateItem(it.id, { methodId: m })} />}
                         </div>
                       )}
                       {(schedule || canSchedule) && (

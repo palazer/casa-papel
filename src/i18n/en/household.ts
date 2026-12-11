@@ -109,7 +109,7 @@ export const household = {
     allMonthsPastIncluded: 'All months, past included',
     thisMonthIs: (month: string) => `"This month" is ${month}.`,
     showExpensesAsNegative: 'Show expenses as negative red numbers',
-    planPaymentsByDay: 'Plan payments by day and method',
+    planPaymentsByDay: 'Plan by day and method',
     baseCurrencyFirstMonth: (baseCurrency: string, month: string) => `Base currency ${baseCurrency} · first month ${month}. These cannot be changed after setup.`,
     peopleThings: 'People & things',
     whoAndWhatThe: 'Who and what the household pays for. Each one can bring suggested rows.',

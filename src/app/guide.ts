@@ -58,7 +58,7 @@ export const GUIDE: GuideTopic[] = [
   { key: 'transfers', ...T.transfers, facts: rules, tips: ['section.transfer', 'derived.keptInAccount', 'derived.leftover', 'row.toSavingsPlug', 'household.buffer', 'household.bufferScope', 'row.automatic', 'row.rule', 'row.ruleFrom', 'statement.mainAccount', 'balance.currentAccount', 'statement.mainAccountQuestion'], open: 'household' },
   { key: 'investments', ...T.investments, facts: accountTypes, tips: ['balance.investmentValue', 'balance.deposited', 'balance.return', 'balance.inBase', 'household.tracked', 'setup.owner', 'derived.netWorth'], open: 'household' },
   { key: 'debts', ...T.debts, tips: ['balance.cardOwed', 'balance.loanOutstanding', 'balance.otherAsset', 'derived.netWorth', 'household.tracked'], open: 'household' },
-  { key: 'payments', ...T.payments, facts: paymentKinds, tips: ['payments.switch', 'payments.usual', 'payments.kind', 'payments.note', 'payments.owner', 'payments.archivedMethod'], open: 'household' },
+  { key: 'payments', ...T.payments, facts: paymentKinds, tips: ['payments.switch', 'payments.usual', 'payments.arrives', 'payments.kind', 'payments.note', 'payments.owner', 'payments.archivedMethod'], open: 'household' },
   { key: 'payments-page', ...T['payments-page'], tips: ['payments.toPay', 'payments.byDay', 'payments.untracked', 'payments.totals', 'payments.people'], open: 'payments' },
   { key: 'goals', ...T.goals, facts: goalKinds, tips: ['goal.status'], open: 'statement' },
   { key: 'trends', ...T.trends, tips: ['trends.tiles', 'trends.amounts', 'trends.changes', 'trends.breakdown', 'trends.goals'], open: 'trends' },

@@ -37,6 +37,7 @@ export const common: Messages['common'] = {
   noDay: 'Gün yok',
   noMethod: 'Yöntem yok',
   paidOn: 'Ödeme günü',
+  arrivesOn: 'Geliş günü',
   paidWith: 'Ödeme yöntemi',
   repeats: 'Tekrarlar',
   comesOutOf: 'Nereden çıkar',

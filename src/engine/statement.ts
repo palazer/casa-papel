@@ -18,7 +18,7 @@
  * Grid): that it brings a debt down shows in the lower half. "From what is left" is how the rest is shared out:
  * pocket money, savings, investments, virtual accounts, and the figure that closes the month.
  */
-import { accountGroup, addMonths, canCarryRule, describeCadence, isPaymentRow, isTakenFromAccount, monthOfDate, movesInto, nextDue, payContext, payDayOf, pocketLandsIn, repeatsText, resolveRules, rowsFeeding, runningSchedules, type Account, type Money, type MonthKey, type RecurringItem, type Row, type Section, type Tables } from '@/model'
+import { accountGroup, addMonths, canCarryRule, describeCadence, isTakenFromAccount, takesDay, monthOfDate, movesInto, nextDue, payContext, payDayOf, pocketLandsIn, repeatsText, resolveRules, rowsFeeding, runningSchedules, type Account, type Money, type MonthKey, type RecurringItem, type Row, type Section, type Tables } from '@/model'
 import { inEveryLanguage, lower, sameText, txt } from '@/i18n'
 import { computeGoals, type GoalProgress } from './goals'
 import { mainAccountsIn, mainAccountLabel } from './mainAccount'
@@ -271,7 +271,7 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
   // "Plan payments by day and method": only then does a line say its day (rule W1: the item, its schedule, the row)
   const pay = household.payments ? payContext(tables) : null
   const dayOf = (row: Row, item: CellResult['items'][number] | null): number | undefined =>
-    (pay && isPaymentRow(row) ? payDayOf(item, row, month, pay) ?? undefined : undefined)
+    (pay && takesDay(row) ? payDayOf(item, row, month, pay) ?? undefined : undefined)
   const cellOf = (row: Row): CellResult | null => {
     const c = engine.cells[cellKey(row.id, month)]
     return c && c.source !== 'archived' ? c : null

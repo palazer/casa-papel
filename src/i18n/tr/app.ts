@@ -5,7 +5,7 @@ const DAY_ENDING: Record<number, string> = { 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 
 const TENS_ENDING: Record<number, string> = { 10: 'u', 20: 'si', 30: 'u' }
 
 export const app: Messages['app'] = {
-  screen: { statement: 'Bilanço', grid: 'Tablo', payments: 'Ödemeler', trends: 'Grafikler', household: 'Hane', data: 'Veriler', guide: 'Kılavuz' },
+  screen: { statement: 'Bilanço', grid: 'Tablo', payments: 'Takvim', trends: 'Grafikler', household: 'Hane', data: 'Veriler', guide: 'Kılavuz' },
   settings: 'Ayarlar',
   done: { all: 'Tamam', none: 'Henüz tamamlanmadı', some: (done, total) => `${done}/${total} tamam` },
   rule: {

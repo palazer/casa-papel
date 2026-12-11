@@ -112,7 +112,7 @@ export const household: Messages['household'] = {
     allMonthsPastIncluded: 'Tüm aylar, geçmiş dahil',
     thisMonthIs: (month) => `"Bu ay": ${month}.`,
     showExpensesAsNegative: 'Giderleri eksi, kırmızı sayılar olarak göster',
-    planPaymentsByDay: 'Ödemeleri güne ve yönteme göre planla',
+    planPaymentsByDay: 'Güne ve yönteme göre planla',
     baseCurrencyFirstMonth: (baseCurrency, month) => `Ana para birimi ${baseCurrency} · ilk ay ${month}. Bunlar kurulumdan sonra değiştirilemez.`,
     peopleThings: 'Kişiler ve diğerleri',
     whoAndWhatThe: 'Hanenin kimin ve neyin masrafını karşıladığı. Her biri önerilen satırlar getirebilir.',

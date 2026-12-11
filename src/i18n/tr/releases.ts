@@ -8,6 +8,15 @@ export const releases: Messages['releases'] = {
   updated: 'Son baktığından beri güncellendi',
   thisVersion: 'bu sürüm',
   notes: {
+    '1.12.0': {
+      title: 'Gelirlerle birlikte Takvim',
+      items: [
+        'Ödemeler artık "Takvim": ayın gün gün tek listesi; çıkanların yanında gelenler de var.',
+        'Bir gelir geldiği günü söyleyebilir: penceresinde "Geliş günü" ya da satır menüsünde "Olağan geliş…".',
+        'Gelir listede artı işaretiyle ve kendi işaretiyle durur. Günü geçmiş ve işaretlenmemişse "Henüz gelmedi" altındadır.',
+        'Ayın altındaki satır gelecek olanı da sayar. Seçeneğin adı artık "Güne ve yönteme göre planla".',
+      ],
+    },
     '1.11.0': {
       title: 'Başlamanın üç yolu',
       items: [

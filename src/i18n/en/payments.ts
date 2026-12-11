@@ -2,6 +2,7 @@
 export const payments = {
   fields: {
     usuallyPaid: 'Usually paid',
+    usuallyArrives: 'Usually arrives',
     noPaymentMethodsYet: 'No payment methods yet: add them under Household → "Payment methods".',
     /** After what the choice says: `lastDay` is the day as it is said ("31st") when a shorter month ends before it, else null. */
     withShortMonth: (says: string, lastDay: string | null) => `${says}${lastDay ? ` In a shorter month the ${lastDay} is its last day.` : ''}`,
@@ -13,11 +14,13 @@ export const payments = {
     forAloneTheOther: (monthName: string) => `For ${monthName} alone. The other months keep what its schedule says.`,
     forThisAmountIn: (monthName: string) => `For this amount, in ${monthName} alone.`,
     payment: 'Payment',
+    arrival: 'Arrival',
     inMonth: (monthName: string) => `in ${monthName}`,
     amountMore: 'Amount…',
     countsFor: 'Counts for',
     withNoDayAnd: 'With no day and no method it is not tracked: it stands under "Untracked" and counts in none of the page\'s sums.',
     noPaymentMethodsYet: 'No payment methods yet: add them under Household → "Payment methods".',
+    withNoDay: 'With no day it is not tracked: it stands under "Untracked" and counts in none of the page\'s sums.',
   },
   line: {
     workedOutByThe: 'Worked out by the app: it can still move while the month runs.',
@@ -29,6 +32,8 @@ export const payments = {
     track: 'Track…',
     /** A payment as it is read out: `day` is the day as it is said ("5th"), null without one; `method` its method's name. */
     said: (label: string, amount: string, day: string | null, method: string | null, done: boolean) => `${label}: ${amount}, ${day ? `on the ${day}` : 'no day'}${method ? `, ${method}` : ''}${done ? ', done' : ''}`,
+    /** An income as it is read out. */
+    saidIn: (label: string, amount: string, day: string | null, done: boolean) => `${label}: ${amount} arrives, ${day ? `on the ${day}` : 'no day'}${done ? ', done' : ''}`,
     trackSaid: (label: string, amount: string) => `Track ${label}: ${amount}`,
   },
   totals: {
@@ -41,13 +46,15 @@ export const payments = {
   },
   page: {
     todayOn: (weekday: string, day: number) => `Today, ${String(day).padStart(2, '0')} ${weekday}`,
-    payments: 'Payments',
+    payments: 'Calendar',
     thisMonthIsOver: 'This month is over. It can still be changed.',
     past: 'past',
     toPayAndDone: (toPay: string, done: string) => `${toPay} to pay · ${done} done`,
     overdue: (overdue: number) => `${overdue} overdue`,
+    toComeIn: (toCome: string) => `${toCome} to come in`,
+    notArrived: (count: number) => `${count} not arrived yet`,
     byDay: 'By day',
-    nothingLeavesInThe: (month: string) => `Nothing leaves in ${month}: the month's Statement has no amount under "Money out".`,
+    nothingLeavesInThe: (month: string) => `Nothing leaves or arrives in ${month}: the month's Statement has no income and no amount under "Money out".`,
     only: (filterLabel: string) => `Only ${filterLabel}`,
     showAll: 'Show all',
     noPaymentMethodsYet: 'No payment methods yet, so nothing can say how an amount is paid.',
@@ -55,14 +62,15 @@ export const payments = {
     nothingIsTrackedIn: (month: string) => `Nothing is tracked in ${month} yet. An amount is tracked once it has a day or a method: press one under "Untracked".`,
     nothingOfItIn: 'Nothing of it in this month.',
     untracked2: 'Untracked',
-    whatLeavesInWith: (month: string) => `What leaves in ${month} with no day and no method. It counts in none of the sums here, and its tick is on the Statement.`,
+    whatLeavesInWith: (month: string) => `What leaves in ${month} with no day and no method, and income with no day. It counts in none of the sums here, and its tick is on the Statement.`,
     untracked: (count: number) => `${count} untracked`,
   },
   groups: {
     overdue: 'Overdue',
     today: 'Today',
     coming: 'Coming',
-    toPay: 'To pay',
+    open: 'Open',
+    notArrived: 'Not arrived yet',
   },
   methods: {
     label: (name: string, note: string, archived: boolean) => `${name}${note ? ` · ${note}` : ''}${archived ? ' (archived)' : ''}`,

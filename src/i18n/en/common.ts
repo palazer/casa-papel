@@ -36,6 +36,7 @@ export const common = {
   noDay: 'No day',
   noMethod: 'No method',
   paidOn: 'Paid on',
+  arrivesOn: 'Arrives on',
   paidWith: 'Paid with',
   repeats: 'Repeats',
   comesOutOf: 'Comes out of',

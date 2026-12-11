@@ -60,14 +60,16 @@ export function PaymentDialog({ payment: p, row, month, tables, household, onClo
     : scope === 'row'
       ? T.forThisRowIn
       : p.scheduleId ? T.forAloneTheOther(monthName) : T.forThisAmountIn(monthName)
-  const untracked = (pay.day ?? at.behindDay) == null && (pay.methodId ?? at.behindMethodId) == null
-  const noMethods = tables.paymentMethods.every((m) => m.deletedAt || m.archived)
+  /** Income says the day it arrives on, and no method. */
+  const arrives = p.direction === 'in'
+  const untracked = (pay.day ?? at.behindDay) == null && (arrives || (pay.methodId ?? at.behindMethodId) == null)
+  const noMethods = !arrives && tables.paymentMethods.every((m) => m.deletedAt || m.archived)
 
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{T.payment}</DialogTitle>
+          <DialogTitle>{arrives ? T.arrival : T.payment}</DialogTitle>
           <DialogDescription>{fullLabel}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
@@ -82,17 +84,17 @@ export function PaymentDialog({ payment: p, row, month, tables, household, onClo
             </div>
           )}
           <div className="grid gap-2 sm:grid-cols-[9rem_minmax(0,1fr)]">
-            <div className="space-y-1"><Label htmlFor="payment-day" className="text-xs text-muted-foreground">{txt.common.paidOn}</Label><DaySelect id="payment-day" className="w-full" none={at.noDay} value={pay.day} onChange={(day) => set({ day })} /></div>
-            <div className="space-y-1"><Label htmlFor="payment-method" className="text-xs text-muted-foreground">{txt.common.paidWith}</Label><MethodSelect id="payment-method" className="w-full" tables={tables} none={at.noMethod} value={pay.methodId} onChange={(methodId) => set({ methodId })} /></div>
+            <div className="space-y-1"><Label htmlFor="payment-day" className="text-xs text-muted-foreground">{arrives ? txt.common.arrivesOn : txt.common.paidOn}</Label><DaySelect id="payment-day" className="w-full" none={at.noDay} value={pay.day} onChange={(day) => set({ day })} /></div>
+            {!arrives && <div className="space-y-1"><Label htmlFor="payment-method" className="text-xs text-muted-foreground">{txt.common.paidWith}</Label><MethodSelect id="payment-method" className="w-full" tables={tables} none={at.noMethod} value={pay.methodId} onChange={(methodId) => set({ methodId })} /></div>}
           </div>
           <p className="text-xs text-muted-foreground" data-testid="payment-reach">{txt.payments.fields.withShortMonth(reach, pay.day != null && pay.day > 28 ? ordinalDay(pay.day) : null)}</p>
-          {untracked && <p className="text-xs text-muted-foreground" data-testid="payment-untracked">{T.withNoDayAnd}</p>}
+          {untracked && <p className="text-xs text-muted-foreground" data-testid="payment-untracked">{arrives ? T.withNoDay : T.withNoDayAnd}</p>}
           {noMethods && <p className="text-xs text-muted-foreground">{T.noPaymentMethodsYet}</p>}
           {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>{txt.common.cancel}</Button>
-          <Button onClick={() => void save(async () => { await setPaymentOf(store, target, pay); onSaved() })} disabled={busy}>{txt.common.save}</Button>
+          <Button onClick={() => void save(async () => { await setPaymentOf(store, target, arrives ? { ...pay, methodId: null } : pay); onSaved() })} disabled={busy}>{txt.common.save}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
