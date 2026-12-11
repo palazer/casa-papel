@@ -8,6 +8,15 @@ export const releases: Messages['releases'] = {
   updated: 'Son baktığından beri güncellendi',
   thisVersion: 'bu sürüm',
   notes: {
+    '1.13.0': {
+      title: 'Taksitler',
+      items: [
+        'Taksitle ödenen bir şey tek adımda eklenir: Bilanço → "Borçlar ve net varlık" → "Taksit ekle".',
+        'Taksit tutarı, taksit sayısı ve toplamdan herhangi ikisini ve ilk taksitin ayını yaz. Taksitler son taksite kadar her ay için doldurulur.',
+        'Planlar "Borçlar" içinde "Taksitler" altında, her biri kalan taksit sayısıyla durur.',
+        'Ödenip biten bir kredi ya da plan kendi satırında sorar: "Listeden çıkar" ya da "Kalsın".',
+      ],
+    },
     '1.12.0': {
       title: 'Gelirlerle birlikte Takvim',
       items: [

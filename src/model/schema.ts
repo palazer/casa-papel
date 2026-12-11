@@ -8,7 +8,7 @@ import { FUNDED_BY_PATTERN, type FundedBy } from './fundedBy'
 z.config({ jitless: true })
 
 /** Bump when the shape of stored data changes; add a migration in migrations.ts. */
-export const SCHEMA_VERSION = 24
+export const SCHEMA_VERSION = 25
 
 // ---------- primitives ----------
 export const IdSchema = z.string().regex(ID_PATTERN, 'expected ULID')
@@ -169,6 +169,19 @@ export const CardSettingsSchema = z.object({
   cardMode: z.enum(['itemized', 'lump']).default('itemized'),
 })
 
+/**
+ * An installment plan (schema 25): something bought and paid in equal monthly payments. It stands on a loan, which
+ * does everything else: what is still owed, the payment row, the schedule. `total` is what all payments come to;
+ * where it does not divide evenly, the last payment is the smaller one. `model/installments.ts` reads it.
+ */
+export const InstallmentPlanSchema = z.object({
+  payment: MoneySchema,
+  count: z.number().int().min(1),
+  total: MoneySchema,
+  /** The month of the first payment, which may lie before the month the loan opens in. */
+  firstMonth: MonthKeySchema,
+})
+
 export const AccountSchema = BaseRecord.extend({
   name: z.string().min(1),
   type: AccountTypeSchema,
@@ -188,6 +201,10 @@ export const AccountSchema = BaseRecord.extend({
   investment: InvestmentSettingsSchema.optional(),
   /** From before schema 23 only: see `CardSettingsSchema`. */
   card: CardSettingsSchema.optional(),
+  /** On a loan only: the installment plan it was entered as. Read it through `planOf`. Accounts from before schema 25 have none. */
+  plan: InstallmentPlanSchema.optional(),
+  /** A loan that is paid off and stays on the list: "Keep" was answered, so its line no longer asks. Read it with `?? false`. */
+  keepPaidOff: z.boolean().optional(),
   archivedMonth: MonthKeySchema.nullable().default(null),
   /** While archived: what the archive changed with it. A record archived before schema 14 has none. */
   archiveMemo: ArchiveMemoSchema.nullable().default(null),
@@ -557,6 +574,7 @@ export type Household = z.infer<typeof HouseholdSchema>
 export type Entity = z.infer<typeof EntitySchema>
 export type EntityKind = z.infer<typeof EntityKindSchema>
 export type Account = z.infer<typeof AccountSchema>
+export type InstallmentPlan = z.infer<typeof InstallmentPlanSchema>
 export type InvestmentSettings = z.infer<typeof InvestmentSettingsSchema>
 export type ArchiveMemo = z.infer<typeof ArchiveMemoSchema>
 export type AccountType = z.infer<typeof AccountTypeSchema>

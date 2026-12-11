@@ -15,8 +15,8 @@ import { activeHousehold, defaultMonths, useEngine, useTables } from '@/app/useE
 import { useUndoNotice } from '@/app/useUndoNotice'
 import { UndoNotice } from '@/components/UndoNotice'
 import { buildStatement, cellKey, mainAccountsIn, notSetAside, type GoalProgress, type Statement, type StatementLine, type StatementSide } from '@/engine'
-import { accountGroup, isOutsideNetWorth, isPastMonth, isPocketRow, lastDayOfMonth, monthDiff, monthOfDate, resolveRules, type Account, type AccountType, type Goal, type GoalKind, type Money, type MonthKey, type Row, type Section } from '@/model'
-import { accountSuggestions, addPayOffRow, addPlanYear, moveAccount, movePool, removeIfFree, ruleRowOf, setCellDone, setDerivedDone, setItemStatus, setupFocus, setupSteps, shownRowSuggestions, stepSuggestions, updateHousehold, type RemovalTarget, type RowSuggestion, type RuleChoice, type RuleTarget, type SetupSide, type SetupStepKey } from '@/store'
+import { accountGroup, addMonths, isOutsideNetWorth, isPastMonth, isPocketRow, lastDayOfMonth, monthDiff, monthOfDate, resolveRules, type Account, type AccountType, type Goal, type GoalKind, type Money, type MonthKey, type Row, type Section } from '@/model'
+import { accountSuggestions, addPayOffRow, addPlanYear, keepPaidOff, moveAccount, movePool, removeIfFree, ruleRowOf, setCellDone, setDerivedDone, setItemStatus, setupFocus, setupSteps, shownRowSuggestions, stepSuggestions, takeOffList, updateHousehold, type RemovalTarget, type RowSuggestion, type RuleChoice, type RuleTarget, type SetupSide, type SetupStepKey } from '@/store'
 import { GoalDialog } from '@/features/goals/GoalDialog'
 import { goalStatusLine } from '@/features/goals/goalText'
 import { AddRowInline } from '@/features/grid/AddRowInline'
@@ -26,6 +26,7 @@ import { CurrentBalanceDialog } from '@/features/grid/CurrentBalanceDialog'
 import { CellEditor } from '@/features/grid/CellEditor'
 import { RowMenu } from '@/features/grid/RowMenu'
 import { HouseholdAccountDialog } from '@/features/household/HouseholdAccountDialog'
+import { InstallmentDialog } from '@/features/household/InstallmentDialog'
 import { PoolDialog } from '@/features/household/PoolsCard'
 import { RemoveDialog } from '@/features/remove/RemoveDialog'
 import { RuleDialog } from '@/features/rules/RuleDialog'
@@ -105,7 +106,7 @@ const STEP_ACCOUNT: Partial<Record<SetupStepKey, AccountType>> = { savings: 'sav
 const ASSET_TYPES: AccountType[] = ['checking', 'joint', 'savings', 'investment', 'other-asset', 'cash']
 const DEBT_TYPES: AccountType[] = ['credit-card', 'loan']
 /** The headings that fold (DESIGN.md §7). Which of them are folded is kept on this device, for each household. */
-const GROUPS = ['income', 'from-accounts', 'expenses', 'moved', 'set-aside', 'savings-accounts', 'investment-accounts', 'other-assets', 'debts', 'net-worth']
+const GROUPS = ['income', 'from-accounts', 'expenses', 'moved', 'set-aside', 'savings-accounts', 'investment-accounts', 'other-assets', 'debts', 'installments', 'net-worth']
 const foldedPref = (householdId: string) => `statement.folded.${householdId}`
 const ADD = 'text-muted-foreground'
 
@@ -154,6 +155,7 @@ export function StatementScreen() {
   /** For an account added a moment ago: the choice its rule dialog opens on. */
   const [ruleStart, setRuleStart] = useState<RuleChoice['kind'] | undefined>(undefined)
   /** An account being added from the lower half: where it was asked from says which types are on offer. */
+  const [planNew, setPlanNew] = useState(false)
   const [accountNew, setAccountNew] = useState<{ name?: string; type?: AccountType; types: AccountType[]; payOff?: boolean } | null>(null)
   const [poolNew, setPoolNew] = useState(false)
   /** An account or a virtual account opened from the "…" on its line. */
@@ -322,6 +324,10 @@ export function StatementScreen() {
     landing.current = { id: row.id }
     setEditor({ rowId: row.id })
   }
+  /** A new installment plan: its payment row needs no amount typed, so the page only opens to where the row stands. */
+  function onPlanSaved(_: Account, row: Row) {
+    setOpenLines((s) => ({ ...s, [`cat:${row.section}:${row.categoryId ?? 'none'}`]: true }))
+  }
   /** How much goes to an account: the dialog of the row that fills it, or the short one while nothing does. */
   function askRule(target: RuleTarget, start?: RuleChoice['kind']) {
     let row: Row | null = null
@@ -420,7 +426,7 @@ export function StatementScreen() {
   const freeOf = (accountId: string): Money | null => notSetAside(tables!, engine!, accountId, m)
   const addRow = (line: StatementLine, section: Section, over: Pick<ComponentProps<typeof AddRowInline>, 'label' | 'defaultCategoryId' | 'only' | 'place'> = {}) => (
     <AddRowInline
-      section={section} categories={categoriesOf(section)} tables={tables!} household={household!} onError={setError} onAdded={onAdded}
+      section={section} categories={categoriesOf(section)} tables={tables!} household={household!} onError={setError} onAdded={onAdded} onPlan={onPlanSaved}
       month={m} freeOf={freeOf}
       // on the columns of the lines above it: the "+" where their tick is (or their arrow), the words where their names are
       lead={<AddLead ticks={tickedUnder(line)} />} leadClassName={LEAD_BUTTON} formClassName={cn('min-w-0 basis-full', LEAD_PAD[tickedUnder(line) ? 'ticks' : 'plain'])} {...over}
@@ -581,8 +587,24 @@ export function StatementScreen() {
   const estimateRest = estimateLine?.children.find((l) => l.estimateFor != null)?.amount ?? 0
   // a card or a loan is added under Debts; while the household owes nothing, at the foot of that side
   const hasDebts = statement.position.right.lines.some((l) => l.id === 'debts')
-  const debtsFoot = <Button variant="ghost" size="sm" className={cn(ADD, LEAD_BUTTON)} onClick={() => setAccountNew({ types: DEBT_TYPES })}><AddLead ticks={false} /> <span data-lead="text">{T.addACardOr}</span></Button>
-  const positionCtx: LineContext = { ...base, withChange: true, onGoal, onBalance: openBalance, onCurrentBalance: () => setCurrentBalance(true), footer: (line) => (line.id === 'debts' ? debtsFoot : null), menu: lineMenu, onOpen: lineOpen }
+  const debtsFoot = (
+    <>
+      <Button variant="ghost" size="sm" className={cn(ADD, LEAD_BUTTON)} onClick={() => setAccountNew({ types: DEBT_TYPES })}><AddLead ticks={false} /> <span data-lead="text">{T.addACardOr}</span></Button>
+      <Button variant="ghost" size="sm" className={cn(ADD, LEAD_BUTTON)} onClick={() => setPlanNew(true)}><AddLead ticks={false} /> <span data-lead="text">{T.addInstallments}</span></Button>
+    </>
+  )
+  /** A loan that is paid off: off the list from the month after its last payment, with a line that says where it went, or kept. */
+  const onPaidOff = (line: StatementLine, answer: 'take-off' | 'keep') => {
+    const id = line.accountId
+    const last = line.paidOff
+    if (!id || !last) return
+    if (answer === 'keep') return act(() => keepPaidOff(store, id))
+    act(async () => {
+      await takeOffList(store, id, last)
+      notice.say(T.tookOffTheList(line.label, formatMonth(addMonths(last, 1), locale, 'long')))
+    })
+  }
+  const positionCtx: LineContext = { ...base, withChange: true, onGoal, onBalance: openBalance, onCurrentBalance: () => setCurrentBalance(true), footer: (line) => (line.id === 'debts' ? debtsFoot : null), menu: lineMenu, onOpen: lineOpen, onPaidOff }
   const day = formatDate(new Date(`${lastDayOfMonth(m)}T00:00:00Z`), locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
   const foldable = walk([...statement.flow.left.lines, ...statement.flow.right.lines, ...statement.position.left.lines, ...statement.position.right.lines])
     .filter((l) => l.kind === 'group' || l.children.length > 0 || !!l.goals?.length || autoOpen.has(l.id))
@@ -697,6 +719,7 @@ export function StatementScreen() {
         />
       )}
       {ruleFor && ruleReady && <RuleDialog key={JSON.stringify(ruleFor)} tables={tables} household={household} target={ruleFor} month={m} start={ruleStart} onClose={() => { setRuleFor(null); setRuleStart(undefined) }} />}
+      {planNew && <InstallmentDialog tables={tables} household={household} onClose={() => setPlanNew(false)} onSaved={onPlanSaved} />}
       {accountNew && (
         <HouseholdAccountDialog
           account={null} entities={tables.entities} baseCurrency={ccy} locale={locale} startMonth={household.startMonth} preset={accountNew}

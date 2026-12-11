@@ -12,6 +12,7 @@ import { help } from './help'
 import { home } from './home'
 import { household } from './household'
 import { impact } from './impact'
+import { installments } from './installments'
 import { main } from './main'
 import { model } from './model'
 import { names } from './names'
@@ -28,7 +29,7 @@ import { sync } from './sync'
 import { trends } from './trends'
 
 /** Every text the app shows, in English. English is the source: another language's catalogue has exactly this shape. */
-export const en = { app, common, components, data, demo, engine, errors, goals, grid, guide, help, home, household, impact, main, model, names, past, payments, recurring, releases, remove, rules, setup, statement, store, sync, trends }
+export const en = { app, common, components, data, demo, engine, errors, goals, grid, guide, help, home, household, impact, installments, main, model, names, past, payments, recurring, releases, remove, rules, setup, statement, store, sync, trends }
 
 /** The shape every language's catalogue has. */
 export type Messages = typeof en

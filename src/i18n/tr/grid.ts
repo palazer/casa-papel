@@ -15,6 +15,8 @@ export const grid: Messages['grid'] = {
     newInvestmentAccount: 'Yeni yatırım hesabı…',
     investmentAccount: 'yatırım hesabı',
     newLoan: 'Yeni kredi…',
+    installmentPlan: 'taksit planı',
+    addOpensThePlan: 'Ekle, yeni taksit planının formunu açar. Kaydedince plan ve onu ödeyen satır birlikte oluşur.',
     loan: 'kredi',
     newCreditCard: 'Yeni kredi kartı…',
     creditCard: 'kredi kartı',

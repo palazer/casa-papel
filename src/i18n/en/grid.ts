@@ -7,6 +7,8 @@ export const grid = {
     newInvestmentAccount: 'New investment account…',
     investmentAccount: 'investment account',
     newLoan: 'New loan…',
+    installmentPlan: 'installment plan',
+    addOpensThePlan: 'Add opens the form of the new installment plan. Saving it makes the plan and the row that pays it together.',
     loan: 'loan',
     newCreditCard: 'New credit card…',
     creditCard: 'credit card',

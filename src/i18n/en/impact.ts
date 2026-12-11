@@ -133,6 +133,7 @@ export const impact = {
     followAgain: (names: string[], row: string | null) => `${quoteNames(names)} ${pick(names.length, 'follows', 'follow')} ${row == null ? 'it' : `"${row}"`} again`,
     fillAgain: (names: string[]) => `${quoteNames(names)} ${pick(names.length, 'fills', 'fill')} it again`,
     poolsBack: (pools: string[], fills: string[]) => `its virtual ${pick(pools.length, 'account', 'accounts')} ${quoteNames(pools)} ${pick(pools.length, 'is', 'are')} back${fills.length ? `, filled by ${quoteNames(fills)} again` : ''}`,
+    rowsBack: (names: string[]) => `${quoteNames(names)} ${pick(names.length, 'pays', 'pay')} it off again`,
     changedSince: (n: number) => `${plural(n, 'thing')} you changed since ${pick(n, 'stays as it is', 'stay as they are')}.`,
     rowFillsArchivedPool: (row: string, pool: string) => `"${row}" fills the virtual account "${pool}", which is archived. Restore the virtual account: its row comes back with it.`,
     poolHeldInArchivedAccount: (pool: string, account: string) => `"${pool}" is held in "${account}", which is archived. Restore the account first.`,

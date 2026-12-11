@@ -134,7 +134,7 @@ export function pinCarriedMonths(tables: Tables, rowId: string, before: MonthKey
  * second step that undo does not reach, and the rows would be left with what that pass made of them. `where` says
  * which months the change speaks of; the current month and the ones after it are always landed, as that pass would.
  */
-function withPosts(tables: Tables, mutations: Mutation[], rowIds: string[], where: (m: MonthKey) => boolean = () => true): Mutation[] {
+export function withPosts(tables: Tables, mutations: Mutation[], rowIds: string[], where: (m: MonthKey) => boolean = () => true): Mutation[] {
   const after = applyMutations(tables, mutations)
   const household = after.household.find((h) => !h.deletedAt)
   if (!household) return mutations

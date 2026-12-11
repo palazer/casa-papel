@@ -18,7 +18,7 @@
  * Grid): that it brings a debt down shows in the lower half. "From what is left" is how the rest is shared out:
  * pocket money, savings, investments, virtual accounts, and the figure that closes the month.
  */
-import { accountGroup, addMonths, canCarryRule, describeCadence, isTakenFromAccount, takesDay, monthOfDate, movesInto, nextDue, payContext, payDayOf, pocketLandsIn, repeatsText, resolveRules, rowsFeeding, runningSchedules, type Account, type Money, type MonthKey, type RecurringItem, type Row, type Section, type Tables } from '@/model'
+import { accountGroup, addMonths, canCarryRule, compareMonths, paymentsLeft, planOf, describeCadence, isTakenFromAccount, takesDay, monthOfDate, movesInto, nextDue, payContext, payDayOf, pocketLandsIn, repeatsText, resolveRules, rowsFeeding, runningSchedules, type Account, type Money, type MonthKey, type RecurringItem, type Row, type Section, type Tables } from '@/model'
 import { inEveryLanguage, lower, sameText, txt } from '@/i18n'
 import { computeGoals, type GoalProgress } from './goals'
 import { mainAccountsIn, mainAccountLabel } from './mainAccount'
@@ -134,6 +134,13 @@ export interface StatementLine {
   missingRate?: boolean
   /** The amount in the row's own currency, when that is not the base currency. */
   native?: { amount: Money; currency: string }
+  /** An installment plan's line: how many of its payments what is still owed takes ("5 of 12 left"). */
+  installments?: { left: number; of: number }
+  /**
+   * A loan that is paid off and has not been asked about yet: the month of its last payment. Its line asks whether
+   * it comes off the list or stays ("Take it off the list", "Keep").
+   */
+  paidOff?: MonthKey
   /** A payment to a loan that counts for less than was planned, because less was still owed: what was planned. The line's chip says `paid off`. */
   planned?: { amount: Money; currency: string }
   /** Income after its deductions. */
@@ -526,6 +533,10 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
   // what the household has stands under a heading per kind, each with its own sum
   const assetsOf: Record<'savings' | 'investment' | 'other', StatementLine[]> = { savings: [], investment: [], other: [] }
   const debts: StatementLine[] = []
+  /** Installment plans, under a heading of their own after the loans and cards. */
+  const installments: StatementLine[] = []
+  /** Every debt's line, wherever it stands. */
+  const debtLines: StatementLine[] = []
   let setAsideTotal: Money = 0
   let setAsideChange: Money = 0
 
@@ -597,7 +608,16 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
       if (acc.type === 'credit-card' && month === today && month !== acc.openingMonth && !acc.archivedMonth && !typedBalance.has(`${acc.id}|${month}`) && !typedBalance.has(`${acc.id}|${prevMonth}`)) {
         line.note = S.notChecked
       }
-      debts.push(line)
+      const plan = planOf(acc)
+      if (plan) line.installments = { left: paymentsLeft(plan, r.balance), of: plan.count }
+      // A loan that is paid off: nothing owed at the end of a month that has come, and a payment brought it there.
+      // Its line asks once what becomes of it; a card is never asked, it keeps being used.
+      if (acc.type === 'loan' && r.balance === 0 && compareMonths(month, today) <= 0 && !acc.archivedMonth && !(acc.keepPaidOff ?? false)) {
+        const last = Object.keys(s.months).filter((k) => compareMonths(k, month) <= 0 && s.months[k].outflow > 0).sort().at(-1)
+        if (last) line.paidOff = last
+      }
+      ;(plan ? installments : debts).push(line)
+      debtLines.push(line)
       continue
     }
     const held = tables.pools.filter((p) => !p.deletedAt && p.accountId === acc.id && engine.pools[p.id]?.months[month]).sort(byOrder)
@@ -647,6 +667,7 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
 
   const assetsSide = side('assets', S.side.assets, assets)
   assetsSide.change = assets.reduce((s, l) => s + (l.change ?? 0), 0)
+  if (installments.length) debts.push({ ...group('installments', S.group.installments, 'expense', installments), change: installments.reduce((s, l) => s + (l.change ?? 0), 0) })
   const debtsTotal = sum(debts)
   const debtsChange = debts.reduce((s, l) => s + (l.change ?? 0), 0)
   const netWorth = assetsSide.total - debtsTotal
@@ -707,7 +728,7 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
     target.link = { to: list.map((e) => e.line.id), text: parts.join('; ') }
   }
   // a loan or a card that never had a payment row: the link is open, and pressing it adds the row
-  for (const line of debts) {
+  for (const line of debtLines) {
     const acc = line.accountId ? accountsById.get(line.accountId) : undefined
     if (!acc || line.link || acc.archivedMonth || (acc.type !== 'loan' && acc.type !== 'credit-card')) continue
     if (engine.rows.some((r) => r.accountId === acc.id && pays.includes(r.kind))) continue

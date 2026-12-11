@@ -124,6 +124,7 @@ export const impact: Messages['impact'] = {
     followAgain: (names, row) => `${quoteNames(names)} yeniden ${row == null ? 'onu' : `"${row}" satırını`} izler`,
     fillAgain: (names) => `${quoteNames(names)} onu yeniden doldurur`,
     poolsBack: (pools, fills) => `${pick(pools.length, 'sanal hesabı', 'sanal hesapları')} ${quoteNames(pools)} geri geldi${fills.length ? `; yeniden ${quoteNames(fills)} dolduruyor` : ''}`,
+    rowsBack: (names) => `${quoteNames(names)} onu yeniden ödüyor`,
     changedSince: (n) => `O zamandan beri değiştirdiğin ${n} şey olduğu gibi kalır.`,
     rowFillsArchivedPool: (row, pool) => `"${row}", arşivlenmiş olan "${pool}" sanal hesabını dolduruyor. Sanal hesabı geri getir: satırı da onunla birlikte geri gelir.`,
     poolHeldInArchivedAccount: (pool, account) => `"${pool}", arşivlenmiş olan "${account}" hesabında tutuluyor. Önce hesabı geri getir.`,

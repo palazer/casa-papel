@@ -899,6 +899,15 @@ export function planRestore(tables: Tables, target: RemovalTarget, ts: number, o
         fills.push(...poolBack(pool, entry.was, false))
       }
       if (pools.length) back.unshift(I.restore.poolsBack(pools, fills))
+      // a loan that was taken off the list when it was paid off: the rows that paid it come back with it
+      const paying: string[] = []
+      for (const entry of memo.with) {
+        const row = entry.table === 'rows' ? liveRow(entry.id) : undefined
+        if (!row || row.archivedMonth !== memo.month) continue
+        rowBack(row, entry.was, false)
+        paying.push(row.name)
+      }
+      if (paying.length) back.push(I.restore.rowsBack(paying))
       sourcesBack(memo, accountRef(acc.id))
       break
     }

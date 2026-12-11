@@ -484,6 +484,36 @@ balance typed stops being tracked, so its payment keeps counting; every card los
 the question of T4, and it changes months that are over: a card that recorded purchases and owed something now
 counts its past payments as expenses on top of the purchases.)
 
+**C3. An installment plan is a loan that knows how it was agreed.** So many equal monthly payments, the first in a
+month. Any two of payment, number of payments and total give the third; the total is everything that is paid, so
+interest is in it and is no figure of its own. A total that does not divide evenly is paid in payments rounded up,
+and the last one is the smaller (C1 cuts it).
+
+    1,000.00 in 3 payments: 333.34, 333.34, 333.32
+    600.00 in payments of 250.00: 3 payments, the last one 100.00
+
+Saving a plan makes a loan, the row that pays it and a monthly schedule that ends with the last payment. The loan
+opens in the first month that still has a payment: the month of the first payment, or the current month for a plan
+that runs already, and never before the household's first month. It opens owing what the payments from then on add
+up to. The payments before that count as made and are written nowhere: the months that are over stay as they are.
+A plan with no payment left is refused.
+
+    12 payments of 50.00 from February, entered in June: opens in June owing 400.00, 8 payments to come
+    the schedule runs June to January; February to May are not touched
+
+From there the plan is a loan like any other (C1): what is owed is the loan's own figure, and a real balance
+corrects it. "5 of 12 left" is worked out from what is owed now: what is owed divided by the payment, rounded up.
+A plan is in the household's currency and is paid from the month like any expense; a plan on a credit card is not
+modelled.
+
+**C4. A loan that is paid off asks once what becomes of it.** A loan or a plan that owes nothing at the end of a
+month that is the current one or over, and that a payment brought there, says on its line in which month it was
+paid off (the month of its last payment) and asks: taken off the list, or kept. Taken off, the loan and the rows
+that pay it are archived from the month after the last payment (the months in which it ran keep it), and restoring
+the loan brings the rows back with it. Kept, it stays at nothing owed and is not asked about again. A card is never
+asked: it keeps being used. A loan that never owed anything, or that a typed figure alone brought to nothing, is
+not asked either.
+
 **A loan can become a card and a card a loan**, with everything it has: both are read by C1, so no figure changes,
 and the rows that pay it off are written with the account in the same step, with the kind of what they pay.
 

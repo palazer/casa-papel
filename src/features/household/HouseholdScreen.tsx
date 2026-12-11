@@ -26,6 +26,7 @@ import { activeHousehold, defaultMonths, useEngine, useTables } from '@/app/useE
 import {
   ENTITY_KIND_LABEL, ENTITY_TEMPLATES, monthOfDate, templateTitle,
   ACCOUNT_TYPE_INFO, ENTITY_KIND_HELP, type Account, type Entity, type EntityKind, type Household, type Tables,
+  paymentsLeft, planOf,
 } from '@/model'
 import { addEntity, applyTemplates, restoreAccount, restoreEntity, restoredText, setAccountActual, setMonthlyDefault, setPaymentsOn, updateHousehold, type MonthlyDefaultScope, type Restored } from '@/store'
 import { UndoNotice } from '@/components/UndoNotice'
@@ -234,11 +235,16 @@ function AccountsCard({ household, tables, accounts: allAccounts, entities, engi
     <Island air tone={HUES.worth} title={txt.common.accounts} description={T.savingsAccountsGetA}>
       <div className="space-y-3">
         <ul className="divide-y divide-border/60">
-          {accounts.map((a) => (
+          {accounts.map((a) => {
+            // an installment plan says what it is, and how many payments what is owed now still takes
+            const plan = planOf(a)
+            const owed = plan ? engine?.accounts[a.id]?.months[monthOfDate()]?.balance : undefined
+            return (
             <li key={a.id} className="py-1">
               <div className="flex min-h-6 flex-wrap items-center gap-2">
-                <Chip tone="zinc">{lower(ACCOUNT_TYPES.find((t) => t.value === a.type)?.label ?? a.type)}</Chip>
+                <Chip tone="zinc">{lower(plan ? txt.installments.kind : ACCOUNT_TYPES.find((t) => t.value === a.type)?.label ?? a.type)}</Chip>
                 <span className="font-medium">{a.name}</span>
+                {plan && owed != null && <span className="tabular-nums text-muted-foreground" data-installments>{txt.statement.line.installmentsLeft(paymentsLeft(plan, owed), plan.count)}</span>}
                 <span className="text-muted-foreground">{T.accountLine(a.currency, a.ownerEntityId ? entities.find((e) => e.id === a.ownerEntityId)?.name ?? '' : null, formatAmount(a.openingBalance, a.currency, locale), formatMonth(a.openingMonth, locale))}</span>
                 <span className="ml-auto flex gap-1">
                   {(a.type === 'savings' || a.type === 'investment') && a.tracked && <Button size="xs" variant="outline" onClick={() => setActualsFor(actualsFor === a.id ? null : a.id)}>{T.realBalances}</Button>}
@@ -277,7 +283,8 @@ function AccountsCard({ household, tables, accounts: allAccounts, entities, engi
                 </table>
               )}
             </li>
-          ))}
+            )
+          })}
         </ul>
         {archived.length > 0 && (
           <div className="space-y-1">

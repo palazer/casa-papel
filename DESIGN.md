@@ -238,10 +238,11 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   off a card whose purchases are expense rows), with a second select for the target and one muted sentence under the controls for the chosen kind. A choice without a
   possible target is left out (a second "to savings" under the savings plug, a row that fills a virtual account when each already has one).
   A row that names an account never dead-ends on a missing one: the target select ends with the way to make it
-  (`New savings account…`, `New investment account…`, `New loan…`, `New credit card…`, `New virtual account…`), which
+  (`New savings account…`, `New investment account…`, `New loan…`, `New credit card…`, `New installment plan…`, `New virtual account…`), which
   is the only entry while nothing fits. With it chosen the sentence says what Add does (`Add opens the form of the
   new loan. Saving it makes the loan and this row together.`), Add opens the account dialog with the type fixed, and
-  saving makes the account and the row in one step (one Undo). A row that names an account or a virtual account may
+  saving makes the account and the row in one step (one Undo). `New installment plan…` opens the installments dialog
+  (§8) instead, which asks what the plan is for, so the row form shows no name field while it is chosen. A row that names an account or a virtual account may
   be left without a name: the field's placeholder shows what it will be called (`To Savings`, `Car loan – Payment`,
   `Named after the loan`). Only pocket money without an adult still says what to add first, with Add disabled.
   Under Expenses the same select offers "A normal expense" or
@@ -527,7 +528,18 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   kept in another currency has none, and a month in which nothing happened has none. **A tracked card says `not
   checked against the statement`** in the muted `text-[11px]` words after its figure, in the current calendar month
   only, until a real figure is typed for the start of that month or its end; never in the card's first month, and
-  never on a loan. **Only where two main accounts were open in one month** (an archived
+  never on a loan. **Installment plans stand under a heading of their own inside Debts**, `Installments`, after the
+  loans and cards, with their sum and change: a heading inside a heading wears its hue in the name only and leaves
+  the tint to the one above (group id `installments`, folded like the others). A plan's line says how many payments
+  what is owed still takes in the muted `text-[11px]` words after its name, `5 of 12 left` (`data-installments`),
+  while anything is owed. **A loan or a plan that is paid off asks under its line** (`data-paid-off`), in muted
+  `text-xs` on the line's inner indent: `Paid off in November 2026.` followed by an `xs outline` button `Take it off
+  the list` and an `xs ghost` button `Keep` (named `Take <name> off the list`, `Keep <name> on the list`). It shows
+  in the month of the last payment and every later month that has come, never in a month ahead, never on a card,
+  and not once it was answered. `Take it off the list` archives the debt and its payment rows from the month after
+  and says so in the undo notice (`"Bike" is off the list from December 2026 on. Household → "Accounts" →
+  "Archived" brings it back.`); `Keep` leaves the line at nothing owed. A question on the line itself, not a dialog:
+  it waits until it is answered and stands in nobody's way. **Only where two main accounts were open in one month** (an archived
   one and the one that replaced it, or data from before rule B9 until the upgrade has run) each stands under the
   line, before its parts: the account's name in `font-medium`, its own `…` menu, and no amount of its own while the
   plan only knows them together (a faint `·` and the zinc chip `counted together`). In a month whose real balances
@@ -536,8 +548,9 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   since they are entered together; such a line has no goal button.
   **Accounts are added in the lower half too**, in the same ghost `+` buttons as rows: the foot of the Assets side
   holds `Add account` (main account, other current account, savings, investments, other asset, cash) and, once a savings account exists,
-  `Add virtual account`; `Add a card or loan` sits at the foot of the Debts group, and at the foot of that side while
-  nothing is owed. A new savings or investment account opens the short rule dialog as soon as it is saved, on `The rest`
+  `Add virtual account`; `Add a card or loan` and `Add installments` sit at the foot of the Debts group, and at the
+  foot of that side while nothing is owed. `Add installments` opens the installments dialog (§8); a saved plan opens
+  the category its payment row stands in and no dialog, since the row has its amounts already. A new savings or investment account opens the short rule dialog as soon as it is saved, on `The rest`
   for a savings account while nothing takes the rest yet; a new virtual account asks for its monthly amount in its own
   dialog, counting from the month on screen.
   **Changing and removing.** What is added on the Statement is changed and removed there too. A
@@ -934,8 +947,25 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   the month keeps what the rule gave so far as a typed amount beside the top-up, and the rule goes on the month
   after; for the account that takes the rest, that the month then keeps what is left over or short in the main
   account. A change to how a month is worked out is said before it is saved, never found out afterwards.
+- The installments dialog (`src/features/household/InstallmentDialog.tsx`): a new installment plan, from the
+  Statement's `Add installments` and from `New installment plan…` in the row form. Title `Installments` with a
+  description that says what a plan is. `What` (the plan's name, placeholder `e.g. Sofa`), then three fields in one
+  row, `Each payment (<CCY>)`, `Payments` and `Total (<CCY>)`, with `Fill in any two of these; the third is worked
+  out.` and an (i) under them: the two typed last are the plan's, and the third field shows what they come to
+  (`data-worked-out`); typing into it makes it one of the two. Amount fields take sums (`AmountHint`). `First payment
+  in` is a `MonthField` with an (i) and the muted sentence that it may be a month that is over. `Category` (the
+  household's expense categories, when it has any) and, while payments are planned by day and method, `Paid on` and
+  `Paid with`. **One line under the fields says what saving makes** (`plan-summary`, `font-medium tabular-nums`):
+  `12 payments · €1,200.00 in all · last one in October 2027`, or for a plan that runs already `3 of 12 left ·
+  €150.00 still owed · last one in January 2027`; a muted second line names a smaller last payment (`The last
+  payment is €333.32.`). What makes no plan is said in the same place as a `role="alert"` line, with the button
+  disabled: a count that is no whole number, figures that do not fit, a plan whose payments are all over (`The last
+  payment was in October 2026, so nothing is left to plan.`). The button says `Add installments`.
 - The account dialog (`src/features/household/HouseholdAccountDialog.tsx`), one for the Household screen and the
-  Statement. The short form asks what every account needs: `Name`, `Type` with the type's sentence under it, and
+  Statement. A loan that was entered as an installment plan says so in a muted line under the type's sentence
+  (`acc-plan`: `Installment plan: 12 payments of €100.00, €1,200.00 in all, from November 2026 to October 2027.`);
+  the plan is read there and not edited, the loan's own fields correct what is owed. On the Household page such an
+  account wears the chip `installments` and its `… of … left`. The short form asks what every account needs: `Name`, `Type` with the type's sentence under it, and
   one amount whose label says what it is and when: `Holds at the start of <Month> (<CCY>)`, `Owed at the start of
   …` for a card or loan, `Worth at the start of …` for another asset. A card asks nothing more: it has no mode.
   Everything that has a usual default sits behind a `More options` disclosure (a chevron button that names what it

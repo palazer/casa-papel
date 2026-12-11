@@ -11,6 +11,15 @@ export const releases = {
   updated: 'Updated since you last looked',
   thisVersion: 'this version',
   notes: {
+    '1.13.0': {
+      title: 'Installments',
+      items: [
+        'Something paid in installments is added in one step: Statement → "Debts and net worth" → "Add installments".',
+        'Type any two of the payment, the number of payments and the total, and the month of the first payment. The payments are filled in for every month until the last one.',
+        'Plans stand under "Installments" inside "Debts", each with how many payments are left.',
+        'A loan or a plan that is paid off asks on its line: "Take it off the list" or "Keep".',
+      ],
+    },
     '1.12.0': {
       title: 'The Calendar, with income',
       items: [

@@ -105,6 +105,10 @@ const STEPS: Record<number, Step> = {
   // estimates by the old default certain from the current month on when it opens the data (`planCertainRows`). The
   // version keeps an older app from syncing: it would drop the fields from what it writes.
   23: (raw) => raw,
+  // 24 → 25: installment plans. Optional fields on an account: the plan a loan was entered as (`Account.plan`) and
+  // the answer "Keep" for a loan that is paid off (`Account.keepPaidOff`). Nothing is rewritten. The version keeps an
+  // older app from syncing: it would drop the fields from what it writes.
+  24: (raw) => raw,
 }
 
 export function migrateExport(raw: unknown): unknown {

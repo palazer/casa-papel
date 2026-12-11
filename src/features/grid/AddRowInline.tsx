@@ -8,6 +8,7 @@ import { addRow, addRowOfKind, rowNameFor, rowTargets, type AccountRowInput, typ
 import { NativeSelect } from '@/components/NativeSelect'
 import { cn } from '@/lib/utils'
 import { HouseholdAccountDialog } from '@/features/household/HouseholdAccountDialog'
+import { InstallmentDialog } from '@/features/household/InstallmentDialog'
 import { PoolDialog } from '@/features/household/PoolsCard'
 import { showSaveError } from '@/app/saveError'
 import { txt } from '@/i18n'
@@ -18,7 +19,7 @@ type Choice = TransferRowKind | ExpenseRowKind
 type Targets = ReturnType<typeof rowTargets>
 interface Target { id: string; name: string }
 /** A place the row can go to that does not exist yet: the last entries of the target list. */
-interface New { type: AccountType | 'pool'; label: string; thing: string }
+interface New { type: AccountType | 'pool' | 'plan'; label: string; thing: string }
 
 /** One answer to "what does the new row do": its sentence, where its targets come from, what to say when there are none. */
 interface Kind {
@@ -51,6 +52,7 @@ const NEW = {
   loan: { type: 'loan', label: T.newLoan, thing: T.loan },
   card: { type: 'credit-card', label: T.newCreditCard, thing: T.creditCard },
   pool: { type: 'pool', label: T.newVirtualAccount, thing: T.virtualAccount },
+  plan: { type: 'plan', label: txt.installments.newPlan, thing: T.installmentPlan },
 } satisfies Record<string, New>
 
 const K = {
@@ -67,7 +69,7 @@ const K = {
   fromSavings: { key: 'from-savings', section: 'transfer', label: T.takenFromASavings, text: T.moneyYouMoveOut, targets: (t) => t.savings, targetLabel: txt.common.account, field: 'accountId', create: [NEW.savings], empty: () => '' },
   fromInvestment: { key: 'from-investment', section: 'transfer', label: T.takenFromAnInvestment, text: T.moneyYouTakeOut, targets: (t) => t.investments, targetLabel: txt.common.account, field: 'accountId', create: [NEW.investment], empty: () => '' },
   expense: { key: 'plain', section: 'expense', label: T.aNormalExpense, text: T.spendingYouTypeEach, targets: null, targetLabel: txt.common.account, field: 'accountId', empty: () => '' },
-  payOff: { key: 'pay-off', section: 'expense', label: T.paysOffALoan, text: T.aPaymentBringsDown, targets: (t) => t.payoff.map(withType), targetLabel: txt.common.account, field: 'accountId', create: [NEW.loan, NEW.card], empty: () => '' },
+  payOff: { key: 'pay-off', section: 'expense', label: T.paysOffALoan, text: T.aPaymentBringsDown, targets: (t) => t.payoff.map(withType), targetLabel: txt.common.account, field: 'accountId', create: [NEW.loan, NEW.card, NEW.plan], empty: () => '' },
 } satisfies Record<string, Kind>
 
 /** Every choice of the Grid, by section, in the order the select shows them. The store applies the same lists and rules in `addRowOfKind`. */
@@ -105,9 +107,11 @@ const NONE = 'none'
  * On the Statement the control stands on the rows' own columns: `lead` takes the place of the button's "+" (it carries
  * the columns a row has before its name), and `formClassName` starts the open form on the names' column.
  */
-export function AddRowInline({ section, categories, tables, household, onError, defaultCategoryId = '', label, onAdded, only, without, place, month, lead, leadClassName, formClassName, freeOf }: {
+export function AddRowInline({ section, categories, tables, household, onError, defaultCategoryId = '', label, onAdded, onPlan, only, without, place, month, lead, leadClassName, formClassName, freeOf }: {
   section: Section; categories: Category[]; tables: Tables; household: Household; onError: (msg: string) => void
   defaultCategoryId?: string; label?: string; onAdded?: (row: Row) => void
+  /** An installment plan was made from the form: its row has its amounts already, so it is not opened like a new row. */
+  onPlan?: (account: Account, row: Row) => void
   only?: Choice[]; without?: Choice[]
   place?: 'set-aside'
   /** The month a new virtual account's monthly amount starts in; this month when left out. */
@@ -126,7 +130,7 @@ export function AddRowInline({ section, categories, tables, household, onError, 
   const [choice, setChoice] = useState<Choice | null>(null)
   const [targetId, setTargetId] = useState('')
   /** The form of the account, or the virtual account, that is being made with the row. */
-  const [making, setMaking] = useState<{ type: AccountType; row: AccountRowInput } | 'pool' | null>(null)
+  const [making, setMaking] = useState<{ type: AccountType; row: AccountRowInput } | 'pool' | 'plan' | null>(null)
 
   // the lists and rules the store applies in addRowOfKind, so what is offered is what is accepted
   const t = rowTargets(tables, household)
@@ -150,10 +154,12 @@ export function AddRowInline({ section, categories, tables, household, onError, 
     : kind.field === 'poolId' && chosen ? rowNameFor(kind.key, chosen.name)
     : account ? rowNameFor(kind.key, account.name) : null
   // a virtual account names its own row in its form
-  const showName = creating?.type !== 'pool'
+  // a virtual account names its own row in its form, and an installment plan asks what it is for
+  const showName = creating?.type !== 'pool' && creating?.type !== 'plan'
   const sameSection = !kind || kind.section === section
   const text = !kind ? null : missing ?? (
     creating?.type === 'pool' ? T.addOpensTheForm
+    : creating?.type === 'plan' ? T.addOpensThePlan
     : creating ? T.addOpensTheForm2(creating.thing)
     : naming && kind.none ? kind.none.text
     : kind.text)
@@ -173,6 +179,7 @@ export function AddRowInline({ section, categories, tables, household, onError, 
     if (kind && creating) {
       // the account's own form takes over: it makes the account and this row in one step
       if (creating.type === 'pool') return setMaking('pool')
+      if (creating.type === 'plan') return setMaking('plan')
       return setMaking({ type: creating.type, row: { kind: kind.key as AccountRowInput['kind'], name: n, categoryId: categoryId || null } })
     }
     if (!n && !fallbackName) return
@@ -256,7 +263,10 @@ export function AddRowInline({ section, categories, tables, household, onError, 
       <Button size="sm" onClick={() => void save()} disabled={!!missing}>{txt.common.add}</Button>
       <Button size="sm" variant="ghost" onClick={reset}>{txt.common.cancel}</Button>
       {kind && kinds.length > 1 && <p className="basis-full text-xs text-muted-foreground" data-testid="add-row-text">{text}</p>}
-      {making && making !== 'pool' && (
+      {making === 'plan' && (
+        <InstallmentDialog tables={tables} household={household} categoryId={categoryId || null} onClose={() => setMaking(null)} onSaved={(account, row) => { reset(); onPlan?.(account, row) }} />
+      )}
+      {making && making !== 'pool' && making !== 'plan' && (
         <HouseholdAccountDialog
           account={null} entities={tables.entities} baseCurrency={household.baseCurrency} locale={household.locale} startMonth={household.startMonth}
           preset={{ type: making.type, types: [making.type] }} withRow={making.row}

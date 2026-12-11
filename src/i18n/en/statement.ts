@@ -7,7 +7,7 @@ export const statement = {
   side: { in: 'Money in', out: 'Money out', assets: 'Assets', claims: 'Debts and net worth' },
   group: {
     income: 'Income', fromAccounts: 'From accounts', expenses: 'Expenses', moved: 'Moved elsewhere', fromWhatIsLeft: 'From what is left',
-    savingsAccounts: 'Savings accounts', investmentAccounts: 'Investment accounts', otherAssets: 'Other assets', debts: 'Debts', netWorth: 'Net worth',
+    savingsAccounts: 'Savings accounts', investmentAccounts: 'Investment accounts', otherAssets: 'Other assets', debts: 'Debts', installments: 'Installments', netWorth: 'Net worth',
   },
   /** A line under "From accounts" leads with where the money comes from. */
   from: {
@@ -154,6 +154,12 @@ export const statement = {
     net: (amount: string) => `net ${amount}`,
     estimate: (amount: string) => `estimate ${amount}`,
     planned: (amount: string) => `${amount} planned`,
+    installmentsLeft: (left: number, of: number) => `${left} of ${of} left`,
+    paidOffIn: (month: string) => `Paid off in ${month}.`,
+    takeOffList: 'Take it off the list',
+    takeOffSaid: (name: string) => `Take ${name} off the list`,
+    keep: 'Keep',
+    keepSaid: (name: string) => `Keep ${name} on the list`,
     paidFor: (paidFor: string) => `for ${paidFor}`,
     short: (amount: string) => `short ${amount}`,
     moreThanItHeld: (amount: string, shortFrom: string | undefined) => `${amount} more than it held${shortFrom ? `, taken from ${shortFrom}` : ''}`,
@@ -185,6 +191,8 @@ export const statement = {
     deleted: (name: string) => `Deleted "${name}".`,
     virtualAccount: 'Virtual account',
     addACardOr: 'Add a card or loan',
+    addInstallments: 'Add installments',
+    tookOffTheList: (name: string, month: string) => `"${name}" is off the list from ${month} on. Household → "Accounts" → "Archived" brings it back.`,
     chooseWhereTheRest: 'Choose where the rest goes',
     addAccount: 'Add account',
     addVirtualAccount: 'Add virtual account',

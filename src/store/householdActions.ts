@@ -37,7 +37,7 @@ export async function updateEntity(store: Store, id: string, patch: Partial<Omit
 export type AccountInput = Pick<Account, 'name' | 'type' | 'currency' | 'openingMonth'> & Partial<Account>
 
 /** A new account at the end of the list; the caller commits it. A second main account, or one in another currency, is refused (rule B9). */
-function newAccount(tables: Tables, input: AccountInput): Account {
+export function newAccount(tables: Tables, input: AccountInput): Account {
   const last = tables.accounts.filter((a) => !a.deletedAt).map((a) => a.order).sort().at(-1) ?? null
   const ts = now()
   const tracked = input.tracked ?? ['savings', 'investment', 'credit-card', 'loan', 'other-asset'].includes(input.type)

@@ -65,6 +65,8 @@ export interface LineContext {
    * "…" calls "Edit…"). Null for a line that stands for neither; leave out on a side whose lines open nothing.
    */
   onOpen?: (line: Line) => (() => void) | null
+  /** A loan that is paid off: take it off the list, or keep it. Leave out to say that it is paid off without asking. */
+  onPaidOff?: (line: Line, answer: 'take-off' | 'keep') => void
 }
 
 const HUE: Record<StatementHue, Hue> = { income: HUES.income, expense: HUES.expense, transfer: HUES.transfer, worth: HUES.worth, pool: HUES.pool }
@@ -119,6 +121,8 @@ export function StatementLines({ lines, level, ctx, parent }: { lines: Line[]; l
 function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: number; ctx: LineContext; parent?: Line }) {
   const { locale, ccy } = ctx
   const group = line.kind === 'group'
+  // a heading inside a heading ("Installments" under "Debts") keeps its hue in the name and leaves the tint to the one above
+  const nested = group && parent?.kind === 'group'
   const item = line.kind === 'item'
   const rowLike = line.kind === 'row' || item
   const foot = (group || line.kind === 'category') ? ctx.footer?.(line) : null
@@ -201,6 +205,8 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
       {line.net != null && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{T.net(formatAmount(line.net, ccy, locale))}</span>}
       {line.budget != null && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{T.estimate(formatAmount(line.budget, ccy, locale))}</span>}
       {line.chip && <Chip tone="zinc">{line.chip}</Chip>}
+      {/* an installment plan: how many payments what is still owed takes */}
+      {line.installments && line.installments.left > 0 && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground" data-installments>{T.installmentsLeft(line.installments.left, line.installments.of)}</span>}
       {/* a payment to a loan that counts for less than was planned: what was planned, beside the "paid off" chip */}
       {line.planned && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground" data-planned>{T.planned(formatAmount(line.planned.amount, line.planned.currency, locale))}</span>}
       {!!line.paidFor?.length && <span className="min-w-0 max-w-64 truncate text-[11px] text-muted-foreground" title={line.paidFor.join(', ')}>{T.paidFor(line.paidFor.join(', '))}</span>}
@@ -334,7 +340,7 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
 
   return (
     <li inert={locked || undefined} className={cn(locked && LOCKED)}>
-      <div className={cn(ROW, pad, 'group/line', group && hue?.tint, (expandable || press) && 'relative', (expandable || press) && !group && 'hover:bg-muted/50', marked && MARKED)} data-line={line.id} data-marked={marked || undefined}>
+      <div className={cn(ROW, pad, 'group/line', group && !nested && hue?.tint, (expandable || press) && 'relative', (expandable || press) && !group && 'hover:bg-muted/50', marked && MARKED)} data-line={line.id} data-marked={marked || undefined}>
         <div className={cn(LABEL, LEAD_PAD[lead])}>
           {head}
           {tags}
@@ -365,6 +371,18 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
           </button>
         ) : amount}
       </div>
+      {/* a loan that is paid off asks once, under its line: off the list from the month after, or kept at nothing owed */}
+      {line.paidOff && (
+        <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1 pb-1.5 pr-2 text-xs text-muted-foreground', INDENT[Math.min(level + 1, INDENT.length - 1)])} data-paid-off={line.accountId}>
+          <span>{T.paidOffIn(formatMonth(line.paidOff, locale, 'long'))}</span>
+          {ctx.onPaidOff && (
+            <>
+              <Button size="xs" variant="outline" aria-label={T.takeOffSaid(line.label)} onClick={() => ctx.onPaidOff!(line, 'take-off')}>{T.takeOffList}</Button>
+              <Button size="xs" variant="ghost" aria-label={T.keepSaid(line.label)} onClick={() => ctx.onPaidOff!(line, 'keep')}>{T.keep}</Button>
+            </>
+          )}
+        </div>
+      )}
       {below}
     </li>
   )

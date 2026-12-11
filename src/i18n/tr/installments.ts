@@ -1,0 +1,26 @@
+import type { Messages } from '../en'
+
+export const installments: Messages['installments'] = {
+  title: 'Taksitler',
+  intro: 'Eşit aylık taksitlerle ödediğin bir şey. Kalan borç "Borçlar" altında durur; her taksit, sonuncusuna kadar kendi ayının gideridir.',
+  what: 'Ne için',
+  whatExample: 'örn. Koltuk',
+  eachPayment: (currency) => `Taksit tutarı (${currency})`,
+  payments: 'Taksit sayısı',
+  total: (currency) => `Toplam (${currency})`,
+  twoGiveTheThird: 'Bunlardan herhangi ikisini doldur; üçüncüsü hesaplanır.',
+  firstPaymentIn: 'İlk taksit ayı',
+  mayBeOver: 'Geçmiş bir ay olabilir: içinde bulunduğun aydan önceki taksitler ödenmiş sayılır.',
+  summaryNew: (count, total, last) => `${count} taksit · toplam ${total} · sonuncusu ${last}`,
+  summaryRunning: (left, of, owed, last) => `${of} taksitten ${left} kaldı · kalan borç ${owed} · sonuncusu ${last}`,
+  lastIsSmaller: (amount) => `Son taksit ${amount}.`,
+  allPaid: (last) => `Son taksit ${last} ayındaydı; planlanacak bir şey kalmadı.`,
+  countIsWhole: '"Taksit sayısı" 12 gibi bir tam sayıdır.',
+  doNotFit: 'Bu rakamlar bir plan oluşturmuyor: taksitlerin toplamı tutması gerekir.',
+  categoryHelp: 'Taksitin Giderler altında durduğu yer.',
+  add: 'Taksit ekle',
+  couldNotAdd: 'Taksitler eklenemedi.',
+  planSays: (count, payment, total, first, last) => `Taksit planı: ${payment} tutarında ${count} taksit, toplam ${total}, ${first} – ${last}.`,
+  kind: 'Taksitler',
+  newPlan: 'Yeni taksit planı…',
+}

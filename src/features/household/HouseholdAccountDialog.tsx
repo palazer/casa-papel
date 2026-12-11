@@ -10,10 +10,10 @@ import { InfoTip, TipLabel } from '@/components/InfoTip'
 import { MonthField } from '@/components/MonthField'
 import { NativeSelect } from '@/components/NativeSelect'
 import { currencyChoices, currencyLabel } from '@/app/currencies'
-import { amountToInput, formatMonth, parseAmount, unreadableAmount } from '@/app/format'
+import { amountToInput, formatAmount, formatMonth, parseAmount, unreadableAmount } from '@/app/format'
 import { useStore } from '@/app/store'
 import { useTables } from '@/app/useEngine'
-import { ACCOUNT_TYPE_INFO, growthIn, monthOfDate, paysExpenses, type Account, type AccountType, type Entity, type Row } from '@/model'
+import { ACCOUNT_TYPE_INFO, growthIn, monthOfDate, paysExpenses, planLastMonth, planOf, type Account, type AccountType, type Entity, type Row } from '@/model'
 import { addAccount, addAccountWithRow, addPayOffRow, payOffRowsOf, planAccountChange, rowNameFor, updateAccount, type AccountRowInput } from '@/store'
 import { cn } from '@/lib/utils'
 import { saveError } from '@/app/saveError'
@@ -96,6 +96,8 @@ export function HouseholdAccountDialog({ account, entities, baseCurrency, locale
   const foreign = ccy !== baseCurrency && ccy.length === 3
   const info = ACCOUNT_TYPE_INFO.find((t) => t.value === type)
   const debt = type === 'loan' || type === 'credit-card'
+  // a loan that was entered as an installment plan says how it was agreed; the loan's own fields correct it
+  const plan = account ? planOf({ type, plan: account.plan }) : null
   // a new loan or card comes with the row that pays it off unless the box is unticked; the row form brings its own row
   const offersRow = !account && !withRow && debt && preset?.payOff !== false
   const rowInput: AccountRowInput | null = account ? null : withRow ?? (offersRow && payOff ? { kind: 'pay-off' } : null)
@@ -173,6 +175,11 @@ export function HouseholdAccountDialog({ account, entities, baseCurrency, locale
           <div className="space-y-1.5"><Label htmlFor="acc-type">{T.type}</Label><NativeSelect id="acc-type" className="w-full" value={type} aria-invalid={change?.refusal ? true : undefined} onChange={(e) => pickType(e.target.value as AccountType)}>{types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</NativeSelect></div>
           {change?.refusal && <p role="alert" className="-mt-1 text-xs text-destructive sm:col-span-2" data-testid="acc-type-refusal">{change.refusal}</p>}
           <p className="-mt-1 text-xs text-muted-foreground sm:col-span-2" data-testid="acc-type-help">{T.typeHelp(info?.help ?? '', type === 'joint' && main ? main.name : null, foreign ? ccy : null, baseCurrency)}</p>
+          {plan && (
+            <p className="-mt-1 text-xs text-muted-foreground sm:col-span-2" data-testid="acc-plan">
+              {txt.installments.planSays(plan.count, formatAmount(plan.payment, ccy, locale), formatAmount(plan.total, ccy, locale), formatMonth(plan.firstMonth, locale, 'long'), formatMonth(planLastMonth(plan), locale, 'long'))}
+            </p>
+          )}
           <div className="space-y-1.5 sm:col-span-2">
             <Label htmlFor="acc-open">{T.balanceAtStart(balanceWord(type), formatMonth(openingMonth, locale, 'long'), ccy)}</Label>
             <Input id="acc-open" className="sm:w-1/2" inputMode="decimal" value={opening} onChange={(e) => setOpening(e.target.value)} placeholder="0" />
