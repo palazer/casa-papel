@@ -353,8 +353,8 @@ test.describe('Payments: the page', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'November 2026' })).toBeVisible()
     // the demo household's own days: the rent (the 1st) and the utilities (the 12th) are late on the 15th
     await expect(page.getByTestId('payments-no-methods')).toHaveCount(0)
-    await expect(lines(group(page, 'overdue'))).toHaveText([/Sun 1\s*The flat – Rent\s*Standing order/, /Thu 12\s*The flat – Utilities\s*Direct debit/])
-    await expect(lines(group(page, 'coming'))).toHaveText([/Wed 25\s*Robin – Childcare\s*Transfer by hand\s*by hand/, /Sat 28\s*To savings\s*Standing order\s*calculated/])
+    await expect(lines(group(page, 'overdue'))).toHaveText([/01 Sun\s*The flat – Rent\s*Standing order/, /12 Thu\s*The flat – Utilities\s*Direct debit/])
+    await expect(lines(group(page, 'coming'))).toHaveText([/25 Wed\s*Robin – Childcare\s*Transfer by hand\s*by hand/, /28 Sat\s*To savings\s*Standing order\s*calculated/])
     // the subscriptions name a method and no day; everything else of the month is untracked, below
     await expect(group(page, 'no-day').getByRole('heading')).toHaveText(/^No day\s*1 · €18\.00$/)
     await expect(lines(group(page, 'no-day'))).toHaveText([/–\s*Subscriptions\s*Credit card/])
@@ -397,11 +397,11 @@ test.describe('Payments: the page', () => {
     await openPayments(page)
     await expect(page.locator('[data-group]')).toHaveCount(4)
     await expect(group(page, 'overdue').getByRole('heading')).toContainText('Overdue')
-    await expect(lines(group(page, 'overdue'))).toHaveText([/Sun 1\s*The flat – Rent\s*Standing order/])
+    await expect(lines(group(page, 'overdue'))).toHaveText([/01 Sun\s*The flat – Rent\s*Standing order/])
     // the tests run on Sunday 15 November 2026
-    await expect(group(page, 'today').getByRole('heading')).toContainText('Today, Sun 15')
+    await expect(group(page, 'today').getByRole('heading')).toContainText('Today, 15 Sun')
     await expect(lines(group(page, 'today'))).toHaveText([/The flat – Utilities\s*Direct debit/])
-    await expect(lines(group(page, 'coming'))).toHaveText([/Wed 25\s*Robin – Childcare\s*Transfer by hand\s*by hand/, /Sat 28\s*To savings\s*Standing order\s*calculated/])
+    await expect(lines(group(page, 'coming'))).toHaveText([/25 Wed\s*Robin – Childcare\s*Transfer by hand\s*by hand/, /28 Sat\s*To savings\s*Standing order\s*calculated/])
     await expect(group(page, 'no-day').getByRole('heading')).toContainText('No day')
     await expect(page.getByTestId('payments-summary')).toContainText('1 overdue')
     await page.screenshot({ path: 'e2e/output/payments.png', fullPage: true })
@@ -444,7 +444,7 @@ test.describe('Payments: the page', () => {
     await openMonth(page, 'December 2026')
     await expect(page.locator('[data-group]')).toHaveCount(2)
     await expect(group(page, 'open').getByRole('heading')).toContainText('To pay')
-    await expect(lines(group(page, 'open'))).toHaveText([/Tue 1\s*The flat – Rent/, /Tue 15\s*The flat – Utilities/, /Fri 25\s*Robin – Childcare/, /Mon 28\s*To savings/])
+    await expect(lines(group(page, 'open'))).toHaveText([/01 Tue\s*The flat – Rent/, /15 Tue\s*The flat – Utilities/, /25 Fri\s*Robin – Childcare/, /28 Mon\s*To savings/])
     await expect(page.getByTestId('payments-summary')).not.toContainText('overdue')
   })
 
@@ -495,7 +495,7 @@ test.describe('Payments: the page', () => {
     await paidOn(dlg).selectOption('20th')
     await dlg.getByRole('button', { name: 'Save' }).click()
     await expect(dlg).toBeHidden()
-    await expect(lines(group(page, 'coming'))).toHaveText([/Fri 20\s*Groceries\s*Direct debit/, /Wed 25\s*Robin – Childcare/, /Sat 28\s*To savings/])
+    await expect(lines(group(page, 'coming'))).toHaveText([/20 Fri\s*Groceries\s*Direct debit/, /25 Wed\s*Robin – Childcare/, /28 Sat\s*To savings/])
     // it moved under another heading, and the keyboard went with it
     await expect(page.getByRole('button', { name: /^Groceries: €700\.00, on the 20th, Direct debit$/ })).toBeFocused()
     await page.getByRole('checkbox', { name: 'Groceries done' }).click()
@@ -545,9 +545,9 @@ test.describe('Payments: the page', () => {
     await paidOn(dlg).selectOption('3rd')
     await dlg.getByRole('button', { name: 'Save' }).click()
     await expect(dlg).toBeHidden()
-    await expect(rent()).toHaveText(/Tue 3\s*The flat – Rent\s*Standing order/)
+    await expect(rent()).toHaveText(/03 Tue\s*The flat – Rent\s*Standing order/)
     await openMonth(page, 'December 2026')
-    await expect(rent()).toHaveText(/Tue 1\s*The flat – Rent/)
+    await expect(rent()).toHaveText(/01 Tue\s*The flat – Rent/)
     await openMonth(page, 'November 2026')
 
     // the month says a day of its own now, so the dialog opens on it; for this and the following months it gives way
@@ -561,12 +561,12 @@ test.describe('Payments: the page', () => {
     await dlg.getByRole('button', { name: 'Save' }).click()
     await expect(dlg).toBeHidden()
     await expect(page.getByTestId('past-question')).toHaveCount(0)
-    await expect(rent()).toHaveText(/Thu 5\s*The flat – Rent\s*Direct debit/)
+    await expect(rent()).toHaveText(/05 Thu\s*The flat – Rent\s*Direct debit/)
     await openMonth(page, 'December 2026')
-    await expect(rent()).toHaveText(/Sat 5\s*The flat – Rent\s*Direct debit/)
+    await expect(rent()).toHaveText(/05 Sat\s*The flat – Rent\s*Direct debit/)
     // the month before keeps how it was paid
     await openMonth(page, 'October 2026')
-    await expect(rent()).toHaveText(/Thu 1\s*The flat – Rent\s*Standing order/)
+    await expect(rent()).toHaveText(/01 Thu\s*The flat – Rent\s*Standing order/)
     // and no figure moved: the Statement's November still has the rent it had
     await openStatement(page)
     await expect(page.getByRole('button', { name: /^The flat – Rent:/ })).toHaveAccessibleName(/^The flat – Rent: €1,650\.00/)
@@ -610,7 +610,7 @@ test.describe('Payments: the page', () => {
     await expect(payment(page)).toBeHidden()
     await expect(totals.locator('[data-method-total]').last()).toHaveText(/^No method\s*€30\.00$/)
     await totals.getByRole('button', { name: /^No method: €30\.00, 1 payment, / }).click()
-    await expect(lines(page)).toHaveText([/Sun 8\s*Health\s*no method/])
+    await expect(lines(page)).toHaveText([/08 Sun\s*Health\s*no method/])
     await page.getByTestId('payments-filter').getByRole('button', { name: 'Show all' }).click()
 
     // by person: the credit card method is Sam's, so what is paid with it is Sam's to pay
@@ -643,7 +643,7 @@ test.describe('Payments: the page', () => {
     await openPayments(page)
     await expect(page.getByRole('button', { name: /^Subscriptions: Streaming: €18\.00, no day, Credit card$/ })).toBeVisible()
     const music = lines(page).filter({ hasText: 'Music' })
-    await expect(music).toHaveText(/Fri 20\s*Music\s*Subscriptions\s*Direct debit/)
+    await expect(music).toHaveText(/20 Fri\s*Music\s*Subscriptions\s*Direct debit/)
     await expect(lines(page).filter({ hasText: 'Streaming' })).toHaveText(/Streaming\s*Subscriptions\s*Credit card/)
     const totals = page.getByTestId('payment-totals')
     await expect(totals.getByRole('button', { name: /^Credit card: €18\.00, 1 payment, / })).toBeVisible()
@@ -661,7 +661,7 @@ test.describe('Payments: the page', () => {
     await paidOn(pay).selectOption('21st')
     await pay.getByRole('button', { name: 'Save' }).click()
     await expect(pay).toBeHidden()
-    await expect(music).toHaveText(/Sat 21\s*Music\s*Subscriptions\s*Direct debit/)
+    await expect(music).toHaveText(/21 Sat\s*Music\s*Subscriptions\s*Direct debit/)
 
     // each has a tick of its own, and it is the item's tick on the Statement
     await page.getByRole('checkbox', { name: 'Subscriptions: Music done' }).click()
@@ -796,7 +796,7 @@ test.describe('Payments: the day on the Statement', () => {
     await dayOn(page, 'Robin – Childcare').click()
     await expect(page.getByRole('heading', { level: 1, name: 'Payments' })).toBeVisible()
     await expect(page.getByRole('heading', { level: 2, name: 'November 2026' })).toBeVisible()
-    await expect(page.locator('[data-marked]')).toHaveText(/Wed 25\s*Robin – Childcare/)
+    await expect(page.locator('[data-marked]')).toHaveText(/25 Wed\s*Robin – Childcare/)
     await expect(page.locator('[data-marked]')).toHaveCount(0)
     // the day did not open the row's dialog on the way
     await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -810,7 +810,7 @@ test.describe('Payments: the day on the Statement', () => {
     await dayOn(page, 'The flat – Rent').click()
     await expect(page.getByRole('heading', { level: 1, name: 'Payments' })).toBeVisible()
     await expect(page.getByRole('heading', { level: 2, name: 'October 2026' })).toBeVisible()
-    await expect(page.locator('[data-marked]')).toHaveText(/Thu 1\s*The flat – Rent/)
+    await expect(page.locator('[data-marked]')).toHaveText(/01 Thu\s*The flat – Rent/)
     await expect(group(page, 'done').getByRole('button', { name: /^Done/ })).toHaveAttribute('aria-expanded', 'true')
     // the handed month is the one being worked on: the Statement and a later visit stay on it
     await openStatement(page)
@@ -838,7 +838,7 @@ test.describe('Payments: the day on the Statement', () => {
     const music = page.locator('[data-line]').filter({ hasText: 'Music' }).locator('[data-day]')
     await expect(music).toHaveText('20th')
     await music.click()
-    await expect(page.locator('[data-marked]')).toHaveText(/Fri 20\s*Music\s*Subscriptions/)
+    await expect(page.locator('[data-marked]')).toHaveText(/20 Fri\s*Music\s*Subscriptions/)
     await expect(page.locator('[data-marked]')).toHaveCount(1)
   })
 })

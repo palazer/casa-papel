@@ -49,7 +49,8 @@ export function PaymentLine({ payment: p, month, method, currency, locale, busy,
   onOpen: () => void
 }) {
   const fullLabel = fullLabelOf(p)
-  const dayText = p.day != null ? `${weekdayOf(month, p.day, locale)} ${p.day}` : '–'
+  // the number first, in two digits, so the days stand in one column: `05 Sat`, `14 Mon`
+  const dayText = p.day != null ? `${String(p.day).padStart(2, '0')} ${weekdayOf(month, p.day, locale)}` : '–'
   const said = T.said(fullLabel, formatAmount(p.amount, currency, locale), p.day != null ? ordinalDay(p.day) : null, method ? method.name : null, p.done)
   return (
     <li className={cn('group/line flex min-h-11 items-center gap-1.5 pr-2 text-sm md:min-h-8 md:text-xs', marked && 'rounded bg-muted ring-2 ring-inset ring-ring')} data-payment={p.id} data-state={p.state} data-marked={marked || undefined}>

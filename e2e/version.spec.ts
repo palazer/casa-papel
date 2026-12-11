@@ -27,7 +27,7 @@ test.describe('the version on a computer', () => {
     await expect(releases).toHaveCount(RELEASES.length)
     await expect(releases.first()).toContainText(VERSION)
     await expect(releases.first()).toContainText('this version')
-    await expect(releases.first().getByRole('heading')).toHaveText('The version, top right')
+    await expect(releases.first().getByRole('heading')).toHaveText('Three ways to start')
     await expect(releases.last()).toContainText('v1.0.0')
     await expect(releases.last()).toContainText('11 Nov 2026')
     await expect(dlg.getByText('this version')).toHaveCount(1)

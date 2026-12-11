@@ -42,7 +42,7 @@ export const payments: Messages['payments'] = {
     byPerson: 'Kişiye göre',
   },
   page: {
-    todayOn: (weekday, day) => `Bugün, ${day} ${weekday}`,
+    todayOn: (weekday, day) => `Bugün, ${String(day).padStart(2, '0')} ${weekday}`,
     payments: 'Ödemeler',
     thisMonthIsOver: 'Bu ay geçti. Yine de değiştirilebilir.',
     past: 'geçmiş',

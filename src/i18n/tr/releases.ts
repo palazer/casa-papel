@@ -8,6 +8,13 @@ export const releases: Messages['releases'] = {
   updated: 'Son baktığından beri güncellendi',
   thisVersion: 'bu sürüm',
   notes: {
+    '1.11.0': {
+      title: 'Başlamanın üç yolu',
+      items: [
+        'Karşılama ekranı üç yolu yan yana sunar; hiçbiri öne çıkmaz: "Biri beni davet etti", "Casa Papel\'i zaten kullanıyoruz" ve "Yalnızca bu cihazda".',
+        'Ödemeler\'de gün önce sayıyla, sonra haftanın günüyle yazılır; böylece günler tek sütunda durur: "05 Cmt", "14 Pzt".',
+      ],
+    },
     '1.10.1': {
       title: 'Sürüm sağ üstte',
       items: [

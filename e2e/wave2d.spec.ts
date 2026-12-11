@@ -9,14 +9,26 @@ async function loadDemo(page: Page) {
   await expect(page.getByRole('button', { name: /^The flat – Rent Nov 2026/ })).toBeVisible()
 }
 
-test('the welcome screen offers three ways to start, and the first setup screen can go back to it', async ({ page }) => {
+test('the welcome screen offers three ways to start, none before the others, and the first setup screen can go back to it', async ({ page }) => {
   await page.goto('/')
   for (const name of ['Start on this device', 'Sign in', 'I have an invite', 'Look at the demo first', 'Import a file']) {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
   }
   await expect(page.getByText('Welcome to Casa Papel')).toBeVisible()
+  await expect(page.getByText('How do you want to start?')).toBeVisible()
+  // three cards named after the person's situation, each with its own button, all of one weight and one size
+  const ways = page.getByTestId('ways-in').getByRole('listitem')
+  await expect(ways.getByRole('heading')).toHaveText(['Someone invited me', 'We already use Casa Papel', 'Only on this device'])
+  await expect(ways.getByRole('button')).toHaveText(['I have an invite', 'Sign in', 'Start on this device'])
+  const looks = await ways.getByRole('button').evaluateAll((buttons) => buttons.map((b) => getComputedStyle(b).backgroundColor))
+  expect(new Set(looks).size).toBe(1)
+  const boxes = await ways.evaluateAll((cards) => cards.map((c) => { const r = c.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)] }))
+  expect(new Set(boxes.map((b) => b.join('x'))).size).toBe(1)
   await page.screenshot({ path: 'e2e/output/welcome.png', fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
+  // on a phone they stand one under the other
+  const stacked = await ways.evaluateAll((cards) => cards.map((c) => Math.round(c.getBoundingClientRect().left)))
+  expect(new Set(stacked).size).toBe(1)
   await page.screenshot({ path: 'e2e/output/welcome-phone.png', fullPage: true })
   await page.setViewportSize({ width: 1400, height: 900 })
   await page.getByRole('button', { name: 'Start on this device' }).click()

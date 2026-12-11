@@ -1076,6 +1076,13 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   one exception: the floating message after a one-click delete or a restore (`UndoNotice`, §8).
 - Empty states are one muted sentence that says what to do (`Nothing to transfer.`, `Add a savings account first; virtual
   accounts live inside one.`).
+- **The welcome screen's ways in** (`src/features/home/HomeScreen.tsx`): under "Welcome to Casa Papel" and the question
+  `How do you want to start?` stand three cards of one size and one weight (`sm:grid-cols-3`, one column on a phone;
+  `rounded-lg border p-3`), each named after the person's situation with a sentence or two and one outline button at
+  its foot: `Someone invited me` → `I have an invite`, `We already use Casa Papel` → `Sign in`, `Only on this device` →
+  `Start on this device`. No button is the lime one: nobody is steered to a path that is not theirs. The quiet links
+  (demo, "How it works", "Import a file") stay below. Where there is no choice of three (the demo sandbox, a build
+  without sync) the screen keeps its list with one lime button.
 - The welcome screen reports an import or the account dialog's outcome in a `role="status"` line under its header, and an
   import that could not be read in a `role="alert"` line there.
 - **A file picked on the Data screen shows what it would change before anything is changed** (`ImportPanel`, rule T4,
@@ -1276,14 +1283,14 @@ feature switch; a second one follows the same form.
   pay", "done" and every sum. The page is two columns from 1024 px: the two lists at the left, the sums at the right.
 - **"By day"** is an air `Island`. Under it the tracked payments stand under small-caps headings (`text-[10px]
   font-semibold uppercase tracking-wider`), each followed by its count and sum in plain muted text (`2 · €2,749.00`):
-  in the current month `Overdue` (rose, the one heading in a colour), `Today, Sun 22` (foreground), `Coming`; in any
+  in the current month `Overdue` (rose, the one heading in a colour), `Today, 22 Sun` (foreground), `Coming`; in any
   other month one heading `To pay`; then `No day` (a method and no day), and last `Done`, which is a button with a
   chevron and is folded until pressed. Under a heading the payments go by day, and those of a day keep the
   Statement's order. A heading with nothing under it is not there. A month with nothing under "Money out" says so in
   one muted sentence, and so does a month in which nothing is tracked yet (it points at "Untracked").
 - **A payment's line** (`PaymentLine.tsx`) is the Statement's row in another order: `min-h-11 text-sm`, from `md`
   `min-h-8 text-xs`. The tick first (the Statement's `Tick`, 44 px, 28 px from `md`; it is the same tick, saved by the
-  same actions), then a 48 px muted day column (`Wed 25`, an en dash without a day), the name, and after it in muted
+  same actions), then a 48 px muted day column (the number first, in two digits, then the weekday, so the days stand in one column: `05 Sat`, `25 Wed`; an en dash without a day), the name, and after it in muted
   text the row an item stands in and the method's name (`no method` where a day alone tracks it); then chips: sky
   `by hand` on an open payment that someone has to make, zinc `calculated` on an amount the app works out, each with
   a `title`. No chip says `on card`: the page does not know cards. The amount stands in the Statement's amount

@@ -11,6 +11,13 @@ export const releases = {
   updated: 'Updated since you last looked',
   thisVersion: 'this version',
   notes: {
+    '1.11.0': {
+      title: 'Three ways to start',
+      items: [
+        'The welcome screen offers three ways in, side by side and none before the others: "Someone invited me", "We already use Casa Papel" and "Only on this device".',
+        'On Payments the day reads number first, then the weekday, so the days stand in one column: "05 Sat", "14 Mon".',
+      ],
+    },
     '1.10.1': {
       title: 'The version, top right',
       items: [

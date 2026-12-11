@@ -40,7 +40,7 @@ export const payments = {
     byPerson: 'By person',
   },
   page: {
-    todayOn: (weekday: string, day: number) => `Today, ${weekday} ${day}`,
+    todayOn: (weekday: string, day: number) => `Today, ${String(day).padStart(2, '0')} ${weekday}`,
     payments: 'Payments',
     thisMonthIsOver: 'This month is over. It can still be changed.',
     past: 'past',

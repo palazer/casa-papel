@@ -86,6 +86,17 @@ export function HomeScreen({ onOpenData, onCreated, syncAvailable = false, onSig
           />
           {signedIn && links}
         </>
+      ) : syncAvailable && !demo ? (
+        // three ways in, none before the others: the person picks the one that is theirs
+        <Island air title={T.welcomeToCasaPapel} description={T.howDoYouWant}>
+          <ul className="grid gap-3 sm:grid-cols-3" data-testid="ways-in">
+            <Way title={T.someoneInvitedMe} label={txt.common.haveInvite} onClick={() => onJoin?.()}>{T.someoneInvitedYouPick}</Way>
+            <Way title={T.weAlreadyUse} label={txt.common.signIn} onClick={() => onSignIn?.()}>{T.useYourHouseholdsEmail}</Way>
+            <Way title={T.onlyOnThisDevice} label={T.startOnThisDevice} onClick={() => setMode('setup')}>{T.setUpYourHousehold}</Way>
+          </ul>
+          <p className="mt-3 text-xs text-muted-foreground">{description}</p>
+          <div className="mt-2">{links}</div>
+        </Island>
       ) : (
         <Island air title={T.welcomeToCasaPapel} description={description}>
           <ul className="divide-y divide-border/60">
@@ -95,20 +106,8 @@ export function HomeScreen({ onOpenData, onCreated, syncAvailable = false, onSig
               </Path>
             )}
             <Path label={T.startOnThisDevice} primary={!demo} onClick={() => setMode('setup')}>
-              {syncAvailable
-                ? T.setUpYourHousehold
-                : T.setUpYourHousehold2}
+              {T.setUpYourHousehold2}
             </Path>
-            {syncAvailable && !demo && (
-              <>
-                <Path label={txt.common.signIn} onClick={() => onSignIn?.()}>
-                  {T.useYourHouseholdsEmail}
-                </Path>
-                <Path label={txt.common.haveInvite} onClick={() => onJoin?.()}>
-                  {T.someoneInvitedYouPick}
-                </Path>
-              </>
-            )}
           </ul>
           <div className="mt-3">{links}</div>
         </Island>
@@ -117,7 +116,21 @@ export function HomeScreen({ onOpenData, onCreated, syncAvailable = false, onSig
   )
 }
 
-/** One way to start: the button, then the one sentence that says what it does. Lime on the recommended path only. */
+/**
+ * One of the ways in (DESIGN.md §2): a card named after the person's situation, a sentence or two, and its button at
+ * the foot. All of one size and one weight: no button is the lime one.
+ */
+function Way({ title, label, onClick, children }: { title: string; label: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <li className="flex flex-col gap-2 rounded-lg border p-3">
+      <h3 className="text-sm font-semibold leading-5">{title}</h3>
+      <p className="flex-1 text-xs leading-5 text-muted-foreground">{children}</p>
+      <Button size="sm" variant="outline" className="w-full" onClick={onClick}>{label}</Button>
+    </li>
+  )
+}
+
+/** One way to start where there is no choice of three (the demo sandbox, a build without sync): the button, then the one sentence that says what it does. */
 function Path({ label, primary = false, onClick, children }: { label: string; primary?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0">
