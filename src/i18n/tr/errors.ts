@@ -162,6 +162,8 @@ export const errors: Messages['errors'] = {
   recoveryCodeLettersDigits: 'Bir kurtarma kodu 26 harf ve rakamdan oluşur.',
   notRecoveryCodeCharacter: (c) => `Kurtarma kodunda olmayan bir karakter: ${c}`,
   requestTimedOut: 'İstek zaman aşımına uğradı.',
+  paidByOnlyMoneyOut: (row) => `"${row}" çıkan bir para değil; onu kimse ödemez.`,
+  paidByAnAdult: 'Ödeyen olarak yalnızca hanedeki bir yetişkin seçilebilir.',
   planNeedsName: 'Taksitlerin ne için olduğunu yaz.',
   planFigures: 'Taksit tutarı, taksit sayısı ve toplam birbirini tutmuyor.',
   planAllPaid: 'Bu planın bütün taksitleri geçmiş aylarda kalıyor; planlanacak bir şey kalmadı.',

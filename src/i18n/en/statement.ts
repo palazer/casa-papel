@@ -107,6 +107,8 @@ export const statement = {
     pocketMoney: 'Pocket money',
     perPerson: 'Per person',
     leavesForTheHousehold: 'Leaves for the household',
+    pays: 'Pays',
+    leftAfterPaying: 'Left after paying',
   },
   rateChip: {
     noRate: (currency: string) => `No ${currency} rate`,
@@ -154,6 +156,7 @@ export const statement = {
     net: (amount: string) => `net ${amount}`,
     estimate: (amount: string) => `estimate ${amount}`,
     planned: (amount: string) => `${amount} planned`,
+    paysIt: (name: string) => `${name} pays`,
     installmentsLeft: (left: number, of: number) => `${left} of ${of} left`,
     paidOffIn: (month: string) => `Paid off in ${month}.`,
     takeOffList: 'Take it off the list',

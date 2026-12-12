@@ -11,6 +11,15 @@ export const releases = {
   updated: 'Updated since you last looked',
   thisVersion: 'this version',
   notes: {
+    '1.14.0': {
+      title: 'Who pays what',
+      items: [
+        'A row under "Money out" can say who pays it: row menu → "Paid by…", or "Paid by" in the row\'s dialog. One amount of a month can name someone else.',
+        'It is a mark: no figure changes. Where nothing is said, the person a payment method belongs to counts.',
+        'The Statement line then says "Sam pays", and "Per person" gains "Pays" and "Left after paying".',
+        'The Calendar\'s sums "By person" follow the same answer.',
+      ],
+    },
     '1.13.0': {
       title: 'Installments',
       items: [

@@ -7,10 +7,10 @@ import { Segmented } from '@/components/Segmented'
 import { formatMonth } from '@/app/format'
 import { useStore } from '@/app/store'
 import { sortRows } from '@/engine'
-import { ENTITY_KIND_LABEL, holdsBalance, isArrivingRow, monthOfDate, payContext, usualMethod, type Account, type FundedBy, type Household, type Row, type Section, type Tables } from '@/model'
-import { accountTypeForRow, derivedRowReason, fitsRow, followRow, setRowAccount, setRowDeductedFrom, setRowFundedBy, setRowScope, setUsualPayment, thirdCurrencyReason, updateRow } from '@/store'
+import { ENTITY_KIND_LABEL, holdsBalance, isArrivingRow, monthOfDate, payContext, payerContext, rowPayer, usualMethod, type Account, type FundedBy, type Household, type Row, type Section, type Tables } from '@/model'
+import { accountTypeForRow, derivedRowReason, fitsRow, followRow, setRowAccount, setRowDeductedFrom, setRowFundedBy, setPaidBy, setRowScope, setUsualPayment, thirdCurrencyReason, updateRow } from '@/store'
 import { NativeSelect } from '@/components/NativeSelect'
-import { UsualPaidFields } from '@/features/payments/PaidFields'
+import { PaidBySelect, UsualPaidFields, payingAdults } from '@/features/payments/PaidFields'
 import { fundingOptions } from './funding'
 import { currencyChoices, currencyLabel } from '@/app/currencies'
 import { HELP } from '@/app/help'
@@ -194,6 +194,37 @@ export function RowPaidDialog({ row, tables, onClose }: Base) {
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>{txt.common.cancel}</Button>
           <Button onClick={() => void save(() => setUsualPayment(store, row.id, { payDay: day, payMethodId: arrives ? null : methodId }))} disabled={busy}>{txt.common.save}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** "Paid by…": who usually pays a row's amounts. A mark: it moves no figure. */
+export function RowPaidByDialog({ row, tables, onClose }: Base) {
+  const store = useStore()
+  const [paidBy, setValue] = useState<string | null>(row.paidBy ?? null)
+  const { error, busy, save } = useSave(onClose)
+  // what counts when the row says nothing: the owner of its usual method, else the household
+  const follows = rowPayer({ ...row, paidBy: null }, payerContext(tables))
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o) onClose() }}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{txt.common.paidBy}</DialogTitle>
+          <DialogDescription>{T.row(row.name)}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <TipLabel htmlFor="row-paid-by" help="row.paidBy">{txt.common.paidBy}</TipLabel>
+            <PaidBySelect id="row-paid-by" className="w-full" adults={payingAdults(tables, row.paidBy)} value={paidBy} onChange={setValue} follows={follows} />
+            <p className="text-xs text-muted-foreground">{txt.payments.fields.paidBySays}</p>
+          </div>
+          {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={busy}>{txt.common.cancel}</Button>
+          <Button onClick={() => void save(() => setPaidBy(store, { level: 'row', rowId: row.id }, paidBy))} disabled={busy}>{txt.common.save}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

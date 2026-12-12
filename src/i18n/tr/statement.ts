@@ -103,6 +103,8 @@ export const statement: Messages['statement'] = {
     pocketMoney: 'Harçlık',
     perPerson: 'Kişi başına',
     leavesForTheHousehold: 'Haneye bıraktığı',
+    pays: 'Öder',
+    leftAfterPaying: 'Ödedikten sonra kalan',
   },
   rateChip: {
     noRate: (currency) => `${currency} kuru yok`,
@@ -150,6 +152,7 @@ export const statement: Messages['statement'] = {
     net: (amount) => `net ${amount}`,
     estimate: (amount) => `tahmin ${amount}`,
     planned: (amount) => `planlanan ${amount}`,
+    paysIt: (name) => `${name} öder`,
     installmentsLeft: (left, of) => `${of} taksitten ${left} kaldı`,
     paidOffIn: (month) => `${month} ayında ödenip bitti.`,
     takeOffList: 'Listeden çıkar',

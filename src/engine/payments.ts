@@ -1,6 +1,6 @@
 import { txt } from '@/i18n'
 import {
-  compareMonths, isArrivingRow, methodFrom, methodOf, payContext, payDayFrom, payDayOf, paymentKindInfo,
+  compareMonths, isArrivingRow, methodFrom, methodOf, payContext, payerContext, payerOf, payDayFrom, payDayOf, paymentKindInfo,
   type CellItem, type Money, type MonthKey, type PayFrom, type PaymentAsk, type PaymentMethod, type Row, type Tables,
 } from '@/model'
 import { buildStatement, type StatementLine } from './statement'
@@ -119,6 +119,8 @@ export function buildPayments(tables: Tables, engine: EngineOutput, month: Month
   const household = tables.household.find((h) => !h.deletedAt)
   if (!statement || !household) return null
   const ctx = payContext(tables)
+  // who pays is read with its own context: it leaves the methods out while planning by day and method is off
+  const payers = payerContext(tables)
   const rowsById = new Map(engine.rows.map((r) => [r.id, r]))
   const entities = new Map(tables.entities.filter((e) => !e.deletedAt).map((e) => [e.id, e]))
   const thisMonth = today.slice(0, 7)
@@ -151,7 +153,7 @@ export function buildPayments(tables: Tables, engine: EngineOutput, month: Month
       direction, id: line.id, rowId: row.id, label: line.label, amount, native,
       day, dayFrom: payDayFrom(item, row, month, ctx),
       methodId: method?.id ?? null, methodFrom: method ? methodFrom(item, row, ctx) : null, ask: method ? paymentKindInfo(method.kind).ask : null,
-      tracked, ownerId: method?.ownerEntityId ?? null, scheduleId: runningSchedule(item),
+      tracked, ownerId: direction === 'out' ? payerOf(item, row, payers).id : null, scheduleId: runningSchedule(item),
       status: line.status ?? 'projected', done, automatic: !!line.automatic, estimate: !!line.estimate,
       state: stateOf(tracked, done, day, direction), ...over,
     })

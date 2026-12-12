@@ -3,6 +3,7 @@ import { generateKeyBetween } from 'fractional-indexing'
 import {
   HouseholdSchema, PaymentMethodSchema, RowSchema, compareMonths, dateOn, isPaymentRow, methodNote, takesDay, newId, payContext,
   type Cell, type CellItem, type MonthKey, type PaymentKind, type PaymentMethod, type Tables,
+  PAID_BY_HOUSEHOLD, type Row,
 } from '@/model'
 import { NO_QUESTION, type Mutation, type Store } from './store'
 import { loadTables, withoutRewritten } from './actions'
@@ -168,6 +169,46 @@ export async function setUsualPayment(store: Store, rowId: string, usual: UsualP
   await store.commit(planUsualPayment(tables, rowId, usual, now()), NO_QUESTION)
 }
 
+// ---------- who pays: "Paid by" ----------
+
+/** What a "Paid by" can hold: an adult of the household, the household said outright, or nothing (null). */
+function checkPaidBy(tables: Tables, row: Row, paidBy: string | null, had: string | null | undefined): void {
+  if (!isPaymentRow(row)) throw new Error(txt.errors.paidByOnlyMoneyOut(row.name))
+  if (paidBy == null || paidBy === PAID_BY_HOUSEHOLD || paidBy === had) return
+  const adult = tables.entities.find((e) => e.id === paidBy && e.kind === 'adult' && !e.deletedAt)
+  if (!adult) throw new Error(txt.errors.paidByAnAdult)
+  if (adult.archivedMonth) throw new Error(txt.errors.archived(adult.name))
+}
+
+/**
+ * "Paid by…": who pays a row's amounts, or one item of a month. It writes that one record and moves no figure. For
+ * the row, `month` and `itemId` name the item the dialog stands on, which then follows its row again. null takes the
+ * answer away: the method's owner counts, else the household.
+ */
+export function planPaidBy(tables: Tables, target: { level: 'row' | 'item'; rowId: string; month?: MonthKey; itemId?: string }, paidBy: string | null, ts: number): Mutation[] {
+  const row = tables.rows.find((r) => r.id === target.rowId && !r.deletedAt)
+  if (!row) throw new Error(txt.errors.rowNotFound)
+  const cell = target.month ? tables.cells.find((c) => c.rowId === row.id && c.month === target.month) : undefined
+  const item = target.itemId ? cell?.items.find((i) => i.id === target.itemId) : undefined
+  const itemPut = (value: string | null): Mutation[] => {
+    if (!cell || !item || (item.paidBy ?? null) === value) return []
+    return [cellPut(cell, { rowId: cell.rowId, month: cell.month, items: cell.items.map((i) => (i.id === item.id ? { ...i, paidBy: value } : i)) }, ts)]
+  }
+  if (target.level === 'item') {
+    if (!cell || cell.mode !== 'items' || !item) throw new Error(txt.errors.itemGone)
+    checkPaidBy(tables, row, paidBy, item.paidBy)
+    return itemPut(paidBy)
+  }
+  checkPaidBy(tables, row, paidBy, row.paidBy)
+  const rowPut: Mutation[] = (row.paidBy ?? null) === paidBy ? [] : [{ op: 'put', table: 'rows', record: RowSchema.parse({ ...row, paidBy, updatedAt: ts }) }]
+  return [...rowPut, ...itemPut(null)]
+}
+
+export async function setPaidBy(store: Store, target: Parameters<typeof planPaidBy>[1], paidBy: string | null): Promise<void> {
+  const mutations = planPaidBy(await loadTables(store), target, paidBy, now())
+  if (mutations.length) await store.commit(mutations, NO_QUESTION)
+}
+
 // ---------- one amount's day and method, from the Payments page ----------
 
 /**
@@ -184,6 +225,8 @@ export type PaymentTarget =
 export interface PaymentOf {
   day: number | null
   methodId: string | null
+  /** "Paid by", where the dialog changed it: written to the row when the day and method are, else to the month's own item. Left out, it stays. */
+  paidBy?: string | null
 }
 
 /**
@@ -195,6 +238,14 @@ export interface PaymentOf {
  * day and a method of its own, also when it is ticked. Other months keep what they hold for themselves.
  */
 export function planPaymentOf(tables: Tables, target: PaymentTarget, pay: PaymentOf, ts: number): Mutation[] {
+  const mutations = planDayAndMethod(tables, target, pay, ts)
+  if (pay.paidBy === undefined) return mutations
+  // who pays, on the data as the day and the method leave it: one step, one undo
+  const more = planPaidBy(applyMutations(tables, mutations), { level: target.level === 'row' || !target.itemId ? 'row' : 'item', rowId: target.rowId, month: target.month, itemId: target.itemId }, pay.paidBy, ts)
+  return [...withoutRewritten(mutations, more), ...more]
+}
+
+function planDayAndMethod(tables: Tables, target: PaymentTarget, pay: PaymentOf, ts: number): Mutation[] {
   const row = tables.rows.find((r) => r.id === target.rowId && !r.deletedAt)
   if (!row) throw new Error(txt.errors.rowNotFound)
   const cell = target.month ? tables.cells.find((c) => c.rowId === row.id && c.month === target.month) : undefined

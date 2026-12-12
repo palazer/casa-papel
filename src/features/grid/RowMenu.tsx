@@ -7,10 +7,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { useStore } from '@/app/store'
-import { canCarryRule, isArrivingRow, takesDay, type Household, type Row, type Tables } from '@/model'
+import { canCarryRule, isArrivingRow, isPaymentRow, takesDay, type Household, type Row, type Tables } from '@/model'
 import { derivedRowReason, moveRow, removeIfFree, renameRow, restoreRow, restoredText, updateRow } from '@/store'
 import { RemoveDialog } from '@/features/remove/RemoveDialog'
-import { RowAccountDialog, RowCurrencyDialog, RowDeductionDialog, RowFollowDialog, RowPaidDialog, RowScopeDialog, RowSourceDialog } from './RowDialogs'
+import { RowAccountDialog, RowCurrencyDialog, RowDeductionDialog, RowFollowDialog, RowPaidByDialog, RowPaidDialog, RowScopeDialog, RowSourceDialog } from './RowDialogs'
 import { RowCategoryDialog } from './RowCategoryDialog'
 import { accountVerb, hasAccountChoice } from './rowAccount'
 import { showSaveError } from '@/app/saveError'
@@ -18,7 +18,7 @@ import { txt } from '@/i18n'
 
 const T = txt.grid.rowMenu
 
-type Open = 'rename' | 'category' | 'scope' | 'currency' | 'source' | 'deduction' | 'account' | 'paid' | 'follow' | 'remove' | null
+type Open = 'rename' | 'category' | 'scope' | 'currency' | 'source' | 'deduction' | 'account' | 'paid' | 'paid-by' | 'follow' | 'remove' | null
 
 /** In the Grid the "…" shows while its row is hovered; another screen says when it shows on its own lines. */
 const GRID_TRIGGER = 'size-6 opacity-0 group-hover:opacity-100 focus:opacity-100 data-popup-open:opacity-100'
@@ -44,6 +44,8 @@ export function RowMenu({ row, tables, household, onError, onDeleted, onRestored
   const deductedFrom = row.deductedFromRowId ? tables.rows.find((r) => r.id === row.deductedFromRowId) : undefined
   /** While the household plans its payments, a row whose amounts leave says how it is usually paid. */
   const paid = !!household.payments && takesDay(row)
+  /** With two adults or more, a row whose amounts leave can say who pays them; one that says it already keeps the way to change it. */
+  const paidBy = isPaymentRow(row) && (row.paidBy != null || tables.entities.filter((e) => e.kind === 'adult' && !e.deletedAt && !e.archivedMonth).length > 1)
   /** Rows the app works out itself have no amount of their own to follow with. */
   const canFollow = !derivedRowReason(row, household.closingRule)
 
@@ -81,6 +83,7 @@ export function RowMenu({ row, tables, household, onError, onDeleted, onRestored
           {row.section === 'expense' && <DropdownMenuItem onClick={() => setOpen('deduction')}>{deductedFrom ? T.deductedFrom(deductedFrom.name) : T.deductedFromAnIncome}</DropdownMenuItem>}
           {row.kind !== 'pool-allocation' && hasAccountChoice(row) && <DropdownMenuItem onClick={() => setOpen('account')}>{accountVerb(row)}…</DropdownMenuItem>}
           {paid && <DropdownMenuItem onClick={() => setOpen('paid')}>{isArrivingRow(row) ? T.usuallyArrives : T.usuallyPaid}</DropdownMenuItem>}
+          {paidBy && <DropdownMenuItem onClick={() => setOpen('paid-by')}>{T.paidBy}</DropdownMenuItem>}
           {onRule && canCarryRule(row) && !row.archivedMonth && <DropdownMenuItem onClick={onRule}>{T.rule}</DropdownMenuItem>}
           {canFollow && <DropdownMenuItem onClick={() => setOpen('follow')}>{followed ? T.follows(followed.name) : T.followAnotherRow}</DropdownMenuItem>}
           <DropdownMenuSeparator />
@@ -109,6 +112,7 @@ export function RowMenu({ row, tables, household, onError, onDeleted, onRestored
       {open === 'source' && <RowSourceDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'account' && <RowAccountDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'paid' && <RowPaidDialog row={row} tables={tables} household={household} onClose={close} />}
+      {open === 'paid-by' && <RowPaidByDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'follow' && <RowFollowDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'remove' && <RemoveDialog target={{ kind: 'row', id: row.id }} tables={tables} household={household} onClose={close} />}
     </>

@@ -8,6 +8,15 @@ export const releases: Messages['releases'] = {
   updated: 'Son baktığından beri güncellendi',
   thisVersion: 'bu sürüm',
   notes: {
+    '1.14.0': {
+      title: 'Kim neyi öder',
+      items: [
+        '"Çıkan para" altındaki bir satır onu kimin ödediğini söyleyebilir: satır menüsü → "Ödeyen…" ya da satırın penceresinde "Ödeyen". Bir ayın tek bir tutarı başka birini gösterebilir.',
+        'Bu bir işarettir: hiçbir rakam değişmez. Bir şey söylenmemişse ödeme yönteminin sahibi sayılır.',
+        'Bilanço satırı o zaman "Sam öder" der ve "Kişi başına" bölümüne "Öder" ile "Ödedikten sonra kalan" eklenir.',
+        'Takvim\'deki "Kişiye göre" toplamları da aynı cevabı izler.',
+      ],
+    },
     '1.13.0': {
       title: 'Taksitler',
       items: [

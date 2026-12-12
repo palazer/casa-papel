@@ -204,6 +204,8 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
       {line.missingRate && <Chip tone="rose">{T.noRate}</Chip>}
       {line.net != null && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{T.net(formatAmount(line.net, ccy, locale))}</span>}
       {line.budget != null && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{T.estimate(formatAmount(line.budget, ccy, locale))}</span>}
+      {/* who pays ("Paid by"): on the row where its amounts agree, else on the item; an item says it only where the row does not */}
+      {line.payer && !(item && parent?.payer) && <span className="shrink-0 text-[11px] text-muted-foreground" data-payer>{T.paysIt(line.payer)}</span>}
       {line.chip && <Chip tone="zinc">{line.chip}</Chip>}
       {/* an installment plan: how many payments what is still owed takes */}
       {line.installments && line.installments.left > 0 && <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground" data-installments>{T.installmentsLeft(line.installments.left, line.installments.of)}</span>}

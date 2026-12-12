@@ -62,7 +62,7 @@ export const GUIDE: GuideTopic[] = [
   { key: 'payments-page', ...T['payments-page'], tips: ['payments.toPay', 'payments.byDay', 'payments.untracked', 'payments.totals', 'payments.people'], open: 'payments' },
   { key: 'goals', ...T.goals, facts: goalKinds, tips: ['goal.status'], open: 'statement' },
   { key: 'trends', ...T.trends, tips: ['trends.tiles', 'trends.amounts', 'trends.changes', 'trends.breakdown', 'trends.goals'], open: 'trends' },
-  { key: 'pocket-money', ...T['pocket-money'], tips: ['row.belongsTo', 'row.rule', 'row.ruleFrom', 'statement.perPerson'], open: 'statement' },
+  { key: 'pocket-money', ...T['pocket-money'], tips: ['row.belongsTo', 'row.rule', 'row.ruleFrom', 'statement.perPerson', 'row.paidBy'], open: 'statement' },
   { key: 'currencies', ...T.currencies, tips: ['row.currency', 'cell.rate', 'cell.conversion', 'statement.rate', 'balance.inBase', 'household.fxForecast'], open: 'household' },
   { key: 'remove', ...T.remove, tips: ['remove.archiveFrom', 'household.archived'], open: 'household' },
   { key: 'data', ...T.data, tips: ['data.export', 'sync.privacy'], open: 'data' },

@@ -399,7 +399,10 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   away from its amounts) and full width below, a column per adult (the names as small-caps column heads in the amount
   column's width)
   and the rows Income, Own spending, Pocket money and, in `font-semibold` over a full hairline, Leaves for the
-  household (signed, the expense hue below zero). Rows keep the Statement's heights; more adults than fit scroll
+  household (signed, the expense hue below zero). **Once somebody pays something in the month** ("Paid by", rule W2)
+  two more rows follow: `Pays` in normal weight and `Left after paying` in `font-semibold` over a full hairline
+  (signed, the expense hue below zero); while nobody is named for anything they are left out, so the card reads as
+  it always did. There is no column for the household and nothing that compares the adults. Rows keep the Statement's heights; more adults than fit scroll
   sideways inside the island.
   **Money in from your own accounts is one section, `From accounts`**, so that Money in reads as Income plus From
   accounts. It is always shown (a faint `·` while empty), has an (i), and holds three kinds of line that each say
@@ -759,7 +762,18 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   row names no account and has no such item (which account the money comes out of is "Comes out of…", and that it
   is paid with a card is said under "Usually paid…"). One that still names an account, from before schema 23 or kept
   for the overview, shows `Paid from…` with that account and `No account`, so the link can be taken off and nothing
-  else; the store refuses a new one. `Pays off…` lists loans and cards alike. Belongs to offers the
+  else; the store refuses a new one. `Pays off…` lists loans and cards alike. **`Paid by…`** is in the
+  row menu of every row under Money out once the household has two adults (and on a row that names somebody
+  already): a `sm:max-w-md` dialog with one `PaidBySelect` behind an (i) and a muted sentence that it is a mark and
+  changes no figure. `PaidBySelect` (`src/features/payments/PaidFields.tsx`) is the one control for it everywhere:
+  its first choice says nothing itself and names what then counts (`Household`, `As the method: Sam`, `As the row:
+  Sam`), then `Household` as an answer of its own where the first choice names a person, then the adults. The
+  amount's dialog shows it for the row under "Usually paid" (`row-paid-by`, saved with the amount in one step) and,
+  in a month that lists amounts, as a quiet line on each amount beside "Paid on" (`item-paid-by`); the Calendar's
+  "Payment" dialog shows it under the day and the method, with a sentence that says whether it is written for the
+  row or for this month's amount. **On the Statement a line says who pays** in the muted `text-[11px]` words after
+  its name, `Sam pays` (`data-payer`): on the row where its amounts agree, on each item where they differ, and
+  never for the household. Belongs to offers the
   household, an Adults group and an Other people & things group (`name · kind`), and nothing else: who a row is for
   is what "Per person" under the Statement counts and what a pocket money rule's "percentage of <Adult>'s income" is taken of.
   There is one way of sharing money (each adult's income lines are what they put in), so no screen asks for a mode,
@@ -1363,7 +1377,8 @@ feature switch; a second one follows the same form.
   nothing else, and never asks about months that are over.
 - **The sums** (`PaymentTotals.tsx`) are two air islands whose titles fold them (the device remembers:
   `casa.payments.fold.*`): "By method" in the transfer hue, and "By person" (left out while everything is the
-  household's). Beside the lists from 1024 px; above them below that, side by side from 640 px. They are over what is
+  household's). A person is who pays the amount by rule W2: whoever "Paid by" names, else the person the method
+  belongs to. Beside the lists from 1024 px; above them below that, side by side from 640 px. They are over what is
   tracked. A method is one line: its name, in muted text its note and whose it is (as on the methods card), then
   muted `€2,369.00 open` once part of it is ticked (`all done` once all of it is; nothing while none is), then the
   sum. `No method`, what a day alone tracks, comes last. A person's line is the same without the note. While nothing

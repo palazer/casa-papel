@@ -309,6 +309,7 @@ export const grid: Messages['grid'] = {
     deductedFrom: (name) => `Şundan kesilir: ${name}…`,
     deductedFromAnIncome: 'Bir gelirden kesilir…',
     usuallyPaid: 'Olağan ödeme…',
+    paidBy: 'Ödeyen…',
     usuallyArrives: 'Olağan geliş…',
     rule: 'Kural…',
     follows: (name) => `İzlediği: ${name}…`,

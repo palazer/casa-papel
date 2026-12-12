@@ -8,7 +8,7 @@ import { FUNDED_BY_PATTERN, type FundedBy } from './fundedBy'
 z.config({ jitless: true })
 
 /** Bump when the shape of stored data changes; add a migration in migrations.ts. */
-export const SCHEMA_VERSION = 25
+export const SCHEMA_VERSION = 26
 
 // ---------- primitives ----------
 export const IdSchema = z.string().regex(ID_PATTERN, 'expected ULID')
@@ -326,6 +326,11 @@ export const RowSchema = BaseRecord.extend({
    */
   payDay: PayDaySchema.nullable().optional(),
   payMethodId: IdSchema.nullable().optional(),
+  /**
+   * "Paid by…" (schema 26): the adult who usually pays this row's amounts, or `'shared'` for the household said
+   * outright. Absent or null = as the row's usual method says, else the household. Read it through `payerOf`.
+   */
+  paidBy: z.string().nullable().optional(),
   archivedMonth: MonthKeySchema.nullable().default(null),
   /** While archived: what the archive changed with it. A record archived before schema 14 has none. */
   archiveMemo: ArchiveMemoSchema.nullable().default(null),
@@ -359,6 +364,11 @@ export const CellItemSchema = z.object({
   date: IsoDateSchema.nullable().default(null),
   /** "Paid with": this item's own payment method. Absent or null = the row's usual one. Read it with `?? null`. */
   methodId: IdSchema.nullable().optional(),
+  /**
+   * "Paid by" (schema 26): the adult who pays this item, or `'shared'` for the household said outright. Absent or
+   * null = as its method or its row says. Read it through `payerOf` (`model/paidBy.ts`).
+   */
+  paidBy: z.string().nullable().optional(),
   /**
    * A done item: how sure it was before it was ticked, so that unticking it, and the months that carry its amount
    * on, keep it (schema 24). Absent on items ticked before: they follow their schedule or their row.

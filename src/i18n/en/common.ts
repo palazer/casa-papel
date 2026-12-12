@@ -38,6 +38,7 @@ export const common = {
   paidOn: 'Paid on',
   arrivesOn: 'Arrives on',
   paidWith: 'Paid with',
+  paidBy: 'Paid by',
   repeats: 'Repeats',
   comesOutOf: 'Comes out of',
   onlyThisMonth: 'Only this month',

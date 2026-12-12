@@ -7,9 +7,9 @@ import { formatAmount, formatMonth, ordinalDay } from '@/app/format'
 import { useStore } from '@/app/store'
 import type { Payment } from '@/engine'
 import { useSave } from '@/features/grid/RowDialogs'
-import type { Household, MonthKey, Row, Tables } from '@/model'
+import { payerContext, payerOf, rowPayer, type Household, type MonthKey, type Row, type Tables } from '@/model'
 import { setPaymentOf, type PaymentOf, type PaymentTarget } from '@/store'
-import { DaySelect, MethodSelect } from './PaidFields'
+import { DaySelect, MethodSelect, PaidBySelect, payingAdults } from './PaidFields'
 import { paymentScopes, scopeValues, startScope, type PaymentScope } from './scope'
 import { txt } from '@/i18n'
 
@@ -38,6 +38,7 @@ export function PaymentDialog({ payment: p, row, month, tables, household, onClo
 }) {
   const store = useStore()
   const { locale, baseCurrency } = household
+  const arrivesNow = p.direction === 'in'
   const scopes = paymentScopes(p)
   const [scope, setScope] = useState<PaymentScope>(() => startScope(p))
   /** What was chosen in each place; a place nothing was chosen in shows what it holds. */
@@ -53,6 +54,19 @@ export function PaymentDialog({ payment: p, row, month, tables, household, onClo
   const target: PaymentTarget = scope === 'schedule' && itemId && p.scheduleId
     ? { level: 'schedule', rowId: row.id, month, itemId, scheduleId: p.scheduleId }
     : scope === 'item' && itemId ? { level: 'item', rowId: row.id, month, itemId } : { level: 'row', rowId: row.id, month, itemId }
+
+  // ----- "Paid by": written to the row where the day and the method are, else to this month's own amount -----
+  const payerLevel: 'row' | 'item' = target.level === 'row' || !itemId ? 'row' : 'item'
+  const item = itemId ? tables.cells.find((c) => c.rowId === row.id && c.month === month)?.items.find((i) => i.id === itemId) ?? null : null
+  const adults = payingAdults(tables, row.paidBy)
+  const canSayPayer = !arrivesNow && (adults.length > 1 || row.paidBy != null || item?.paidBy != null)
+  const payerCtx = payerContext(tables)
+  const [payerChosen, setPayerChosen] = useState<Partial<Record<'row' | 'item', string | null>>>({})
+  const payerHeld = payerLevel === 'row' ? row.paidBy ?? null : item?.paidBy ?? null
+  const paidBy = payerLevel in payerChosen ? payerChosen[payerLevel]! : payerHeld
+  const payerFollows = payerLevel === 'row' ? rowPayer({ ...row, paidBy: null }, payerCtx) : payerOf(item ? { ...item, paidBy: null } : null, row, payerCtx)
+  /** Sent with the save only where it changed, so a save of the day alone leaves it. */
+  const payerChange = canSayPayer && paidBy !== payerHeld ? { paidBy } : {}
 
   /** How far the chosen place reaches. */
   const reach = scope === 'schedule'
@@ -88,13 +102,20 @@ export function PaymentDialog({ payment: p, row, month, tables, household, onClo
             {!arrives && <div className="space-y-1"><Label htmlFor="payment-method" className="text-xs text-muted-foreground">{txt.common.paidWith}</Label><MethodSelect id="payment-method" className="w-full" tables={tables} none={at.noMethod} value={pay.methodId} onChange={(methodId) => set({ methodId })} /></div>}
           </div>
           <p className="text-xs text-muted-foreground" data-testid="payment-reach">{txt.payments.fields.withShortMonth(reach, pay.day != null && pay.day > 28 ? ordinalDay(pay.day) : null)}</p>
+          {canSayPayer && (
+            <div className="space-y-1" data-testid="payment-paid-by">
+              <Label htmlFor="payment-paid-by" className="text-xs text-muted-foreground">{txt.common.paidBy}</Label>
+              <PaidBySelect id="payment-paid-by" className="w-full sm:w-2/3" adults={adults} value={paidBy} onChange={(v) => setPayerChosen((c) => ({ ...c, [payerLevel]: v }))} follows={payerFollows} />
+              <p className="text-xs text-muted-foreground">{payerLevel === 'row' ? txt.payments.fields.paidByEveryMonth : txt.payments.fields.paidByOneAmount(monthName)}</p>
+            </div>
+          )}
           {untracked && <p className="text-xs text-muted-foreground" data-testid="payment-untracked">{arrives ? T.withNoDay : T.withNoDayAnd}</p>}
           {noMethods && <p className="text-xs text-muted-foreground">{T.noPaymentMethodsYet}</p>}
           {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>{txt.common.cancel}</Button>
-          <Button onClick={() => void save(async () => { await setPaymentOf(store, target, arrives ? { ...pay, methodId: null } : pay); onSaved() })} disabled={busy}>{txt.common.save}</Button>
+          <Button onClick={() => void save(async () => { await setPaymentOf(store, target, arrives ? { ...pay, methodId: null } : { ...pay, ...payerChange }); onSaved() })} disabled={busy}>{txt.common.save}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

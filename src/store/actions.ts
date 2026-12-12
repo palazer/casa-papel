@@ -255,6 +255,8 @@ export interface RowChange {
   categoryId?: string | null
   /** "Usually paid": the row's day and method of payment, for every month (`withUsualPayment` adds what follows from it). */
   pay?: UsualPayment
+  /** "Paid by": who usually pays the row's amounts; null is nobody said. */
+  paidBy?: string | null
 }
 
 /** Where a row goes when it moves to a category of its section (or to none): the end of that group. Throws when it cannot go there. */
@@ -294,6 +296,7 @@ export function rowChangePut(tables: Tables, rowId: string, change: RowChange | 
   if (held) throw new Error(held)
   if (change.currency !== undefined && (row.currency ?? null) !== change.currency) next = { ...next, currency: change.currency }
   if (change.categoryId !== undefined && (row.categoryId ?? null) !== change.categoryId) next = { ...next, ...categoryPlacement(tables, row, change.categoryId) }
+  if (change.paidBy !== undefined && (row.paidBy ?? null) !== change.paidBy) next = { ...next, paidBy: change.paidBy }
   return next === row ? [] : [{ op: 'put', table: 'rows', record: RowSchema.parse({ ...next, updatedAt: now() }) }]
 }
 

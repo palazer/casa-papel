@@ -264,7 +264,7 @@ export const guide = {
       summary: 'Each adult has a pocket money line with an amount or a rule of its own; "Per person" under the Statement shows what each adult brings and takes.',
       what: [
         'Pocket money is a line per adult at the top of "From what is left" on the Statement: "Sam – Pocket", "Alex – Pocket". It is shared out of what the month leaves, so it is not counted among the expenses. Each line has its own amount or its own rule, so two adults can take different amounts, and nothing is set for the household as a whole. How much each adult puts into the household is what their income lines say.',
-        'With two or more adults, the Statement ends with "Per person": "Income", "Own spending", "Pocket money" and "Leaves for the household" for each. A row counts for an adult when it belongs to them ("Belongs to…" in the row menu); rows for Robin, Biscuit, The car or The flat are the household\'s.',
+        'With two or more adults, the Statement ends with "Per person": "Income", "Own spending", "Pocket money" and "Leaves for the household" for each. A row counts for an adult when it belongs to them ("Belongs to…" in the row menu); rows for Robin, Biscuit, The car or The flat are the household\'s. Who pays a shared cost is a second question: "Paid by…" in the row menu names the adult who pays a row\'s amounts, and one amount of a month can name the other. It is a mark and changes no figure. Once somebody is named, "Per person" gains "Pays", what each pays beyond their own spending and pocket money, and "Left after paying".',
         'Pocket money is the adult\'s own, so the plan does not follow it once it is given. To follow it anyway, keep it in an account that is left out of net worth: such an account has a balance like any other, an expense can come out of it and a row under "From accounts" can take money from it into the month, but no total counts it, and net worth does not either. On the Statement it stands under its own heading with a crossed circle after its name and its figures in grey. A pocket money line can land in it.',
       ],
       steps: [
@@ -275,6 +275,7 @@ export const guide = {
         'To follow saved pocket money: add an account for it, "Savings" say, and tick "Leave out of net worth" under "More options". Then row menu of "Sam – Pocket" → "Lands in…" → that account: every month\'s pocket money raises its balance. Press its amount to type what it really holds once you have spent from it, and Statement → "From accounts" → "Add row" → "Taken from a savings account" brings money back into the month.',
         'Say whose a row is: row menu → "Belongs to…" → "This row is for". A percentage of Sam\'s income counts the income lines that belong to Sam.',
         'Read "Per person" under the Statement\'s two halves to see what each adult leaves for the household this month.',
+        'Say who pays: row menu → "Paid by…" → an adult, or in the row\'s dialog under "Paid by". In a month with several amounts each amount has its own "Paid by". The line then says "Sam pays". Where nothing is said and the amount is paid with a method that is somebody\'s ("Who pays with it"), that person counts.',
       ],
     },
     currencies: {

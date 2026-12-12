@@ -109,6 +109,9 @@ const STEPS: Record<number, Step> = {
   // the answer "Keep" for a loan that is paid off (`Account.keepPaidOff`). Nothing is rewritten. The version keeps an
   // older app from syncing: it would drop the fields from what it writes.
   24: (raw) => raw,
+  // 25 → 26: "Paid by". Optional fields: who pays a row's amounts (`Row.paidBy`) and who pays one item
+  // (`CellItem.paidBy`). Nothing is rewritten. The version keeps an older app from syncing: it would drop the fields.
+  25: (raw) => raw,
 }
 
 export function migrateExport(raw: unknown): unknown {

@@ -39,6 +39,7 @@ export const common: Messages['common'] = {
   paidOn: 'Ödeme günü',
   arrivesOn: 'Geliş günü',
   paidWith: 'Ödeme yöntemi',
+  paidBy: 'Ödeyen',
   repeats: 'Tekrarlar',
   comesOutOf: 'Nereden çıkar',
   onlyThisMonth: 'Yalnızca bu ay',

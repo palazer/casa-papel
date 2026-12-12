@@ -262,13 +262,18 @@ describe('where a payment stands, and what says its day and its method', () => {
     expect(pay.methods.some((m) => m.methodId === visaCard.id)).toBe(false)
   })
 
-  it('who pays: the method\'s owner; the household for a shared method and for what names none', () => {
-    expect(named('Gym').ownerId).toBe(sam.id)
-    expect(named('Music').ownerId).toBe(sam.id)
+  it('who pays: the method\'s owner while payments are planned by day and method; the household for a shared method and for what names none', () => {
+    const on = of({ ...t, household: [{ ...h, payments: true }] }).pay
+    const owner = (label: string) => on.payments.find((p) => p.label === label)!.ownerId
+    expect(owner('Gym')).toBe(sam.id)
+    expect(owner('Music')).toBe(sam.id)
     // it comes out of Sam's account, and that says nothing about who makes the payment
-    expect(named('Insurance').ownerId).toBeNull()
-    expect(named('Phone').ownerId).toBeNull()
-    expect(pay.people.map((p) => [p.label, p.total, p.count])).toEqual([['Household', pay.toPay + pay.paid - 51_00, 7], ['Sam', 40_00 + 11_00, 2]])
+    expect(owner('Insurance')).toBeNull()
+    expect(owner('Phone')).toBeNull()
+    expect(on.people.map((p) => [p.label, p.total, p.count])).toEqual([['Household', on.toPay + on.paid - 51_00, 7], ['Sam', 40_00 + 11_00, 2]])
+    // planning switched off: the methods are hidden, and whose they are does not count
+    expect(named('Gym').ownerId).toBeNull()
+    expect(pay.people.map((p) => p.label)).toEqual(['Household'])
   })
 
   it('a row kept in another currency: its items take their share of the row\'s amount in the household\'s currency', () => {

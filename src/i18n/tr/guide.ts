@@ -265,7 +265,7 @@ export const guide: Messages['guide'] = {
       summary: `Her yetişkinin, kendi tutarı ya da kuralı olan bir harçlık satırı vardır; Bilanço'nun altındaki "Kişi başına" her yetişkinin ne getirdiğini ve ne aldığını gösterir.`,
       what: [
         `Harçlık, Bilanço'da "Geriye kalandan" bölümünün başında her yetişkin için bir satırdır: "Sam – Harçlık", "Alex – Harçlık". Ayın geriye bıraktığından paylaştırılır; bu yüzden giderler arasında sayılmaz. Her satırın kendi tutarı ya da kendi kuralı vardır; yani iki yetişkin farklı tutarlar alabilir ve hane için topluca hiçbir şey belirlenmez. Her yetişkinin haneye ne kadar koyduğunu gelir satırları söyler.`,
-        `İki ya da daha fazla yetişkin varsa Bilanço "Kişi başına" ile biter: her biri için "Gelir", "Kendi harcaması", "Harçlık" ve "Haneye bıraktığı". Bir satır, bir yetişkine aitse ona sayılır (satır menüsündeki "Kime ait…"); Robin, Biscuit, Araba ya da Daire için olan satırlar hanenindir.`,
+        `İki ya da daha fazla yetişkin varsa Bilanço "Kişi başına" ile biter: her biri için "Gelir", "Kendi harcaması", "Harçlık" ve "Haneye bıraktığı". Bir satır, bir yetişkine aitse ona sayılır (satır menüsündeki "Kime ait…"); Robin, Biscuit, Araba ya da Daire için olan satırlar hanenindir. Ortak bir masrafı kimin ödediği ayrı bir sorudur: satır menüsündeki "Ödeyen…" bir satırın tutarlarını ödeyen yetişkini söyler ve bir ayın tek bir tutarı diğerini gösterebilir. Bu bir işarettir ve hiçbir rakamı değiştirmez. Biri gösterildiğinde "Kişi başına" bölümüne "Öder", yani her birinin kendi harcaması ve harçlığı dışında ödediği, ve "Ödedikten sonra kalan" eklenir.`,
         `Harçlık yetişkinin kendi parasıdır; bu yüzden plan onu verildikten sonra izlemez. Yine de izlemek için onu net varlığın dışında tutulan bir hesapta tut: böyle bir hesabın da diğerleri gibi bir bakiyesi vardır, bir gider ondan çıkabilir ve "Hesaplardan" altındaki bir satır ondan aya para alabilir; ama hiçbir toplam onu saymaz, net varlık da. Bilanço'da kendi başlığı altında, adından sonra üstü çizili bir daire ve gri rakamlarla durur. Bir harçlık satırı ona yatabilir.`,
       ],
       steps: [
@@ -276,6 +276,7 @@ export const guide: Messages['guide'] = {
         `Biriktirilen harçlığı izlemek için: onun için bir hesap ekle, örneğin "Birikim", ve "Diğer seçenekler" altında "Net varlığın dışında tut" seçeneğini işaretle. Sonra "Sam – Harçlık" satır menüsü → "Nereye yatar…" → o hesap: her ayın harçlığı bakiyesini artırır. Ondan harcadıktan sonra gerçekte ne tuttuğunu yazmak için tutarına bas; Bilanço → "Hesaplardan" → "Satır ekle" → "Bir birikim hesabından alınır" ise parayı aya geri getirir.`,
         `Bir satırın kimin olduğunu söyle: satır menüsü → "Kime ait…" → "Bu satır kimin için". Sam'in gelirinin yüzdesi, Sam'e ait gelir satırlarını sayar.`,
         `Her yetişkinin bu ay haneye ne bıraktığını görmek için Bilanço'nun iki yarısının altındaki "Kişi başına" bölümünü oku.`,
+        `Kimin ödediğini söyle: satır menüsü → "Ödeyen…" → bir yetişkin ya da satırın penceresinde "Ödeyen" altında. Birkaç tutarı olan bir ayda her tutarın kendi "Ödeyen" seçimi vardır. Satır o zaman "Sam öder" der. Hiçbir şey söylenmemişse ve tutar birine ait bir yöntemle ödeniyorsa ("Kim bununla öder"), o kişi sayılır.`,
       ],
     },
     currencies: {

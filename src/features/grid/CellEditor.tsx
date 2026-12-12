@@ -14,14 +14,14 @@ import { useStore } from '@/app/store'
 import { cellKey, conversionCurrency, householdFx, rateInfo, typedAmount, type EngineOutput } from '@/engine'
 import { RepeatField } from '@/features/recurring/RepeatField'
 import {
-  addMonths, cadenceOf, canCarryRule, certaintyOf, compareMonths, dateOn, dayOfDate, fromMinor, isArrivingRow, isDue, isTakenFromAccount, isoDateOfToday, lastDayOfMonth, newId, nextDue, parseMonth, payContext, isPayOffRow, repeatOf, runningSchedules, sameRepeat, scheduleCertainty, takesDay, toMinor, usualMethod, withStatus,
+  addMonths, cadenceOf, canCarryRule, certaintyOf, compareMonths, dateOn, dayOfDate, fromMinor, isArrivingRow, isDue, isTakenFromAccount, isoDateOfToday, lastDayOfMonth, newId, nextDue, parseMonth, payContext, payerContext, payerOf, rowPayer, isPaymentRow, isPayOffRow, repeatOf, runningSchedules, sameRepeat, scheduleCertainty, takesDay, toMinor, usualMethod, withStatus,
   type CellItem, type Conversion, type Household, type ItemStatus, type MonthKey, type RepeatChoice, type Repeating, type Row, type Tables,
 } from '@/model'
 import {
   cellPut, clearCell, currencyHeldReason, derivedRowReason, endRecurringFrom, itemsFromCurrent, oneMonthValuesReplaced, planFollowing, refreshRates, rowInNewCurrency, saveRowMonth, setCellItems, setCellValue, skipRecurringMonth,
   thirdCurrencyReason, type EditScope, type Mutation, type RuleTarget,
 } from '@/store'
-import { DaySelect, MethodSelect, UsualPaidFields } from '@/features/payments/PaidFields'
+import { DaySelect, MethodSelect, PaidBySelect, UsualPaidFields, payingAdults } from '@/features/payments/PaidFields'
 import { RemoveDialog } from '@/features/remove/RemoveDialog'
 import { RuleFields, RulePicker } from '@/features/rules/RuleDialog'
 import { ruleFacts, type RuleKind } from '@/features/rules/ruleFacts'
@@ -115,9 +115,17 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
   const [payDay, setPayDay] = useState<number | null>(row.payDay ?? null)
   const [payMethodId, setPayMethodId] = useState<string | null>(usualNow)
   const newPay = payments && (payDay !== (row.payDay ?? null) || payMethodId !== usualNow) ? { payDay, payMethodId } : undefined
+  // ----- "Paid by": who pays the row's amounts, from two adults on; it needs no day-and-method planning -----
+  const adults = useMemo(() => payingAdults(tables, row.paidBy), [tables, row.paidBy])
+  const canSayPayer = isPaymentRow(row) && (adults.length > 1 || row.paidBy != null)
+  const payerCtx = useMemo(() => payerContext(tables), [tables])
+  const [paidBy, setPaidBy] = useState<string | null>(row.paidBy ?? null)
+  const newPaidBy = canSayPayer && paidBy !== (row.paidBy ?? null) ? paidBy : undefined
+  /** The row as the dialog holds it, for what an amount follows when it says nothing itself. */
+  const rowPays = { payDay, payMethodId, paidBy }
   /** The account an expense paid with this method comes out of, where the method says so (rule W2). */
   /** What changed on the row itself and goes with the save; nothing when nothing did. */
-  const rowChange = newCurrency !== undefined || newCategory !== undefined || newPay ? { currency: newCurrency, categoryId: newCategory, pay: newPay } : undefined
+  const rowChange = newCurrency !== undefined || newCategory !== undefined || newPay || newPaidBy !== undefined ? { currency: newCurrency, categoryId: newCategory, pay: newPay, paidBy: newPaidBy } : undefined
   const locale = household.locale
   /** Rows driven by a schedule: no carry-forward, no single amount; the posted items are the content. */
   const isRecurringRow = engine.recurringRowIds.includes(row.id)
@@ -319,11 +327,22 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
     return !!it.recurringItemId && !!o && (o.amount !== it.amount || o.fundedBy !== it.fundedBy || sure || (o.date ?? null) !== (it.date ?? null) || (o.methodId ?? null) !== (it.methodId ?? null))
   }
 
-  const usualFields = payments && (
-    <UsualPaidFields
-      tables={tables} day={payDay} methodId={payMethodId} onDay={setPayDay} onMethod={setPayMethodId} idPrefix="cell-usual" arrives={arrives}
-      says={T.usualSays(mode === 'value', !!newPay)}
-    />
+  const usualFields = (payments || canSayPayer) && (
+    <>
+      {payments && (
+        <UsualPaidFields
+          tables={tables} day={payDay} methodId={payMethodId} onDay={setPayDay} onMethod={setPayMethodId} idPrefix="cell-usual" arrives={arrives}
+          says={T.usualSays(mode === 'value', !!newPay)}
+        />
+      )}
+      {canSayPayer && (
+        <div className="space-y-1.5" data-testid="row-paid-by">
+          <TipLabel htmlFor="cell-paid-by" help="row.paidBy">{txt.common.paidBy}</TipLabel>
+          <PaidBySelect id="cell-paid-by" className="w-full sm:w-2/3" adults={adults} value={paidBy} onChange={setPaidBy} follows={rowPayer({ ...rowPays, paidBy: null }, payerCtx)} />
+          <p className="text-xs text-muted-foreground">{txt.payments.fields.paidByEveryMonth}</p>
+        </div>
+      )}
+    </>
   )
 
   /** The items, how each repeats and what changed on the schedules of other months, saved as one step. */
@@ -666,6 +685,12 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
                           <DaySelect className="h-7 w-36 text-xs" label={arrives ? T.arrivesOn2(itemName) : T.paidOn2(itemName)} none={followsDay} value={dayOfDate(it.date, month)} onChange={(d) => updateItem(it.id, { date: d == null ? null : dateOn(month, d) })} />
                           {!arrives && <span className="text-muted-foreground">{T.with}</span>}
                           {!arrives && <MethodSelect className="h-7 w-52 text-xs" label={T.paidWith(itemName)} none={followsMethod} tables={tables} value={it.methodId ?? null} onChange={(m) => updateItem(it.id, { methodId: m })} />}
+                        </div>
+                      )}
+                      {canSayPayer && (
+                        <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="item-paid-by">
+                          <span className="text-muted-foreground">{txt.common.paidBy}</span>
+                          <PaidBySelect className="h-7 w-52 text-xs" label={txt.payments.fields.paidByOf(itemName)} adults={adults} value={it.paidBy ?? null} onChange={(p) => updateItem(it.id, { paidBy: p })} follows={payerOf({ ...it, paidBy: null }, rowPays, payerCtx)} />
                         </div>
                       )}
                       {(schedule || canSchedule) && (

@@ -18,7 +18,7 @@
  * Grid): that it brings a debt down shows in the lower half. "From what is left" is how the rest is shared out:
  * pocket money, savings, investments, virtual accounts, and the figure that closes the month.
  */
-import { accountGroup, addMonths, canCarryRule, compareMonths, paymentsLeft, planOf, describeCadence, isTakenFromAccount, takesDay, monthOfDate, movesInto, nextDue, payContext, payDayOf, pocketLandsIn, repeatsText, resolveRules, rowsFeeding, runningSchedules, type Account, type Money, type MonthKey, type RecurringItem, type Row, type Section, type Tables } from '@/model'
+import { accountGroup, addMonths, canCarryRule, compareMonths, paymentsLeft, planOf, describeCadence, isTakenFromAccount, takesDay, monthOfDate, movesInto, nextDue, payContext, payDayOf, payerContext, payerOf, isPaymentRow, pocketLandsIn, repeatsText, resolveRules, rowsFeeding, runningSchedules, type Account, type Money, type MonthKey, type RecurringItem, type Row, type Section, type Tables } from '@/model'
 import { inEveryLanguage, lower, sameText, txt } from '@/i18n'
 import { computeGoals, type GoalProgress } from './goals'
 import { mainAccountsIn, mainAccountLabel } from './mainAccount'
@@ -129,6 +129,8 @@ export interface StatementLine {
    * on a row with one amount, on each item of a row that lists them, and on that row itself where its items share a day.
    */
   day?: number
+  /** "Paid by": the name of the adult who pays the amount, on a row whose amounts agree and on each item of one where they differ. Absent where the household pays. */
+  payer?: string
   /** With `resting`: what it brings in `nextDue`, shown grey where the amount would be. It counts in no sum: the line's amount stays zero. */
   upcoming?: { amount: Money; currency: string }
   missingRate?: boolean
@@ -277,6 +279,14 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
   const schedulesById = new Map(tables.recurringItems.map((r) => [r.id, r]))
   // "Plan payments by day and method": only then does a line say its day (rule W1: the item, its schedule, the row)
   const pay = household.payments ? payContext(tables) : null
+  // "Paid by": the adult who pays an amount that leaves, by name. Said from two adults on, and never for the household.
+  const payers = payerContext(tables)
+  const adultNames = new Map(tables.entities.filter((e) => e.kind === 'adult' && !e.deletedAt).map((e) => [e.id, e.name]))
+  const payerName = (row: Row, item: CellResult['items'][number] | null): string | undefined => {
+    if (adultNames.size < 2 || !isPaymentRow(row)) return undefined
+    const id = payerOf(item, row, payers).id
+    return id ? adultNames.get(id) : undefined
+  }
   const dayOf = (row: Row, item: CellResult['items'][number] | null): number | undefined =>
     (pay && takesDay(row) ? payDayOf(item, row, month, pay) ?? undefined : undefined)
   const cellOf = (row: Row): CellResult | null => {
@@ -306,6 +316,7 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
           status: it.status, estimate: !it.skipped && it.status === 'projected', skipped: !!it.skipped, scheduled: it.recurringItemId != null,
           repeats: schedule ? describeCadence(schedule, household!.locale) : undefined,
           day: it.skipped || it.effectiveAmount === 0 ? undefined : dayOf(row, it),
+          payer: it.skipped || it.effectiveAmount === 0 ? undefined : payerName(row, it),
           rowId: row.id, itemId: it.id,
         }
       }),
@@ -321,6 +332,9 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
     // A line with nothing to pay says none: it is not on the month's list of payments either
     const days = listed ? [...new Set(live.map((i) => dayOf(row, i)))] : [dayOf(row, live.length === 1 ? live[0] : null)]
     const day = empty || amount === 0 || days.length !== 1 ? undefined : days[0]
+    // who pays: on the row where its amounts agree; where they do not, each item says its own
+    const payerNames = listed ? [...new Set(live.map((i) => payerName(row, i)))] : [payerName(row, live.length === 1 ? live[0] : null)]
+    const payer = empty || amount === 0 || payerNames.length !== 1 ? undefined : payerNames[0]
     return {
       id: row.id, kind: 'row', label: row.name, amount, children, status: c.status, estimate: !empty && c.status === 'projected', empty,
       // a one-off says what it was; a scheduled item only repeats its row's name
@@ -329,6 +343,7 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
       native: c.currency !== base ? { amount: c.value, currency: c.currency } : undefined,
       net: row.section === 'income' && c.deductionsBase > 0 ? c.netBase : undefined,
       ...(day != null ? { day } : {}),
+      ...(payer ? { payer } : {}),
       ...(running.length ? { scheduled: true, repeats: repeatsText(running, household!.locale), nextDue: next, upcoming, resting: empty || undefined } : {}),
       // a payment to a loan that owed less than the payment, or nothing: the line says so, and what was planned
       ...(c.asked != null ? { chip: S.chip.paidOff, planned: { amount: c.asked, currency: c.currency } } : {}),

@@ -30,6 +30,7 @@ export function PerPerson({ household, tables, engine, month, locked = false }: 
   const { locale, baseCurrency: ccy } = household
   const people = useMemo(() => computePersonBudgets(tables, engine, month), [tables, engine, month])
   if (people.length < 2) return null
+  const paying = people.some((p) => p.pays !== 0)
   return (
     <Island title={T.perPerson} help="statement.perPerson" className={cn('lg:w-1/2', locked && LOCKED)} bodyClassName="overflow-x-auto px-0 pb-0 pt-1" inert={locked || undefined} data-testid="per-person">
       <table className="w-full text-sm md:text-xs">
@@ -50,6 +51,19 @@ export function PerPerson({ household, tables, engine, month, locked = false }: 
             <th scope="row" className={cn(CELL, 'text-left font-semibold')}>{T.leavesForTheHousehold}</th>
             {people.map((p) => <td key={p.entityId} className={cn(CELL, AMOUNT_COL, p.contribution < 0 && 'text-expense')}>{formatAmount(p.contribution, ccy, locale, { sign: 'exceptZero' })}</td>)}
           </tr>
+          {/* who pays what ("Paid by"): shown once somebody is named for something */}
+          {paying && (
+            <>
+              <tr className="border-t border-border/60" data-testid="per-person-pays">
+                <th scope="row" className={cn(CELL, 'text-left font-normal')}>{T.pays}</th>
+                {people.map((p) => <td key={p.entityId} className={cn(CELL, AMOUNT_COL)}>{formatAmount(p.pays, ccy, locale)}</td>)}
+              </tr>
+              <tr className="border-t font-semibold" data-testid="per-person-left">
+                <th scope="row" className={cn(CELL, 'text-left font-semibold')}>{T.leftAfterPaying}</th>
+                {people.map((p) => <td key={p.entityId} className={cn(CELL, AMOUNT_COL, p.left < 0 && 'text-expense')}>{formatAmount(p.left, ccy, locale, { sign: 'exceptZero' })}</td>)}
+              </tr>
+            </>
+          )}
         </tbody>
       </table>
     </Island>

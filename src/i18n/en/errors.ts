@@ -174,6 +174,8 @@ export const errors = {
   recoveryCodeLettersDigits: 'A recovery code has 26 letters and digits.',
   notRecoveryCodeCharacter: (c: string) => `Not a recovery code character: ${c}`,
   requestTimedOut: 'The request timed out.',
+  paidByOnlyMoneyOut: (row: string) => `"${row}" is not money that leaves, so nobody pays it.`,
+  paidByAnAdult: 'Only an adult of the household can be named as the one who pays.',
   planNeedsName: 'Say what the installments are for.',
   planFigures: 'The payment, the number of payments and the total do not fit together.',
   planAllPaid: 'Every payment of this plan lies in a month that is over, so nothing is left to plan.',

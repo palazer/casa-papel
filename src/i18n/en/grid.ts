@@ -307,6 +307,7 @@ export const grid = {
     deductedFrom: (name: string) => `Deducted from ${name}…`,
     deductedFromAnIncome: 'Deducted from an income…',
     usuallyPaid: 'Usually paid…',
+    paidBy: 'Paid by…',
     usuallyArrives: 'Usually arrives…',
     rule: 'Rule…',
     follows: (name: string) => `Follows ${name}…`,

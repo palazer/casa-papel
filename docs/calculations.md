@@ -543,6 +543,37 @@ outside that page's sums. "To pay" and "done" there, and the sums by method and 
 tracked, whatever the row is: what is paid with a card and the payment to that card count both when both are tracked.
 This sorts a list, and no figure of the Statement follows from it.
 
+**W2. "Paid by" says which adult pays an amount that leaves, and moves no figure.** It is a third label beside the
+day and the method, and it needs no planning by day and method. It is said on the row ("Paid by…") and on one item
+of a month; where neither says it, the person a payment method belongs to counts. The nearest answer counts:
+
+    the item's own "Paid by" → the owner of the method the item names itself (its own, or its schedule's)
+    → the row's "Paid by" → the owner of the row's usual method → the household
+
+"Household" said outright stops the search; a method that is the household's says nothing. Only an adult of the
+household can be named, for any row under "Money out" (an expense, a payment to a debt, savings, investments,
+pocket money, money moved). A name that is no longer an adult of the household counts as not said. While planning
+by day and method is switched off the methods are hidden, and their owners do not count: only "Paid by" does. A schedule has
+no answer of its own: its items follow the row, and one month's item can differ.
+
+    "Rent" paid by Sam, usually paid with Alex's card: Sam pays (the row is nearer than its method)
+    one month's "Butcher" under "Groceries" paid with Sam's card: Sam pays that amount, Alex the rest of the row
+
+The Calendar's sums "By person" and "Per person" under the Statement read this one answer.
+
+**W3. "Per person" adds up what each adult pays.** Above it stand the lines it always had: income, own spending
+(the adult's own expense rows), pocket money, and what that leaves for the household. Then:
+
+    Pays              = every amount under "Money out" the adult pays (W2)
+                        − their own expense rows and their own pocket money (taken off above already)
+                        − what is deducted from an income (it never left anyone's hands)
+    Left after paying = Leaves for the household − Pays
+
+It is counted amount by amount, in the household's currency, so one item paid by the other adult lands with them.
+An adult who pays another adult's own row pays it: it is not their own spending. What nobody is named for is in
+neither column, and nothing compares the two: the lines show, they do not judge. Both lines appear once somebody
+pays something in the month.
+
 ## V. Virtual accounts
 
 **V1. A virtual account is a part of its savings account.** What is set aside goes from the month into the savings

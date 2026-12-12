@@ -3,6 +3,16 @@ export const payments = {
   fields: {
     usuallyPaid: 'Usually paid',
     usuallyArrives: 'Usually arrives',
+    /** "Paid by": the first choice, which says nothing itself and names what then counts. */
+    paidByHousehold: 'Household',
+    paidByAsMethod: (name: string) => `As the method: ${name}`,
+    paidByAsRow: (name: string) => `As the row: ${name}`,
+    paidByAsRowHousehold: 'As the row: household',
+    paidByOf: (name: string) => `Paid by, for ${name}`,
+    /** Under the row's "Paid by". */
+    paidBySays: 'Who pays this row\'s amounts, in every month. It is a mark: no figure changes. "Per person" counts it under "Pays".',
+    paidByOneAmount: (monthName: string) => `For this amount, in ${monthName} alone.`,
+    paidByEveryMonth: 'For this row, in every month.',
     noPaymentMethodsYet: 'No payment methods yet: add them under Household → "Payment methods".',
     /** After what the choice says: `lastDay` is the day as it is said ("31st") when a shorter month ends before it, else null. */
     withShortMonth: (says: string, lastDay: string | null) => `${says}${lastDay ? ` In a shorter month the ${lastDay} is its last day.` : ''}`,
