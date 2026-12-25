@@ -250,7 +250,7 @@ test.describe('on a phone', () => {
   }
   const middle = async (l: Locator) => { const b = (await l.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 } }
 
-  test('a line that is held is dragged; a swipe scrolls, and a tap still opens the dialog', async ({ page }) => {
+  test('a line that is held is dragged, a tick keeps its press, and a swipe scrolls', async ({ page }) => {
     await openDemo(page)
     const f = await finger(page)
     const income = under(page, 'income')
@@ -288,12 +288,15 @@ test.describe('on a phone', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(y + 60)
     await expect(page.getByTestId('dragged')).toHaveCount(0)
     await expect.poll(() => names(income)).toEqual(['Alex – Salary', 'Robin – Child benefit', 'Sam – Salary', 'Other income'])
+  })
 
-    // a slow tap: long enough to pick the line up, but it went nowhere, so it is a press
-    await page.evaluate(() => window.scrollTo(0, 0))
-    const slow = await middle(income.nth(0).locator('button[data-reorder-hold]'))
-    await f.down(slow.x, slow.y)
-    await page.waitForTimeout(320)
+  // on its own, on a page that stands still: a touch that stops a page still gliding from a swipe is no press in any browser
+  test('a slow tap, long enough to pick the line up, still opens the dialog when it went nowhere', async ({ page }) => {
+    await openDemo(page)
+    const f = await finger(page)
+    const at = await middle(under(page, 'income').nth(0).locator('button[data-reorder-hold]'))
+    await f.down(at.x, at.y)
+    await expect(page.getByTestId('dragged')).toBeVisible()
     await f.up()
     await expect(page.getByRole('dialog')).toBeVisible()
   })
