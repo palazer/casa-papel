@@ -5,6 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { InfoTip } from '@/components/InfoTip'
 import { MarksLegend } from '@/components/MarksLegend'
 import { PageHeader } from '@/components/PageHeader'
+import { BLOCK, DragGrip, FRAME, HOLDABLE, LINE, takesIn, type Movable } from '@/components/reorder'
 import { cn } from '@/lib/utils'
 import { formatAmount, formatMonth, formatPercent } from '@/app/format'
 import { balanceHelp, type HelpKey } from '@/app/help'
@@ -17,7 +18,7 @@ import { useUndoNotice } from '@/app/useUndoNotice'
 import { UndoNotice } from '@/components/UndoNotice'
 import { cellKey, mainAccountsIn, groupRowsByCategory, mainAccountLabel, type EngineOutput } from '@/engine'
 import { isOldPocketShare, isPastMonth, isShareRule, monthOfDate, parseMonth, repeatsText, resolveRules, runningSchedules, type Household, type Money, type MonthKey, type Row, type RuleState, type Section, type Tables } from '@/model'
-import { addPlanYear, derivedRowReason } from '@/store'
+import { addPlanYear, derivedRowReason, placeRow } from '@/store'
 import { AddRowInline } from './AddRowInline'
 import { BalanceDialog } from './BalanceDialog'
 import { MonthBalancesDialog } from './MonthBalancesDialog'
@@ -36,6 +37,9 @@ const SECTIONS: Array<{ key: Section; title: string }> = [
   { key: 'expense', title: txt.common.expenses },
   { key: 'transfer', title: txt.common.transfers },
 ]
+
+/** A row's grip, in the margin before its name: shown while the row is hovered or the grip has the focus; a finger holds the name. */
+const GRID_GRIP = 'absolute inset-y-0 left-0 w-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 md:w-4 pointer-coarse:pointer-events-none pointer-coarse:group-hover:opacity-0 pointer-coarse:focus-visible:opacity-100'
 
 export function GridScreen() {
   const store = useStore()
@@ -106,7 +110,17 @@ export function GridScreen() {
     }
   }
 
-  const act = (fn: () => Promise<unknown>) => void fn().catch((err) => setError(saveError(err, txt.common.actionFailed)))
+  const act = (fn: () => Promise<unknown>): Promise<void> => fn().then(() => undefined, (err) => setError(saveError(err, txt.common.actionFailed)))
+
+  /** A row can be put among the rows of its section; in another category it changes category, as "Category…" does. */
+  const movable = (row: Row, group: string): Movable => ({
+    id: row.id, name: row.name, scope: row.section, group,
+    place: (shown, to) => act(async () => {
+      if (to === group) return placeRow(store, row.id, shown)
+      await placeRow(store, row.id, shown, to === 'none' ? null : to)
+      notice.say(txt.statement.page.movedTo(row.name, tables.categories.find((c) => c.id === to)?.name ?? txt.common.noCategory))
+    }),
+  })
 
   /** Balance series that still reach into the shown months; an account archived before them has nothing to show. */
   const accountSeries = Object.values(engine.accounts).filter((s) => Object.keys(s.months).length > 0)
@@ -176,7 +190,7 @@ export function GridScreen() {
         <span className="text-muted-foreground">{T.clickACellTo}</span>
       </PageHeader>
 
-      <div className="relative isolate max-h-[calc(100dvh-var(--page-chrome))] overflow-auto rounded-lg border bg-card">
+      <div {...FRAME} className="relative isolate max-h-[calc(100dvh-var(--page-chrome))] overflow-auto rounded-lg border bg-card">
         <table className="border-separate border-spacing-0 text-xs" onKeyDown={onKeyDown}>
           <thead>
             <tr>
@@ -230,12 +244,12 @@ export function GridScreen() {
                 </tr>,
                 ...(isCollapsed ? [] : groups.flatMap((g) => [
                   sectionCategories.length > 0 && (
-                    <tr key={`${key}-label-${g.category?.id ?? 'none'}`} className={bandOf(g.band)}>
+                    <tr key={`${key}-label-${g.category?.id ?? 'none'}`} {...takesIn({ scope: key, group: g.category?.id ?? 'none' })} className={bandOf(g.band)}>
                       <td className={cn('sticky left-0 z-10 px-2 pb-0 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground', bandOf(g.band) ?? 'bg-card')}>{g.category?.name ?? txt.common.noCategory}</td>
                       <td colSpan={months.length} />
                     </tr>
                   ),
-                  ...g.rows.map((row) => <GridRow key={row.id} row={row} band={bandOf(g.band)} rIndex={editableIndex++} months={months} engine={engine} tables={tables} household={household} ccy={ccy} locale={locale} neg={neg} rule={rules?.byRow.get(row.id)} onSelect={(m) => setSelected({ rowId: row.id, month: m })} onError={setError} onRestored={notice.say} />),
+                  ...g.rows.map((row) => <GridRow key={row.id} row={row} movable={movable(row, g.category?.id ?? 'none')} band={bandOf(g.band)} rIndex={editableIndex++} months={months} engine={engine} tables={tables} household={household} ccy={ccy} locale={locale} neg={neg} rule={rules?.byRow.get(row.id)} onSelect={(m) => setSelected({ rowId: row.id, month: m })} onError={setError} onRestored={notice.say} />),
                 ])),
                 !isCollapsed && (
                   <tr key={`${key}-add`}>
@@ -319,6 +333,8 @@ export function GridScreen() {
 
 interface GridRowProps {
   row: Row
+  /** How the row is put in another place. */
+  movable: Movable
   /** The category group's faint fill (a hue's `band` class), on every other named group. */
   band?: string
   rIndex: number
@@ -337,7 +353,7 @@ interface GridRowProps {
   onRestored: (text: string) => void
 }
 
-function GridRow({ row, band, rIndex, months, engine, tables, household, ccy, locale, neg, rule, onSelect, onError, onRestored }: GridRowProps) {
+function GridRow({ row, movable, band, rIndex, months, engine, tables, household, ccy, locale, neg, rule, onSelect, onError, onRestored }: GridRowProps) {
   const totals = engine.rowTotals[row.id]
   const flow = flowOf(row)
   const followed = row.followsRowId ? tables.rows.find((r) => r.id === row.followsRowId) : undefined
@@ -355,8 +371,8 @@ function GridRow({ row, band, rIndex, months, engine, tables, household, ccy, lo
   const running = runningSchedules(tables.recurringItems, row.id, thisMonth)
   const repeats = running.length ? T.repeats(repeatsText(running, locale)) : null
   return (
-    <tr className={cn('group', band)}>
-      <th scope="row" className={cn('sticky left-0 z-10 px-2 py-0.5 text-left font-normal', band ?? 'bg-card')}>
+    <tr {...BLOCK} className={cn('group data-dragged:opacity-40', band)}>
+      <th {...LINE} scope="row" className={cn('sticky left-0 z-10 px-2 py-0.5 text-left font-normal md:pl-4', HOLDABLE, band ?? 'bg-card')}>
         <div className="flex items-center gap-1">
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-medium">
@@ -377,6 +393,7 @@ function GridRow({ row, band, rIndex, months, engine, tables, household, ccy, lo
             : <InfoTip help={row.kind === 'category-estimate' ? 'row.categoryEstimate' : row.kind === 'to-savings' && !isShareRule(rule?.kind) ? 'row.toSavingsPlug' : 'row.rule'} />)}
           <RowMenu row={row} tables={tables} household={household} onError={onError} onRestored={onRestored} onRule={() => onSelect(ruleMonth)} />
         </div>
+        <DragGrip item={movable} className={GRID_GRIP} />
       </th>
       {months.map((m, c) => {
         const cell = engine.cells[cellKey(row.id, m)]

@@ -56,7 +56,7 @@ function Side({ side, total, ctx, amountHead, foot, locked }: { side: StatementS
       <div className="border-t border-border/60">
         <StatementLines lines={side.lines} level={0} ctx={ctx} />
       </div>
-      {foot && <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-border/60 px-2 py-1" data-testid={`foot-${side.key}`}>{foot}</div>}
+      {foot && <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-border/60 px-2 py-1 md:pl-4" data-testid={`foot-${side.key}`}>{foot}</div>}
       <div className="mt-auto flex min-h-11 items-center gap-1.5 border-t px-2 text-sm font-semibold md:min-h-8 md:text-xs" data-testid={`total-${side.key}`}>
         <span className="min-w-0 flex-1 truncate">{total}</span>
         {ctx.withChange && <span className={cn(CHANGE_COL, 'text-muted-foreground')}>{changeText(side.change ?? 0, ctx.ccy, ctx.locale)}</span>}

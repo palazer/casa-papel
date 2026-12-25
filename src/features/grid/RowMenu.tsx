@@ -8,7 +8,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { useStore } from '@/app/store'
 import { canCarryRule, isArrivingRow, isPaymentRow, takesDay, type Household, type Row, type Tables } from '@/model'
-import { derivedRowReason, moveRow, removeIfFree, renameRow, restoreRow, restoredText, updateRow } from '@/store'
+import { derivedRowReason, removeIfFree, renameRow, restoreRow, restoredText, updateRow } from '@/store'
 import { RemoveDialog } from '@/features/remove/RemoveDialog'
 import { RowAccountDialog, RowCurrencyDialog, RowDeductionDialog, RowFollowDialog, RowPaidByDialog, RowPaidDialog, RowScopeDialog, RowSourceDialog } from './RowDialogs'
 import { RowCategoryDialog } from './RowCategoryDialog'
@@ -68,8 +68,6 @@ export function RowMenu({ row, tables, household, onError, onDeleted, onRestored
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-max">
           <DropdownMenuItem onClick={() => { setName(row.name); setOpen('rename') }}>{txt.common.renameMore}</DropdownMenuItem>
-          <DropdownMenuItem onClick={act(() => moveRow(store, row.id, 'up'))}>{txt.common.moveUp}</DropdownMenuItem>
-          <DropdownMenuItem onClick={act(() => moveRow(store, row.id, 'down'))}>{txt.common.moveDown}</DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpen('category')}>{T.category2}</DropdownMenuItem>
           <DropdownMenuItem onClick={() => setOpen('scope')}>{T.belongsTo}</DropdownMenuItem>
           {canFollow && !followed && <DropdownMenuItem onClick={() => setOpen('currency')}>{T.currency2}</DropdownMenuItem>}

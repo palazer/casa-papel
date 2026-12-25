@@ -42,7 +42,7 @@ test.describe('categories', () => {
     await fun.fill('Leisure')
     await fun.press('Enter')
     await expect(page.getByLabel('Name of the category Leisure')).toBeVisible()
-    await page.getByRole('button', { name: 'Move Personal up' }).click()
+    await page.getByRole('button', { name: 'Move Personal', exact: true }).press('ArrowUp')
     await page.getByRole('button', { name: 'Remove Transport' }).click()
     await expect(dlg.getByRole('heading', { name: 'Category "Transport"' })).toBeVisible()
     // Public transport moved to Living above, so Transport holds one row now

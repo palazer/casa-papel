@@ -3,6 +3,7 @@ import { ArrowDownToLine, Banknote, ChevronRight, CircleSlash, Equal, Link2, Lin
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { InfoTip } from '@/components/InfoTip'
+import { BLOCK, DragGrip, HOLD, HOLDABLE, LINE, takesIn, type Movable, type TakesIn } from '@/components/reorder'
 import { Tick } from '@/components/Tick'
 import { cn } from '@/lib/utils'
 import { ESTIMATE_SHADE, ruleText, type DoneState } from '@/app/display'
@@ -65,6 +66,10 @@ export interface LineContext {
    * "…" calls "Edit…"). Null for a line that stands for neither; leave out on a side whose lines open nothing.
    */
   onOpen?: (line: Line) => (() => void) | null
+  /** A line that can be put in another place: what it is, and the lines it can stand among. Null for one that stays where it is. */
+  movable?: (line: Line, parent?: Line) => Movable | null
+  /** A heading a dragged line can be dropped on: the list that stands under it. */
+  takesIn?: (line: Line) => TakesIn | null
   /** A loan that is paid off: take it off the list, or keep it. Leave out to say that it is paid off without asking. */
   onPaidOff?: (line: Line, answer: 'take-off' | 'keep') => void
 }
@@ -81,8 +86,14 @@ const TIP: Record<string, HelpKey> = {
   'from-accounts': 'statement.fromAccounts',
 }
 
-/** Left padding by level. A group's lines stay on its level (their chevron slot indents them); anything else opens one level in. */
-const INDENT = ['pl-2', 'pl-7', 'pl-12', 'pl-16']
+/**
+ * Left padding by level. A group's lines stay on its level (their chevron slot indents them); anything else opens one
+ * level in. From `md` up every line has 8 px more: the place of its grip, just before its first column (`GRIP_AT`).
+ */
+const INDENT = ['pl-2 md:pl-4', 'pl-7 md:pl-9', 'pl-12 md:pl-14', 'pl-16 md:pl-18']
+const GRIP_AT = ['left-0', 'left-5', 'left-10', 'left-14']
+/** A line's grip: shown while the line is hovered or the grip has the focus. A finger holds the line itself, so it sees none. */
+const GRIP = 'absolute inset-y-0 z-10 w-2 opacity-0 group-hover/line:opacity-100 focus-visible:opacity-100 md:w-4 pointer-coarse:pointer-events-none pointer-coarse:group-hover/line:opacity-0 pointer-coarse:focus-visible:opacity-100'
 export const CHANGE_COL = 'w-20 shrink-0 text-right tabular-nums md:w-24'
 export const AMOUNT_COL = 'w-24 shrink-0 text-right tabular-nums md:w-28'
 /**
@@ -99,6 +110,8 @@ export const ABOVE = 'relative z-10'
 export const STRETCHED = 'rounded text-left outline-none after:absolute after:inset-0 after:rounded focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring'
 /** The line the page has just moved to from a link symbol (DESIGN.md §7): the focus ring's colour, never the lime. */
 const MARKED = 'bg-muted ring-2 ring-inset ring-ring'
+/** The line that is being dragged, where it still stands. */
+const DRAGGED = 'data-dragged:opacity-40'
 
 export function changeText(change: number, ccy: string, locale: string): string {
   return change === 0 ? '·' : formatAmount(change, ccy, locale, { sign: 'exceptZero' })
@@ -144,6 +157,10 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
   const locked = level === 0 && !!ctx.locked?.(line)
   const inner = group ? level : level + 1
   const pad = INDENT[Math.min(level, INDENT.length - 1)]
+  const movable = ctx.movable?.(line, parent) ?? null
+  const grip = movable && <DragGrip item={movable} className={cn(GRIP, GRIP_AT[Math.min(level, GRIP_AT.length - 1)])} />
+  /** What the line's button carries where a finger may be held on it. */
+  const hold = movable ? HOLD : {}
   /** A row shown under its account's name keeps its own name in what its controls are called. */
   const nameOf = (l: Line) => (l.ownName ? `${l.label}, ${l.ownName}` : l.label)
   /** An item is named with its row, so every tick and button on the page has a name of its own. */
@@ -252,7 +269,7 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
       <div className="relative -mr-2 flex min-w-0 flex-1 items-center gap-1.5 self-stretch rounded pr-2 hover:bg-muted">
         <span className={LABEL}>
           <button
-            type="button" aria-label={said} onClick={press}
+            type="button" aria-label={said} onClick={press} {...hold}
             className={cn('min-w-0 truncate rounded text-left outline-none after:absolute after:inset-0 after:rounded focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring', quiet && 'text-muted-foreground', line.skipped && 'line-through')}
           >
             {line.label}
@@ -277,8 +294,8 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
       </>
     )
     return (
-      <li inert={locked || undefined} className={cn(locked && LOCKED)}>
-        <div className={cn(ROW, pad, 'group/line', item && 'bg-muted/20', marked && MARKED)} data-line={line.id} data-marked={marked || undefined} data-resting={line.resting || undefined}>
+      <li {...BLOCK} inert={locked || undefined} className={cn(DRAGGED, locked && LOCKED)}>
+        <div {...LINE} className={cn(ROW, pad, 'group/line', movable && ['relative', HOLDABLE], item && 'bg-muted/20', marked && MARKED)} data-line={line.id} data-marked={marked || undefined} data-resting={line.resting || undefined}>
           {expandable ? (
             <button
               type="button" aria-label={T.itemsOf(nameOf(line))} aria-expanded={open} aria-controls={listId} onClick={() => ctx.onToggle(line)}
@@ -291,6 +308,7 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
             <Tick done={d.done} total={d.total} state={d.state} label={T.tickLabel(fullLabel)} disabled={busy} onToggle={() => ctx.onTick?.(line, d.state !== 'all')} className={cn(TICK_SLOT, 'md:rounded')} dotClassName="md:size-3" />
           ) : <span className={TICK_SLOT} aria-hidden />)}
           {main}
+          {grip}
         </div>
         {below}
       </li>
@@ -321,11 +339,11 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
         </button>
       ) : <span className="w-3.5 shrink-0" aria-hidden />}
       {tickGap}
-      <button type="button" aria-label={T.edit(line.label)} onClick={press} className={cn(nameLook, STRETCHED)}>{line.label}</button>
+      <button type="button" aria-label={T.edit(line.label)} onClick={press} {...hold} className={cn(nameLook, STRETCHED)}>{line.label}</button>
     </span>
   ) : expandable ? (
     <button
-      type="button" aria-expanded={open} aria-controls={listId} onClick={() => ctx.onToggle(line)}
+      type="button" aria-expanded={open} aria-controls={listId} onClick={() => ctx.onToggle(line)} {...hold}
       className={cn('flex min-w-0 items-center gap-1.5', STRETCHED, LEAD_HANG[lead])}
     >
       {chevron}
@@ -341,8 +359,8 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
   )
 
   return (
-    <li inert={locked || undefined} className={cn(locked && LOCKED)}>
-      <div className={cn(ROW, pad, 'group/line', group && !nested && hue?.tint, (expandable || press) && 'relative', (expandable || press) && !group && 'hover:bg-muted/50', marked && MARKED)} data-line={line.id} data-marked={marked || undefined}>
+    <li {...BLOCK} inert={locked || undefined} className={cn(DRAGGED, locked && LOCKED)}>
+      <div {...LINE} {...takesIn(ctx.takesIn?.(line))} className={cn(ROW, pad, 'group/line', group && !nested && hue?.tint, (expandable || press || movable) && 'relative', movable && HOLDABLE, (expandable || press) && !group && 'hover:bg-muted/50', marked && MARKED)} data-line={line.id} data-marked={marked || undefined}>
         <div className={cn(LABEL, LEAD_PAD[lead])}>
           {head}
           {tags}
@@ -372,6 +390,7 @@ function StatementLineItem({ line, level, ctx, parent }: { line: Line; level: nu
             {amountText}
           </button>
         ) : amount}
+        {grip}
       </div>
       {/* a loan that is paid off asks once, under its line: off the list from the month after, or kept at nothing owed */}
       {line.paidOff && (

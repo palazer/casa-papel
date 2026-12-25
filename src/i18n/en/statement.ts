@@ -195,6 +195,7 @@ export const statement = {
     virtualAccount: 'Virtual account',
     addACardOr: 'Add a card or loan',
     addInstallments: 'Add installments',
+    movedTo: (name: string, category: string) => `"${name}" moved to "${category}".`,
     tookOffTheList: (name: string, month: string) => `"${name}" is off the list from ${month} on. Household → "Accounts" → "Archived" brings it back.`,
     chooseWhereTheRest: 'Choose where the rest goes',
     addAccount: 'Add account',

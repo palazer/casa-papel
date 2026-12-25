@@ -17,8 +17,6 @@ export const household: Messages['household'] = {
     noCategoriesYetRows: 'Henüz kategori yok. Satırlar senin verdiğin sırada durur.',
     categoryFor: (name) => `Kategori: ${name}`,
     nameOfTheCategory: (name) => `Kategorinin adı: ${name}`,
-    moveUp: (name) => `Yukarı taşı: ${name}`,
-    moveDown: (name) => `Aşağı taşı: ${name}`,
     remove: (name) => `Kaldır: ${name}`,
     newCategoryOf: (title) => `Yeni kategori: ${title}`,
     newCategory: 'Yeni kategori',

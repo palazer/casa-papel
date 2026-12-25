@@ -11,6 +11,16 @@ export const releases = {
   updated: 'Updated since you last looked',
   thisVersion: 'this version',
   notes: {
+    '1.15.0': {
+      title: 'Drag lines into order',
+      items: [
+        'Rows, categories, accounts and virtual accounts are put in order by dragging. Point at a line and take the dots at its left; on a phone, hold the line for a moment, then drag.',
+        'A row dropped in another category belongs to it from then on, in every month. "Undo" takes it back.',
+        'Rows move in the Grid too, and categories under Household → "Categories".',
+        'Pocket money can stand anywhere in "From what is left"; until now it was always first.',
+        'This replaces "Move up" and "Move down" in the "…" menus. With the keyboard, the Up and Down keys move the line whose dots have the focus.',
+      ],
+    },
     '1.14.0': {
       title: 'Who pays what',
       items: [

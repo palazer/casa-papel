@@ -9,7 +9,8 @@ air islands).
 ## 1. Scope and tokens
 
 - Stack: React 19, Vite, Tailwind v4, shadcn `base-rhea` on Base UI primitives (`components.json`: base colour `mist`,
-  theme lime, icons lucide), Dexie. Icons: lucide everywhere, the rail included.
+  theme lime, icons lucide), Dexie, and dnd-kit for dragging (pinned, and imported by `src/components/reorder/` alone).
+  Icons: lucide everywhere, the rail included.
 - Font: Roboto Variable for everything (`--font-sans`; `--font-heading` is an alias, not a second face).
 - Colour tokens live in `src/index.css`. Two layers:
   - **Neutrals** are nfl-fantasy's mist set (background, card, border, muted, ring) with a lime `--primary` that is
@@ -211,7 +212,9 @@ sticky cells paint `bg-card` (or their tint) because they slide over content. Th
 headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them can rise above a dialog or the rail.
 
 - Label column `min-w-[200px]`: the row's name in `text-xs font-medium`, under it the Σ line (`text-[10px]`: the all-time
-  total and the share of income), the row menu (`…`) at the right, revealed on hover of the `group` row.
+  total and the share of income), the row menu (`…`) at the right, revealed on hover of the `group` row, and the
+  row's grip at the left, revealed the same way (the cell is `md:pl-4` for it). A row is dragged among the rows of its
+  section as on the Statement (§7, "Putting lines in order"); a category's label row takes a row in at its head.
 - Month columns `min-w-24`; today's header on `bg-muted` with the month in `font-semibold`; cells `px-1.5 py-0.5` (about
   22 px rows), amounts right-aligned, the done dot in the top-right corner. An empty cell shows a faint `·`.
 - The Grid is the planning view, so its columns start at the current month (the plan's first or last month when today
@@ -450,8 +453,9 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   **Money out reads in the order a month is decided: what it costs, then what happens with the rest.** `Expenses`
   is everything that has to be paid to someone else, a loan's payment among it (and a card's, where the payment is
   the spending), in the category its row has, as in the Grid; that it brings a debt down shows in the lower half and
-  through its link. `From what is left` is how the rest is shared out: pocket money first, a line per adult, then
-  the transfers into savings, investment and virtual accounts, then the figure that closes the month. These are the
+  through its link. `From what is left` is how the rest is shared out: pocket money, a line per adult, and
+  the transfers into savings, investment and virtual accounts, in the order someone gives them (the rows' own, as
+  under Transfers in the Grid), then the figure that closes the month, which is no row and stays last. These are the
   lines whose amount can follow a rule. A row that moves money into another of the household's accounts stands here
   too, linked to that account (`Goes into Wallet`): the money is still the household's. `Moved elsewhere` holds what
   no account of the household receives: a move that names no account, with the zinc chip `leaves the plan` (net
@@ -561,18 +565,34 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   (`LINE_MENU`: shown while the line is hovered or the control has the focus, always and finger-sized where the
   pointer is a finger), 20 px so the line keeps its height. On a row it is the Grid's own `RowMenu` (`Row menu for
   <row>`), unchanged. On a category it is `CategoryMenu` (`Category menu for <category>`): `Rename…` (a small dialog
-  whose error stays beside the field), `Set estimate…` on an expense category, `Move up`, `Move down`, and removing;
+  whose error stays beside the field), `Set estimate…` on an expense category, and removing;
   its rows are kept. On an account, a card, a loan or a virtual account it is `AccountMenu` (`Account menu for
   <name>`, `Virtual account menu for <name>`): `Edit…` (the account or virtual account dialog, which still removes
-  at its foot), `Move up` and `Move down` among the lines beside it under the same heading (virtual accounts among
-  those of their savings account; disabled at the ends; `moveAccount`, `movePool`: the two that swap trade their
-  `order`, which every list of accounts sorts by), and `Archive or delete…` (`Delete` while the household is being
+  at its foot), and `Archive or delete…` (`Delete` while the household is being
   set up; how removing behaves is in §8). So every `…` on the page opens a menu, never a dialog directly;
   the main account's line carries the same menu, and where two were open in the month each carries it on its own
   line under it, and the line then has none. So that a line can hold these beside its own action, every row line that opens
   something is built the way a line with a rule symbol is: its button is its name, stretched over the whole line,
   and the symbol and the menu sit above it. A menu behind an icon is as wide as its longest entry (`w-max`), never
   as narrow as the icon.
+  **Putting lines in order.** Rows, categories, accounts and virtual accounts are put in order by dragging, never from
+  a menu (`src/components/reorder/`: `Reorder` once around the screens in `App.tsx`, a `DragGrip` in every line that can
+  move, `src/store/place.ts` for the saving). With a mouse a line is dragged by its **grip**: lucide `GripVertical`,
+  12 px, muted, just before the line's first column, shown while the line is hovered or the grip has the focus
+  (`cursor-grab`; named `Move <name>`, its tooltip says how). From `md` up every line of the Statement stands 8 px
+  further in to give it that place. A finger holds the line itself for 250 ms, so a swipe still scrolls, and sees no
+  grip; the tick, the `…` and the line's other buttons cannot be held. While a line is dragged nothing on the page
+  moves: the line is faint where it stands (`data-dragged`, 40 %), its name goes with the pointer on a small card
+  (`shadow-md`, above a finger), and a 2 px line in the foreground colour marks where it lands, starting at the
+  neighbour's grip; on a folded or empty category the heading is ringed instead. The mark shows only where a drop
+  does something. Escape cancels. Who can stand among whom is the line's `scope`: a row among the rows of its section
+  in any category, a row of `From what is left`, `Moved elsewhere` and `From accounts` in its own group (these show
+  no categories, but rows sort by them: put between rows of another category a row joins it, `categoryBeside`), a category in its section, an account under its heading, a virtual account in its savings account.
+  Dropped in another category a row changes category, as `Category…` does: the page marks the row for two seconds and
+  the foot of the window says `"Groceries" moved to "Housing".` with `Undo`. Up and Down on the grip move the line one
+  place inside its own group, the focus stays on it, and the new place is read out (`Groceries, 2 of 5`). The grip is
+  the last control of its line, so the line's own controls keep their order. Where a line is a field to type in (the
+  Categories card), the grip is always in view, `size-9` for a finger, and a finger drags by it too.
   **Suggestions.** `Suggestions` in the toolbar (a pressed button with an (i); on while a household is being set up,
   off otherwise) shows the rows a household like this one usually has, where they will
   appear: above the add controls of Income, Expenses and `From what is left` (pocket money is offered there), and
@@ -753,7 +773,7 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   the amounts stay as they are meanwhile, and "Fetch ECB rates" on the rates card under Household asks at once. For
   a currency the ECB does not publish the amounts stay unconverted and that card is where a rate is typed. A field
   of the rates table that is emptied takes the official rate back; it never leaves a month that is over without one.
-- A row's menu (`src/features/grid/RowMenu.tsx`) runs Rename…, Move up, Move down, Category…, Belongs to…, Currency…,
+- A row's menu (`src/features/grid/RowMenu.tsx`) runs Rename…, Category…, Belongs to…, Currency…,
   then Treat new values as…, Comes out of…, Deducted from an income… (spending rows, followers included; it names the
   income once set), the account verb, Follow another row…, then Archive or delete… or Restore. The account verb says
   what the row's account is for (`Goes into…`, `Comes from…`, `Pays off…`, `Paid into…`; a row that moves money

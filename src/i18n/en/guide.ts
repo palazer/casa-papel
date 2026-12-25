@@ -96,7 +96,8 @@ export const guide = {
         'Pick "Comes out of" → "Savings account: Savings" or "Virtual account: Travel" for spending that should not reduce the leftover.',
         'For a whole row: row menu → "Comes out of…" → "Single amounts in this row come out of" → "Applies to": "From <Month> on" or "All months, past included" → "Save".',
         'Row menu → "Treat new values as certain" (or "…as estimates") for the row\'s default.',
-        'To move a row to another category, press it and pick under "Category" at the top right of its dialog, then "Save": the row is there in every month. Row menu → "Category…" does the same and adds "New category…" and "Add the usual categories"; rename and reorder them under Household → "Categories".',
+        'To move a row to another category, press it and pick under "Category" at the top right of its dialog, then "Save": the row is there in every month. Row menu → "Category…" does the same and adds "New category…" and "Add the usual categories"; rename them under Household → "Categories".',
+        'To put lines in your own order, drag them: point at a line and take the dots at its left, or on a phone hold the line for a moment. A thin line shows where it lands. A row dropped in another category belongs to it from then on, in every month. Categories, accounts under one heading and virtual accounts move the same way; rows also move in the Grid. With the keyboard, the Up and Down keys move the line whose dots have the focus.',
       ],
     },
     schedules: {
@@ -148,7 +149,7 @@ export const guide = {
         'Statement → "From what is left" → "Add row" → "What is it for?": "Goes into a savings account", "Deposits into an investment account", "Fills a virtual account", "Pocket money for an adult" or "Moves money between your accounts". Pick the account under "Which one"; "New savings account…" and the entries like it make the account and the row together. "Moves money between your accounts" lists every account with a balance of its own (savings, investments, other current accounts, cash, other assets): the amount goes into it and net worth stays as it is. Its first entry, "No account: the money leaves the plan", is for money that no account of yours receives; that row stands under "Moved elsewhere", marked "leaves the plan", and net worth falls by it. The name may stay empty: the row is called after its account. Grid → Transfers → "Add row" asks the same after the name.',
         'Row menu → "Goes into…" changes a deposit row\'s account for every month.',
         'What is not passed on stays in the main account, the one account the month\'s money runs through, in the household\'s currency. Statement → "Assets" → press the amount of its line (or its row under "Balances" in the Grid) to type what the bank says, at the start and at the end of the month. The line then shows how far the plan was off, and later months continue from the real number; emptying the fields takes it back. Another everyday account (a joint account, a partner\'s own, one in another currency) is an "Other current account" with its own line under "Other assets": a transfer row moves money into it, and an expense can come out of it. Cash you hold is an account of type "Cash", under "Other assets" too.',
-        'Statement → "From what is left" lists them for the month, pocket money first, each with a tick for when the money has moved.',
+        'Statement → "From what is left" lists them for the month in the order you drag them into, each with a tick for when the money has moved.',
       ],
       factsTitle: 'The rules',
     },
@@ -305,7 +306,7 @@ export const guide = {
         '"Restore" puts back what the archive changed: a row\'s schedules run again and the rows that followed it follow it again; a virtual account\'s "To …" row fills it again; an account\'s virtual accounts come back with it, and what came out of them comes out of them again. Whatever you changed in between stays as it is.',
       ],
       steps: [
-        'Row menu (the "…" beside a row\'s name in the Grid and on the Statement) → "Archive or delete…". On the Statement a category, an account and a virtual account have a "…" too: an account\'s holds "Edit…", "Move up", "Move down" and "Archive or delete…", and moves it among the accounts under the same heading.',
+        'Row menu (the "…" beside a row\'s name in the Grid and on the Statement) → "Archive or delete…". On the Statement a category, an account and a virtual account have a "…" too: an account\'s holds "Edit…" and "Archive or delete…".',
         'Choose "Archive from" a month → "Archive from <Month>"; or "Delete" once "Resolve these first" is empty.',
         'If "Deleting removes" says "2 of these months are over (Sept–Oct 2026): they change too" and those months should stay as they were, archive it instead.',
         'Changed your mind? Undo right after.',

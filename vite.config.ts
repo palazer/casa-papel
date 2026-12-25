@@ -13,9 +13,8 @@ const BASE = '/casa-papel/'
  * wall: nothing here stops such a script from navigating the page away with the data in the address.
  *
  * A <meta> tag because GitHub Pages cannot send headers. Build only: the dev server needs inline scripts and a
- * websocket. Styles allow 'unsafe-inline' as a margin, not out of need: React writes styles through the CSSOM,
- * which the policy does not police, and nothing in today's bundle inserts a <style> element. A UI popup that
- * starts to would otherwise lose its styling silently, and a style cannot run code.
+ * websocket. Styles allow 'unsafe-inline': the drag library (`src/components/reorder`) inserts a <style> element
+ * while a line is dragged, for the pointer and to keep text from being selected. A style cannot run code.
  */
 function contentSecurityPolicy(supabaseUrl: string | undefined): Plugin {
   const connect = ["'self'", 'https://api.frankfurter.dev']

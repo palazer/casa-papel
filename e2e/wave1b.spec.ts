@@ -362,7 +362,7 @@ test.describe('wave 1b', () => {
     await number(6).click()
     await claims.getByRole('button', { name: 'Account menu for Visa' }).click()
     // while the household is being set up the menu deletes in one click too
-    await expect(page.getByRole('menuitem')).toHaveText(['Edit…', 'Move up', 'Move down', 'Delete'])
+    await expect(page.getByRole('menuitem')).toHaveText(['Edit…', 'Delete'])
     await page.getByRole('menuitem', { name: 'Edit…' }).click()
     await expect(dlg.getByRole('button', { name: 'Archive or delete…' })).toHaveCount(0)
     await dlg.getByRole('button', { name: 'Delete', exact: true }).click()

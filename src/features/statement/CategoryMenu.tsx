@@ -6,20 +6,17 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from '@/components/ui/input'
 import { useStore } from '@/app/store'
 import type { Category, Household, Tables } from '@/model'
-import { moveCategory, removeIfFree, renameCategory } from '@/store'
+import { removeIfFree, renameCategory } from '@/store'
 import { RemoveDialog } from '@/features/remove/RemoveDialog'
 import { saveError, showSaveError } from '@/app/saveError'
 import { txt } from '@/i18n'
 
 const T = txt.statement.categoryMenu
 
-const byOrder = (a: Category, b: Category) => (a.order < b.order ? -1 : a.order > b.order ? 1 : 0)
-
 /**
  * What can be done to a category from its line on the Statement (DESIGN.md §7): rename it, set what it should come
- * to in a month (an expense category's estimate), move it among its section's categories, remove it. Its rows are
- * kept either way; removing moves them to "No category". Renaming, moving and removing are the actions of the
- * Categories card under Household.
+ * to in a month (an expense category's estimate), remove it. Its rows are kept either way; removing moves them to
+ * "No category". Renaming and removing are the actions of the Categories card under Household.
  */
 export function CategoryMenu({ category, tables, household, onError, onDeleted, onEstimate, hasEstimate = false, triggerClassName }: {
   category: Category; tables: Tables; household: Household; onError: (msg: string) => void
@@ -35,8 +32,6 @@ export function CategoryMenu({ category, tables, household, onError, onDeleted, 
   const [open, setOpen] = useState<'rename' | 'remove' | null>(null)
   const [name, setName] = useState(category.name)
   const [problem, setProblem] = useState<string | null>(null)
-  const siblings = tables.categories.filter((c) => !c.deletedAt && c.section === category.section).sort(byOrder)
-  const at = siblings.findIndex((c) => c.id === category.id)
   const act = (fn: () => Promise<unknown>) => () => void fn().catch(showSaveError(onError, txt.common.actionFailed))
   const close = () => setOpen(null)
   // cheap while the household is being set up; a category that still has rows opens the dialog, which says they are kept
@@ -64,8 +59,6 @@ export function CategoryMenu({ category, tables, household, onError, onDeleted, 
         <DropdownMenuContent align="start" className="w-max">
           <DropdownMenuItem onClick={() => { setName(category.name); setProblem(null); setOpen('rename') }}>{txt.common.renameMore}</DropdownMenuItem>
           {onEstimate && <DropdownMenuItem onClick={onEstimate}>{hasEstimate ? T.changeEstimate : T.setEstimate}</DropdownMenuItem>}
-          <DropdownMenuItem disabled={at <= 0} onClick={act(() => moveCategory(store, category.id, 'up'))}>{txt.common.moveUp}</DropdownMenuItem>
-          <DropdownMenuItem disabled={at === siblings.length - 1} onClick={act(() => moveCategory(store, category.id, 'down'))}>{txt.common.moveDown}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={cheap ? act(removeNow) : () => setOpen('remove')}>{cheap ? txt.common.delete : txt.common.removeMore}</DropdownMenuItem>
         </DropdownMenuContent>

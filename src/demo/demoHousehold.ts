@@ -93,12 +93,12 @@ export function buildDemoTables(N: Messages['demo'] = txt.demo): Tables {
     // Sam carries a debt on the card and pays it down: an expense of the month that brings what is owed down (rule C2)
     { ...rowBase(ID.rowCardPayment, 'bd'), name: N.row.cardPayment, section: 'expense', kind: 'card-payment', categoryId: ID.catPersonal, scope: ID.sam, accountId: ID.card, defaultStatus: 'committed' },
     // transfers
-    { ...rowBase(ID.rowToSavings, 'c0'), name: N.row.toSavings, section: 'transfer', kind: 'to-savings', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed', payDay: 28, payMethodId: ID.payStanding },
-    { ...rowBase(ID.rowToInvestment, 'c1'), name: N.row.toInvestment, section: 'transfer', kind: 'to-investment', categoryId: ID.catTransfers, accountId: ID.invest, defaultStatus: 'committed' },
-    { ...rowBase(ID.rowTravelAlloc, 'c2'), name: N.row.travelAlloc, section: 'transfer', kind: 'pool-allocation', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed' },
-    { ...rowBase(ID.rowClothingAlloc, 'c3'), name: N.row.clothingAlloc, section: 'transfer', kind: 'pool-allocation', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed' },
-    { ...rowBase(ID.rowPocketSam, 'c4'), name: N.row.pocketSam, section: 'transfer', kind: 'pocket-money', categoryId: ID.catTransfers, scope: ID.sam, pocketMode: 'fixed', defaultStatus: 'committed' },
-    { ...rowBase(ID.rowPocketAlex, 'c5'), name: N.row.pocketAlex, section: 'transfer', kind: 'pocket-money', categoryId: ID.catTransfers, scope: ID.alex, pocketMode: 'fixed', defaultStatus: 'committed' },
+    { ...rowBase(ID.rowPocketSam, 'c0'), name: N.row.pocketSam, section: 'transfer', kind: 'pocket-money', categoryId: ID.catTransfers, scope: ID.sam, pocketMode: 'fixed', defaultStatus: 'committed' },
+    { ...rowBase(ID.rowPocketAlex, 'c1'), name: N.row.pocketAlex, section: 'transfer', kind: 'pocket-money', categoryId: ID.catTransfers, scope: ID.alex, pocketMode: 'fixed', defaultStatus: 'committed' },
+    { ...rowBase(ID.rowToSavings, 'c2'), name: N.row.toSavings, section: 'transfer', kind: 'to-savings', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed', payDay: 28, payMethodId: ID.payStanding },
+    { ...rowBase(ID.rowToInvestment, 'c3'), name: N.row.toInvestment, section: 'transfer', kind: 'to-investment', categoryId: ID.catTransfers, accountId: ID.invest, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowTravelAlloc, 'c4'), name: N.row.travelAlloc, section: 'transfer', kind: 'pool-allocation', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed' },
+    { ...rowBase(ID.rowClothingAlloc, 'c5'), name: N.row.clothingAlloc, section: 'transfer', kind: 'pool-allocation', categoryId: ID.catTransfers, accountId: ID.savings, defaultStatus: 'committed' },
   ]
 
   const cells = [

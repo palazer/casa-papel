@@ -12,8 +12,6 @@ export const household = {
     noCategoriesYetRows: 'No categories yet. Rows sit in the order you give them.',
     categoryFor: (name: string) => `Category for ${name}`,
     nameOfTheCategory: (name: string) => `Name of the category ${name}`,
-    moveUp: (name: string) => `Move ${name} up`,
-    moveDown: (name: string) => `Move ${name} down`,
     remove: (name: string) => `Remove ${name}`,
     newCategoryOf: (title: string) => `New ${title} category`,
     newCategory: 'New category',

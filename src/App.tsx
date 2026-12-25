@@ -9,6 +9,7 @@ import { activeHousehold, defaultMonths, useTables } from '@/app/useEngine'
 import { AppRail } from '@/components/AppRail'
 import { BottomTabs } from '@/components/BottomTabs'
 import { DataScreen } from '@/features/data/DataScreen'
+import { Reorder } from '@/components/reorder'
 import { GridScreen } from '@/features/grid/GridScreen'
 import { GuideScreen } from '@/features/guide/GuideScreen'
 import { HomeScreen } from '@/features/home/HomeScreen'
@@ -136,15 +137,18 @@ function Shell() {
         <AppRail householdName={household?.name} />
         <main className="min-w-0 flex-1 p-4 pb-24 text-sm md:p-6 md:pb-6">
           <div className="mx-auto max-w-[1800px]">
-            {showHome ? (
-              <HomeScreen onOpenData={() => go('data')} onCreated={() => go('statement')} syncAvailable={!!sync} onSignIn={() => openAccount('signin')} onJoin={() => openAccount('join')} notice={notice} />
-            ) : screen === 'data' ? <DataScreen />
-              : screen === 'guide' ? <GuideScreen />
-              : screen === 'grid' ? <GridScreen />
-              : screen === 'payments' ? <PaymentsScreen />
-              : screen === 'trends' ? <TrendsScreen />
-              : screen === 'household' ? <HouseholdScreen />
-              : <StatementScreen />}
+            {/* lines are put in order by dragging on the Statement, in the Grid and under Household */}
+            <Reorder>
+              {showHome ? (
+                <HomeScreen onOpenData={() => go('data')} onCreated={() => go('statement')} syncAvailable={!!sync} onSignIn={() => openAccount('signin')} onJoin={() => openAccount('join')} notice={notice} />
+              ) : screen === 'data' ? <DataScreen />
+                : screen === 'guide' ? <GuideScreen />
+                : screen === 'grid' ? <GridScreen />
+                : screen === 'payments' ? <PaymentsScreen />
+                : screen === 'trends' ? <TrendsScreen />
+                : screen === 'household' ? <HouseholdScreen />
+                : <StatementScreen />}
+            </Reorder>
           </div>
         </main>
         <BottomTabs />

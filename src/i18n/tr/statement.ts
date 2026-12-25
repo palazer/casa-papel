@@ -191,6 +191,7 @@ export const statement: Messages['statement'] = {
     virtualAccount: 'Sanal hesap',
     addACardOr: 'Kart veya kredi ekle',
     addInstallments: 'Taksit ekle',
+    movedTo: (name, category) => `"${name}", "${category}" kategorisine taşındı.`,
     tookOffTheList: (name, month) => `"${name}", ${month} ayından itibaren listede değil. Hane → "Hesaplar" → "Arşivlenenler" onu geri getirir.`,
     chooseWhereTheRest: 'Geriye kalanın nereye gideceğini seç',
     addAccount: 'Hesap ekle',

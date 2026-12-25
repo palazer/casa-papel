@@ -6,7 +6,6 @@ import { categoryEstimateMutations, categoryPlacement, estimateRowName, estimate
 
 const now = () => Date.now()
 const live = (cs: Category[]) => cs.filter((c) => !c.deletedAt)
-const byOrder = (a: Category, b: Category) => (a.order < b.order ? -1 : a.order > b.order ? 1 : 0)
 
 function assertName(tables: Tables, section: Section, name: string, exceptId?: string): string {
   const n = name.trim()
@@ -58,18 +57,6 @@ export async function renameCategory(store: Store, id: string, name: string): Pr
   const estimate = estimateRowOf(tables, id)
   if (estimate && isEstimateRowName(estimate.name, cat)) mutations.push({ op: 'put', table: 'rows', record: RowSchema.parse({ ...estimate, name: estimateRowName({ name: n }), updatedAt: ts }) })
   await store.commit(mutations)
-}
-
-export async function moveCategory(store: Store, id: string, direction: 'up' | 'down'): Promise<void> {
-  const tables = await loadTables(store)
-  const cat = findCategory(tables, id)
-  const list = live(tables.categories).filter((c) => c.section === cat.section).sort(byOrder)
-  const i = list.findIndex((c) => c.id === id)
-  const j = direction === 'up' ? i - 1 : i + 1
-  if (j < 0 || j >= list.length) return
-  const far = direction === 'up' ? list[j - 1]?.order ?? null : list[j + 1]?.order ?? null
-  const order = direction === 'up' ? generateKeyBetween(far, list[j].order) : generateKeyBetween(list[j].order, far)
-  await store.commit([{ op: 'put', table: 'categories', record: CategorySchema.parse({ ...cat, order, updatedAt: now() }) }])
 }
 
 /** Remove a category. Its rows keep their place in the section, just without one; its estimate goes with it. One undoable commit. */

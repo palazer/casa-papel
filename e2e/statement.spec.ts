@@ -440,7 +440,7 @@ test.describe('working the month in the Statement', () => {
     // the estimate is set from the category's "…"; its foot holds no button for it
     await expect(moneyOut.getByRole('button', { name: /^(Set|Change) estimate/ })).toHaveCount(0)
     await moneyOut.getByRole('button', { name: 'Category menu for Housing' }).click()
-    await expect(page.getByRole('menuitem')).toHaveText(['Rename…', 'Set estimate…', 'Move up', 'Move down', 'Remove…'])
+    await expect(page.getByRole('menuitem')).toHaveText(['Rename…', 'Set estimate…', 'Remove…'])
     await page.getByRole('menuitem', { name: 'Set estimate…' }).click()
     await dlg.getByLabel('Estimate per month in EUR', { exact: true }).fill('2000')
     await expect(dlg.getByTestId('estimate-left')).toHaveText('€140.00')
@@ -1322,15 +1322,10 @@ test.describe('working the month in the Statement', () => {
     // accounts move among those under the same heading: the two savings accounts, and the two debts
     const under = (side: Locator, heading: string) => side.locator(`li:has(> [data-line="${heading}"]) > div > ul > li > [data-line^="acc:"]`)
     await expect(under(assets, 'savings-accounts')).toHaveText([/^Savings/, /^Rainy day/])
-    await assets.getByRole('button', { name: 'Account menu for Rainy day' }).click()
-    // each menu by its name: a menu that is closing stays in the page for a moment, with the same items
-    const rainyMenu = page.getByRole('menu', { name: 'Account menu for Rainy day' })
-    await expect(rainyMenu.getByRole('menuitem', { name: 'Move down' })).toBeDisabled()
-    await rainyMenu.getByRole('menuitem', { name: 'Move up' }).click()
+    await assets.getByRole('button', { name: 'Move Rainy day' }).press('ArrowUp')
     await expect(under(assets, 'savings-accounts')).toHaveText([/^Rainy day/, /^Savings/])
     await expect(under(claims, 'debts')).toHaveText([/^Credit card/, /^Car loan/, /^Visa/])
-    await claims.getByRole('button', { name: 'Account menu for Car loan' }).click()
-    await page.getByRole('menu', { name: 'Account menu for Car loan' }).getByRole('menuitem', { name: 'Move down' }).click()
+    await claims.getByRole('button', { name: 'Move Car loan' }).press('ArrowDown')
     await expect(under(claims, 'debts')).toHaveText([/^Credit card/, /^Visa/, /^Car loan/])
     // the order is the household's: it is the same after the page is loaded again, and the totals did not move
     await page.reload()
@@ -1614,7 +1609,7 @@ test.describe('working the month in the Statement', () => {
     // a row: the Grid's own menu, behind the "…" after its name
     await moneyOut.getByRole('button', { name: 'Living', exact: true }).click()
     await moneyOut.getByRole('button', { name: 'Row menu for Groceries' }).click()
-    await expect(menu.getByRole('menuitem')).toContainText(['Rename…', 'Move up', 'Move down', 'Category…', 'Belongs to…'])
+    await expect(menu.getByRole('menuitem')).toContainText(['Rename…', 'Category…', 'Belongs to…'])
     await expect(menu).toHaveCSS('opacity', '1')
     await page.screenshot({ path: 'e2e/output/statement-row-menu.png' })
     await menu.getByRole('menuitem', { name: 'Rename…' }).click()
@@ -1634,10 +1629,9 @@ test.describe('working the month in the Statement', () => {
     await dlg.getByRole('button', { name: 'Cancel' }).click()
     await expect(moneyOut.getByRole('button', { name: /^Food: €700\.00/ })).toBeVisible()
 
-    // a category: rename, move, remove. Its rows are kept
+    // a category: rename, remove. Its rows are kept
     await moneyOut.getByRole('button', { name: 'Category menu for Housing' }).click()
-    await expect(menu.getByRole('menuitem')).toHaveText(['Rename…', 'Set estimate…', 'Move up', 'Move down', 'Remove…'])
-    await expect(menu.getByRole('menuitem', { name: 'Move up' })).toBeDisabled()
+    await expect(menu.getByRole('menuitem')).toHaveText(['Rename…', 'Set estimate…', 'Remove…'])
     await menu.getByRole('menuitem', { name: 'Rename…' }).click()
     await dlg.getByLabel('Category name').fill('Living')
     await dlg.getByRole('button', { name: 'Save' }).click()
@@ -1657,12 +1651,9 @@ test.describe('working the month in the Statement', () => {
     await page.getByRole('button', { name: 'Undo' }).click()
     await expect(moneyOut.getByRole('button', { name: 'Home', exact: true })).toBeVisible()
 
-    // an account's "…" is a menu like a row's and a category's: its dialog, its place, its removal
+    // an account's "…" is a menu like a row's and a category's: its dialog and its removal
     await assets.getByRole('button', { name: 'Account menu for Index fund' }).click()
-    await expect(menu.getByRole('menuitem')).toHaveText(['Edit…', 'Move up', 'Move down', 'Archive or delete…'])
-    // alone under its heading it has nowhere to move
-    await expect(menu.getByRole('menuitem', { name: 'Move up' })).toBeDisabled()
-    await expect(menu.getByRole('menuitem', { name: 'Move down' })).toBeDisabled()
+    await expect(menu.getByRole('menuitem')).toHaveText(['Edit…', 'Archive or delete…'])
     await menu.getByRole('menuitem', { name: 'Edit…' }).click()
     await expect(dlg.getByRole('heading', { name: 'Edit account' })).toBeVisible()
     await expect(dlg.getByLabel('Name', { exact: true })).toHaveValue('Index fund')
@@ -1678,9 +1669,7 @@ test.describe('working the month in the Statement', () => {
     // a virtual account moves among those of its savings account, and stays where it was put
     const pools = assets.locator('[data-line^="pool:"]')
     await expect(pools).toHaveText([/^Travel/, /^Clothing/])
-    await assets.getByRole('button', { name: 'Virtual account menu for Clothing' }).click()
-    await expect(menu.getByRole('menuitem', { name: 'Move down' })).toBeDisabled()
-    await menu.getByRole('menuitem', { name: 'Move up' }).click()
+    await assets.getByRole('button', { name: 'Move Clothing' }).press('ArrowUp')
     await expect(pools).toHaveText([/^Clothing/, /^Travel/])
     await page.getByRole('button', { name: 'Undo' }).click()
     await expect(pools).toHaveText([/^Travel/, /^Clothing/])

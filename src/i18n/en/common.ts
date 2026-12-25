@@ -16,8 +16,11 @@ export const common = {
   removeMore: 'Remove…',
   archive: 'Archive',
   archiveOrDelete: 'Archive or delete…',
-  moveUp: 'Move up',
-  moveDown: 'Move down',
+  /** The grip of a line that can be put in another place. */
+  moveNamed: (name: string) => `Move ${name}`,
+  moveHint: 'Drag to move, or press the Up and Down keys',
+  /** Read out after a line moved: where it stands now. */
+  placeSaid: (name: string, at: number, of: number) => `${name}, ${at} of ${of}`,
   actionFailed: 'Action failed',
   couldNotSave: 'Could not save.',
   somethingWentWrong: 'Something went wrong.',

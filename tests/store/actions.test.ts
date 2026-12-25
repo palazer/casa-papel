@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cellKey, computeEngine } from '@/engine'
 import { monthRange, newId } from '@/model'
 import {
-  CasaDb, Store, addRow, archiveRow, clearCell, itemsFromCurrent, keepHouse, loadTables, moveRow, quickCreateHousehold,
+  CasaDb, Store, addRow, archiveRow, clearCell, itemsFromCurrent, keepHouse, loadTables, placeRow, quickCreateHousehold,
   renameRow, setCellItems, setCellValue, setItemStatus,
 } from '@/store'
 import { legacyClose } from '../legacyClose'
@@ -92,13 +92,13 @@ describe('actions: rows', () => {
     let names = out.rows.filter((r) => r.section === 'expense').map((r) => r.name)
     expect(names).toEqual(['Rent', 'Utilities', 'Groceries', 'Other'])
 
-    await moveRow(store, util.id, 'down')
+    const ids = out.rows.filter((r) => r.section === 'expense' && r.id !== util.id).map((r) => r.id)
+    await placeRow(store, util.id, [ids[0], ids[1], util.id, ids[2]])
     out = computeEngine({ tables: await loadTables(store), months })
     names = out.rows.filter((r) => r.section === 'expense').map((r) => r.name)
     expect(names).toEqual(['Rent', 'Groceries', 'Utilities', 'Other'])
 
-    await moveRow(store, util.id, 'up')
-    await moveRow(store, util.id, 'up')
+    await placeRow(store, util.id, [util.id, ...ids])
     out = computeEngine({ tables: await loadTables(store), months })
     names = out.rows.filter((r) => r.section === 'expense').map((r) => r.name)
     expect(names).toEqual(['Utilities', 'Rent', 'Groceries', 'Other'])

@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Island } from '@/components/ui/island'
 import { InfoTip } from '@/components/InfoTip'
+import { BLOCK, DragGrip, LINE } from '@/components/reorder'
 import { cn } from '@/lib/utils'
 import { SECTION_HUE } from '@/app/hues'
 import { useStore } from '@/app/store'
 import { sortRows } from '@/engine'
 import type { Category, Household, Section, Tables } from '@/model'
-import { addCategory, moveCategory, renameCategory, seedDefaultCategories, setRowCategory } from '@/store'
+import { addCategory, placeCategory, renameCategory, seedDefaultCategories, setRowCategory } from '@/store'
 import { NativeSelect } from '@/components/NativeSelect'
 import { RemoveDialog } from '@/features/remove/RemoveDialog'
 import { showSaveError } from '@/app/saveError'
@@ -28,7 +28,7 @@ const byOrder = (a: Category, b: Category) => (a.order < b.order ? -1 : a.order 
 /** Categories per section: rename, reorder, remove, add; and every row's category in one place (DESIGN.md §6). */
 export function CategoriesCard({ household, tables, onError }: { household: Household; tables: Tables; onError: (m: string) => void }) {
   const store = useStore()
-  const act = (fn: () => Promise<unknown>) => void fn().catch(showSaveError(onError, txt.common.actionFailed))
+  const act = (fn: () => Promise<unknown>): Promise<void> => fn().then(() => undefined, showSaveError(onError, txt.common.actionFailed))
   return (
     <Island air title={T.categories} help="household.categories" description={T.namedGroupsInsideA}>
       <div className="space-y-5">
@@ -43,8 +43,8 @@ export function CategoriesCard({ household, tables, onError }: { household: Hous
                 <p className="text-muted-foreground">{T.noCategoriesYetRows}</p>
               ) : (
                 <ul className="divide-y divide-border/60">
-                  {categories.map((c, i) => (
-                    <CategoryRow key={c.id} category={c} first={i === 0} last={i === categories.length - 1} household={household} tables={tables} act={act} />
+                  {categories.map((c) => (
+                    <CategoryRow key={c.id} category={c} household={household} tables={tables} act={act} />
                   ))}
                 </ul>
               )}
@@ -74,7 +74,7 @@ export function CategoriesCard({ household, tables, onError }: { household: Hous
   )
 }
 
-function CategoryRow({ category: c, first, last, household, tables, act }: { category: Category; first: boolean; last: boolean; household: Household; tables: Tables; act: (fn: () => Promise<unknown>) => void }) {
+function CategoryRow({ category: c, household, tables, act }: { category: Category; household: Household; tables: Tables; act: (fn: () => Promise<unknown>) => Promise<void> }) {
   const store = useStore()
   const [name, setName] = useState(c.name)
   const [removing, setRemoving] = useState(false)
@@ -84,17 +84,20 @@ function CategoryRow({ category: c, first, last, household, tables, act }: { cat
     else act(() => renameCategory(store, c.id, n))
   }
   return (
-    <li className="flex flex-wrap items-center gap-2 py-1">
+    <li {...BLOCK} {...LINE} className="flex flex-wrap items-center gap-2 py-1 data-dragged:opacity-40">
+      {/* always in view: the line is a field to type in, so a finger cannot hold it and drags by the grip too */}
+      <DragGrip
+        item={{ id: c.id, name: c.name, scope: c.section, group: c.section, place: (shown) => act(() => placeCategory(store, c.id, shown)) }}
+        className="h-7 w-5 touch-none pointer-coarse:size-9"
+      />
       <Input aria-label={T.nameOfTheCategory(c.name)} className="h-7 w-44" value={name} onChange={(e) => setName(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
-      <Button size="icon-xs" variant="ghost" aria-label={T.moveUp(c.name)} disabled={first} onClick={() => act(() => moveCategory(store, c.id, 'up'))}><ChevronUp /></Button>
-      <Button size="icon-xs" variant="ghost" aria-label={T.moveDown(c.name)} disabled={last} onClick={() => act(() => moveCategory(store, c.id, 'down'))}><ChevronDown /></Button>
       <Button size="xs" variant="ghost" className="ml-auto" aria-label={T.remove(c.name)} onClick={() => setRemoving(true)}>{txt.common.removeMore}</Button>
       {removing && <RemoveDialog target={{ kind: 'category', id: c.id }} tables={tables} household={household} onClose={() => setRemoving(false)} />}
     </li>
   )
 }
 
-function AddCategory({ section, title, showUsual, act }: { section: Section; title: string; showUsual: boolean; act: (fn: () => Promise<unknown>) => void }) {
+function AddCategory({ section, title, showUsual, act }: { section: Section; title: string; showUsual: boolean; act: (fn: () => Promise<unknown>) => Promise<void> }) {
   const store = useStore()
   const [name, setName] = useState('')
   const add = () => {

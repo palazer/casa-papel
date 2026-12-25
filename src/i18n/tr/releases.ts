@@ -8,6 +8,16 @@ export const releases: Messages['releases'] = {
   updated: 'Son baktığından beri güncellendi',
   thisVersion: 'bu sürüm',
   notes: {
+    '1.15.0': {
+      title: 'Satırları sürükleyerek sırala',
+      items: [
+        'Satırlar, kategoriler, hesaplar ve sanal hesaplar sürüklenerek sıralanır. Satırın üzerine gel ve solundaki noktalardan tut; telefonda satıra kısa bir süre basılı tut, sonra sürükle.',
+        'Başka bir kategoriye bırakılan satır artık her ayda o kategoridedir. "Geri al" eski yerine döndürür.',
+        'Satırlar Tablo\'da da, kategoriler Hane → "Kategoriler" altında da sürüklenir.',
+        'Harçlık "Geriye kalandan" içinde istediğin yerde durabilir; şimdiye kadar hep en üstteydi.',
+        '"…" menülerindeki yukarı ve aşağı taşıma seçeneklerinin yerini bu aldı. Klavyede yukarı ve aşağı okları, noktaları seçili olan satırı taşır.',
+      ],
+    },
     '1.14.0': {
       title: 'Kim neyi öder',
       items: [

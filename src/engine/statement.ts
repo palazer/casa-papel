@@ -385,7 +385,6 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
   const income: Array<{ row: Row; line: StatementLine }> = []
   const fromAccounts: StatementLine[] = []
   const expense: Array<{ row: Row; line: StatementLine }> = []
-  const pocket: StatementLine[] = []
   const moved: StatementLine[] = []
   const setAside: StatementLine[] = []
   const cover: StatementLine[] = []
@@ -446,7 +445,8 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
         break
       }
       case 'pocket':
-        pocket.push(rowLine(row, c, v))
+        // shared out of what the month leaves, like what goes to savings and investments, and in the rows' own order
+        setAside.push(rowLine(row, c, v))
         break
       case 'moved':
         // no account of the household receives it: the line says so, because net worth falls by it
@@ -523,8 +523,7 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
 
   const outLines: StatementLine[] = [group('expenses', S.group.expenses, 'expense', categorised('expense', expense, estimates))]
   if (moved.length) outLines.push(group('moved', S.group.moved, 'transfer', moved))
-  // pocket money is shared out of what the month leaves, like what goes to savings and investments: it leads the block
-  outLines.push(group('set-aside', S.group.fromWhatIsLeft, 'transfer', [...pocket, ...setAside]))
+  outLines.push(group('set-aside', S.group.fromWhatIsLeft, 'transfer', setAside))
 
   const moneyIn = side('in', S.side.in, inLines)
   const moneyOut = side('out', S.side.out, outLines)

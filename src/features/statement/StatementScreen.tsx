@@ -6,6 +6,7 @@ import { InfoTip } from '@/components/InfoTip'
 import { MarksLegend } from '@/components/MarksLegend'
 import { MonthPicker } from '@/components/MonthPicker'
 import { PageHeader } from '@/components/PageHeader'
+import type { Movable } from '@/components/reorder'
 import { doneness, type DoneState } from '@/app/display'
 import { formatMonth } from '@/app/format'
 import { readPref, writePref } from '@/app/prefs'
@@ -15,8 +16,8 @@ import { activeHousehold, defaultMonths, useEngine, useTables } from '@/app/useE
 import { useUndoNotice } from '@/app/useUndoNotice'
 import { UndoNotice } from '@/components/UndoNotice'
 import { buildStatement, cellKey, mainAccountsIn, notSetAside, type GoalProgress, type Statement, type StatementLine, type StatementSide } from '@/engine'
-import { accountGroup, addMonths, isOutsideNetWorth, isPastMonth, isPocketRow, lastDayOfMonth, monthDiff, monthOfDate, resolveRules, type Account, type AccountType, type Goal, type GoalKind, type Money, type MonthKey, type Row, type Section } from '@/model'
-import { accountSuggestions, addPayOffRow, addPlanYear, keepPaidOff, moveAccount, movePool, removeIfFree, ruleRowOf, setCellDone, setDerivedDone, setItemStatus, setupFocus, setupSteps, shownRowSuggestions, stepSuggestions, takeOffList, updateHousehold, type RemovalTarget, type RowSuggestion, type RuleChoice, type RuleTarget, type SetupSide, type SetupStepKey } from '@/store'
+import { accountGroup, addMonths, isOutsideNetWorth, isPastMonth, isPocketRow, isTakenFromAccount, lastDayOfMonth, monthDiff, monthOfDate, resolveRules, type Account, type AccountType, type Goal, type GoalKind, type Money, type MonthKey, type Row, type Section } from '@/model'
+import { accountSuggestions, addPayOffRow, addPlanYear, categoryBeside, keepPaidOff, placeAccount, placeCategory, placePool, placeRow, removeIfFree, ruleRowOf, setCellDone, setDerivedDone, setItemStatus, setupFocus, setupSteps, shownRowSuggestions, stepSuggestions, takeOffList, updateHousehold, type RemovalTarget, type RowSuggestion, type RuleChoice, type RuleTarget, type SetupSide, type SetupStepKey } from '@/store'
 import { GoalDialog } from '@/features/goals/GoalDialog'
 import { goalStatusLine } from '@/features/goals/goalText'
 import { AddRowInline } from '@/features/grid/AddRowInline'
@@ -480,20 +481,61 @@ export function StatementScreen() {
     return row ? <RowMenu row={row} tables={tables!} household={household!} onError={setError} onDeleted={onDeleted} onRestored={notice.say} onRule={() => setEditor({ rowId })} triggerClassName={LINE_MENU} /> : null
   }
   /**
-   * The lines that stand beside an account or a virtual account under the same heading, in the order on screen: what
-   * "Move up" and "Move down" move it among. Accounts stand beside the accounts of their heading, virtual accounts
-   * beside those of their savings account.
+   * A line that can be put in another place, and the lines it can stand among (`Movable.scope`): a row under Income or
+   * Expenses among the rows of its section, in any category; a row of another group among those of that group; a
+   * category among its section's; an account under its own heading; a virtual account inside its savings account.
    */
-  const beside = new Map<string, StatementLine[]>()
-  const noteBeside = (lines: StatementLine[]) => {
-    for (const l of lines) {
-      for (const kids of [l.children.filter((c) => c.kind === 'account' && !!c.accountId), l.children.filter((c) => c.kind === 'pool' && !!c.poolId)]) {
-        for (const k of kids) beside.set(k.id, kids)
-      }
-      noteBeside(l.children)
+  function movable(line: StatementLine, parent?: StatementLine): Movable | null {
+    if (line.kind === 'category') {
+      const [, section, id] = line.id.split(':')
+      if (id === 'none') return null
+      const scope = `categories:${section}`
+      return { id, name: line.label, scope, group: scope, place: (shown) => act(() => placeCategory(store, id, shown)) }
     }
+    if (line.kind === 'pool' && line.poolId && parent) {
+      const id = line.poolId
+      return { id, name: line.label, scope: parent.id, group: parent.id, place: (shown) => act(() => placePool(store, id, shown)) }
+    }
+    if (line.kind === 'account' && line.accountId && parent?.kind === 'group') {
+      const id = line.accountId
+      return { id, name: line.label, scope: parent.id, group: parent.id, place: (shown) => act(() => placeAccount(store, id, shown)) }
+    }
+    if (line.kind !== 'row' || !line.rowId || line.estimateFor != null || !parent) return null
+    const row = engine!.rows.find((r) => r.id === line.rowId)
+    if (!row) return null
+    const { id } = row
+    const category = tables!.categories.find((c) => c.id === row.categoryId && !c.deletedAt && c.section === row.section)
+    if (parent.kind === 'category' || parent.id === 'income' || parent.id === 'expenses') {
+      const section = parent.id === 'income' || parent.id.startsWith('cat:income:') ? 'income' : 'expense'
+      if (row.section !== section) return null
+      const own = category?.id ?? null
+      return {
+        id, name: row.name, scope: `rows:${section}`, group: `cat:${section}:${own ?? 'none'}`,
+        place: (shown, group) => {
+          const to = group.split(':')[2]
+          return placeIn(row, shown, own, to === 'none' ? null : to, group)
+        },
+      }
+    }
+    // what covers a month that overran stands under "From accounts" for that month only: its place is somewhere else
+    if (parent.id === 'from-accounts' && !isTakenFromAccount(row)) return null
+    // these groups show no categories, but their rows sort by them: the row joins the one it is put into
+    const scope = `${parent.id}:${row.section}`
+    return { id, name: row.name, scope, group: scope, place: (shown) => placeIn(row, shown, category?.id ?? null, categoryBeside(tables!, id, shown)) }
   }
-  noteBeside([...statement.position.left.lines, ...statement.position.right.lines])
+  /** A row put among the rows of its section: in another category it changes category, and the page says so and shows it (`under`: that category's line). */
+  function placeIn(row: Row, shown: string[], from: string | null, to: string | null, under?: string): Promise<void> {
+    if (from === to) return act(() => placeRow(store, row.id, shown))
+    return act(async () => {
+      if (under) landing.current = { id: row.id, under }
+      await placeRow(store, row.id, shown, to).catch((e) => {
+        landing.current = null
+        throw e
+      })
+      notice.say(T.movedTo(row.name, tables!.categories.find((c) => c.id === to)?.name ?? txt.common.noCategory))
+    })
+  }
+  const takesIn = (line: StatementLine) => (line.kind === 'category' && line.id.startsWith('cat:') ? { scope: `rows:${line.id.split(':')[1]}`, group: line.id } : null)
   /** The "…" after any other line's name: a category's menu, an account's or a virtual account's, each with the way into its dialog. */
   /**
    * The household's main account: the calculated line is that account. One that was archived and replaced stays in the
@@ -538,21 +580,19 @@ export function StatementScreen() {
     const removeLabel = settingUp ? txt.common.delete : txt.common.archiveOrDelete
     if (line.kind === 'pool' && line.poolId) {
       const id = line.poolId
-      const among = (beside.get(line.id) ?? [line]).map((l) => l.poolId!)
       return (
         <AccountMenu
-          what={T.virtualAccount} name={line.label} at={among.indexOf(id)} count={among.length} removeLabel={removeLabel} triggerClassName={LINE_MENU}
-          onEdit={() => setPoolEdit(id)} onMove={(direction) => act(() => movePool(store, id, direction, among))} onRemove={() => removeFrom({ kind: 'pool', id })}
+          what={T.virtualAccount} name={line.label} removeLabel={removeLabel} triggerClassName={LINE_MENU}
+          onEdit={() => setPoolEdit(id)} onRemove={() => removeFrom({ kind: 'pool', id })}
         />
       )
     }
     if (line.kind === 'account' && line.accountId) {
       const id = line.accountId
-      const among = (beside.get(line.id) ?? [line]).map((l) => l.accountId!)
       return (
         <AccountMenu
-          what={txt.common.account} name={line.label} at={among.indexOf(id)} count={among.length} removeLabel={removeLabel} triggerClassName={LINE_MENU}
-          onEdit={() => setAccountEdit(id)} onMove={(direction) => act(() => moveAccount(store, id, direction, among))} onRemove={() => removeFrom({ kind: 'account', id })}
+          what={txt.common.account} name={line.label} removeLabel={removeLabel} triggerClassName={LINE_MENU}
+          onEdit={() => setAccountEdit(id)} onRemove={() => removeFrom({ kind: 'account', id })}
         />
       )
     }
@@ -563,8 +603,8 @@ export function StatementScreen() {
       if (!only) return null
       return (
         <AccountMenu
-          what={txt.common.account} name={only.name} at={0} count={1} removeLabel={removeLabel} triggerClassName={LINE_MENU}
-          onEdit={() => setAccountEdit(only.id)} onMove={() => undefined} onRemove={() => removeFrom({ kind: 'account', id: only.id })}
+          what={txt.common.account} name={only.name} removeLabel={removeLabel} triggerClassName={LINE_MENU}
+          onEdit={() => setAccountEdit(only.id)} onRemove={() => removeFrom({ kind: 'account', id: only.id })}
         />
       )
     }
@@ -573,7 +613,7 @@ export function StatementScreen() {
   const accountEditing = accountEdit ? tables.accounts.find((a) => a.id === accountEdit && !a.deletedAt) : undefined
   const poolEditing = poolEdit ? tables.pools.find((p) => p.id === poolEdit && !p.deletedAt) : undefined
 
-  const base = { locale, ccy, isOpen, onToggle, goalText, onRule, onTopUp: setTopUpFor, onLink: goToLink, onLinkOpen: addPayOff, marked, locked: focus ? (line: StatementLine) => lockedLines.has(line.id) : undefined }
+  const base = { locale, ccy, isOpen, onToggle, goalText, onRule, onTopUp: setTopUpFor, onLink: goToLink, onLinkOpen: addPayOff, marked, movable, takesIn, locked: focus ? (line: StatementLine) => lockedLines.has(line.id) : undefined }
   /** A line's day: the month's payments, at that line. */
   const onDay = (line: StatementLine) => {
     if (!line.rowId) return
@@ -609,7 +649,7 @@ export function StatementScreen() {
   const foldable = walk([...statement.flow.left.lines, ...statement.flow.right.lines, ...statement.position.left.lines, ...statement.position.right.lines])
     .filter((l) => l.kind === 'group' || l.children.length > 0 || !!l.goals?.length || autoOpen.has(l.id))
   const setAll = (open: boolean) => setOpenLines(Object.fromEntries(foldable.map((l) => [l.id, open])))
-  const act = (fn: () => Promise<unknown>) => void fn().catch((e) => setError(saveError(e, txt.common.actionFailed)))
+  const act = (fn: () => Promise<unknown>): Promise<void> => fn().then(() => undefined, (e) => setError(saveError(e, txt.common.actionFailed)))
   // Accounts are added where they will show: what the household has under Assets, what it owes under Debts
   const savingsAccounts = tables.accounts.filter((a) => a.type === 'savings' && !a.deletedAt && !a.archivedMonth)
   // step 3 once there is a savings account and nothing takes the rest of the month yet: one press asks the first of them

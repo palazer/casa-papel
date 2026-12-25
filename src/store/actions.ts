@@ -379,13 +379,13 @@ function itemCertainty(tables: Tables, row: Row, it: CellItem): Certainty {
 // ---------- rows ----------
 
 /** The category a row sorts under: a live category of its own section, or none. */
-function groupKey(tables: Tables, r: Pick<Row, 'section' | 'categoryId'>): string | null {
+export function groupKey(tables: Tables, r: Pick<Row, 'section' | 'categoryId'>): string | null {
   const c = r.categoryId ? tables.categories.find((x) => x.id === r.categoryId && !x.deletedAt) : undefined
   return c && c.section === r.section ? c.id : null
 }
 
 /** The rows a row is placed among: its section and its category group, in display order. */
-function groupRows(tables: Tables, r: Pick<Row, 'section' | 'categoryId'>): Row[] {
+export function groupRows(tables: Tables, r: Pick<Row, 'section' | 'categoryId'>): Row[] {
   const key = groupKey(tables, r)
   return sortRows(tables.rows.filter((x) => !x.deletedAt && x.section === r.section && groupKey(tables, x) === key), tables.categories)
 }
@@ -635,20 +635,6 @@ export async function updateRow(store: Store, rowId: string, patch: Partial<Omit
 }
 
 export const renameRow = (store: Store, rowId: string, name: string) => updateRow(store, rowId, { name })
-
-export async function moveRow(store: Store, rowId: string, direction: 'up' | 'down'): Promise<void> {
-  const tables = await loadTables(store)
-  const row = tables.rows.find((r) => r.id === rowId)
-  if (!row) throw new Error(txt.errors.rowNotFound)
-  const list = groupRows(tables, row)
-  const i = list.findIndex((r) => r.id === rowId)
-  const j = direction === 'up' ? i - 1 : i + 1
-  if (j < 0 || j >= list.length) return
-  // place between the neighbour on the far side and the neighbour we jump over
-  const far = direction === 'up' ? list[j - 1]?.order ?? null : list[j + 1]?.order ?? null
-  const order = direction === 'up' ? generateKeyBetween(far, list[j].order) : generateKeyBetween(list[j].order, far)
-  await store.commit([{ op: 'put', table: 'rows', record: RowSchema.parse({ ...row, order, updatedAt: now() }) }])
-}
 
 // ---------- household ----------
 

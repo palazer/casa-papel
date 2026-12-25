@@ -97,7 +97,8 @@ export const guide: Messages['guide'] = {
         `Arta kalanı azaltmaması gereken bir harcama için "Nereden çıkar" → "Birikim hesabı: Birikim" ya da "Sanal hesap: Seyahat" seç.`,
         `Bütün bir satır için: satır menüsü → "Nereden çıkar…" → "Bu satırdaki tek tutarlar nereden çıkar" → "Nerede geçerli": "<Ay> ve sonrası" ya da "Tüm aylar, geçmiş dahil" → "Kaydet".`,
         `Satırın varsayılanı için satır menüsü → "Yeni değerleri kesin say" (ya da "Yeni değerleri tahmin say").`,
-        `Bir satırı başka bir kategoriye taşımak için ona bas ve penceresinin sağ üstündeki "Kategori" altında seç, sonra "Kaydet": satır her ayda oradadır. Satır menüsü → "Kategori…" aynısını yapar; ayrıca "Yeni kategori…" ve "Olağan kategorileri ekle" seçeneklerini sunar. Kategorileri Hane → "Kategoriler" altında yeniden adlandır ve sırala.`,
+        `Bir satırı başka bir kategoriye taşımak için ona bas ve penceresinin sağ üstündeki "Kategori" altında seç, sonra "Kaydet": satır her ayda oradadır. Satır menüsü → "Kategori…" aynısını yapar; ayrıca "Yeni kategori…" ve "Olağan kategorileri ekle" seçeneklerini sunar. Kategorileri Hane → "Kategoriler" altında yeniden adlandır.`,
+        `Satırları istediğin sıraya koymak için sürükle: satırın üzerine gel ve solundaki noktalardan tut, telefonda ise satıra kısa bir süre basılı tut. İnce bir çizgi nereye geleceğini gösterir. Başka bir kategoriye bırakılan satır artık her ayda o kategoridedir. Kategoriler, aynı başlık altındaki hesaplar ve sanal hesaplar da böyle taşınır; satırlar Tablo'da da sürüklenir. Klavyede yukarı ve aşağı okları, noktaları seçili olan satırı taşır.`,
       ],
     },
     schedules: {
@@ -149,7 +150,7 @@ export const guide: Messages['guide'] = {
         `Bilanço → "Geriye kalandan" → "Satır ekle" → "Ne için?": "Bir birikim hesabına gider", "Bir yatırım hesabına yatırılır", "Bir sanal hesabı doldurur", "Bir yetişkin için harçlık" ya da "Hesapların arasında para taşır". Hesabı "Hangisi" altında seç; "Yeni birikim hesabı…" ve benzeri seçenekler hesabı ve satırı birlikte oluşturur. "Hesapların arasında para taşır" kendi bakiyesi olan her hesabı listeler (birikim, yatırımlar, diğer vadesiz hesaplar, nakit, diğer varlıklar): tutar ona girer ve net varlık olduğu gibi kalır. İlk seçeneği, "Hesap yok: para planın dışına çıkar", hesaplarından hiçbirinin almadığı para içindir; o satır "Başka yere giden" altında, "plandan çıkar" etiketiyle durur ve net varlık o kadar azalır. Ad boş kalabilir: satır hesabının adını alır. Tablo → Transferler → "Satır ekle" addan sonra aynısını sorar.`,
         `Satır menüsü → "Nereye gider…" bir yatırma satırının hesabını bütün aylar için değiştirir.`,
         `Aktarılmayan para ana hesapta kalır: ayın parasının içinden geçtiği, hanenin para birimindeki tek hesap. Bankanın söylediğini ay başı ve ay sonu için yazmak üzere Bilanço → "Varlıklar" → satırının tutarına (ya da Tablo'da "Bakiyeler" altındaki satırına) bas. Satır o zaman planın ne kadar saptığını gösterir ve sonraki aylar gerçek sayıdan devam eder; alanları boşaltmak bunu geri alır. Günlük kullanılan başka bir hesap (ortak bir hesap, eşinin kendi hesabı, başka para biriminde bir hesap), "Diğer varlıklar" altında kendi satırı olan bir "Diğer vadesiz hesap" olur: bir transfer satırı içine para taşır ve bir gider ondan çıkabilir. Elindeki nakit de "Nakit" türünde, yine "Diğer varlıklar" altında bir hesaptır.`,
-        `Bilanço → "Geriye kalandan" bunları ay için listeler; önce harçlık, her biri paranın hareket ettiği an için bir işaretle.`,
+        `Bilanço → "Geriye kalandan" bunları ay için sürükleyerek verdiğin sırayla listeler; her biri paranın hareket ettiği an için bir işaretle.`,
       ],
       factsTitle: `Kurallar`,
     },
@@ -306,7 +307,7 @@ export const guide: Messages['guide'] = {
         `"Geri getir" arşivlemenin değiştirdiklerini yerine koyar: bir satırın düzenli kalemleri yeniden işler ve onu izleyen satırlar onu yeniden izler; bir sanal hesabın "… – Ayrılan" satırı onu yeniden doldurur; bir hesabın sanal hesapları onunla birlikte geri gelir ve onlardan çıkanlar yeniden onlardan çıkar. Arada değiştirdiklerin olduğu gibi kalır.`,
       ],
       steps: [
-        `Satır menüsü (Tablo'da ve Bilanço'da satır adının yanındaki "…") → "Arşivle veya sil…". Bilanço'da bir kategorinin, bir hesabın ve bir sanal hesabın da "…" menüsü vardır: bir hesabınki "Düzenle…", "Yukarı taşı", "Aşağı taşı" ve "Arşivle veya sil…" seçeneklerini içerir ve onu aynı başlık altındaki hesaplar arasında taşır.`,
+        `Satır menüsü (Tablo'da ve Bilanço'da satır adının yanındaki "…") → "Arşivle veya sil…". Bilanço'da bir kategorinin, bir hesabın ve bir sanal hesabın da "…" menüsü vardır: bir hesabınki "Düzenle…" ve "Arşivle veya sil…" seçeneklerini içerir.`,
         `"Şu aydan itibaren arşivle" altında bir ay seç → "Arşivle: <Ay> ve sonrası"; ya da "Önce bunları çöz" boşalınca "Sil".`,
         `"Silmek şunları kaldırır" altında "Bu aylardan 2 tanesi geçmiş (Eyl–Eki 2026): onlar da değişir" yazıyorsa ve o aylar olduğu gibi kalmalıysa, onun yerine arşivle.`,
         `Fikrini mi değiştirdin? Hemen ardından geri al.`,

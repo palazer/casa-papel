@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildStatement, computeEngine } from '@/engine'
 import { DEFAULT_CATEGORIES, monthRange, newId, isPayOffRow } from '@/model'
 import {
-  CasaDb, Store, addAccountWithRow, addCategory, addRow, buildSetupMutations, deleteCategory, loadTables, moveCategory, moveRow, quickCreateHousehold, renameCategory,
+  CasaDb, Store, addAccountWithRow, addCategory, addRow, buildSetupMutations, deleteCategory, loadTables, placeCategory, placeRow, quickCreateHousehold, renameCategory,
   seedDefaultCategories, setCellValue, setRowCategory,
 } from '@/store'
 
@@ -24,9 +24,9 @@ describe('categories', () => {
     const housing = await addCategory(store, { name: 'Housing', section: 'expense', rowIds: [rent.id] })
     expect(await expenseNames(store)).toEqual(['Groceries', 'Other', 'Rent'])
 
-    await moveCategory(store, housing.id, 'up')
+    await placeCategory(store, housing.id, [housing.id, living.id])
     expect(await expenseNames(store)).toEqual(['Rent', 'Groceries', 'Other'])
-    await moveCategory(store, housing.id, 'up') // already first: nothing happens
+    await placeCategory(store, housing.id, [housing.id, living.id]) // already first: nothing happens
     expect(await expenseNames(store)).toEqual(['Rent', 'Groceries', 'Other'])
 
     await renameCategory(store, living.id, 'Daily life')
@@ -92,11 +92,11 @@ describe('categories', () => {
     const utilities = await addRow(store, { name: 'Utilities', section: 'expense' }, rent.id)
     expect(utilities.categoryId).toBe(housing.id)
     expect(await expenseNames(store)).toEqual(['Rent', 'Utilities', 'Groceries', 'Other'])
-    await moveRow(store, rent.id, 'down')
+    await placeRow(store, rent.id, [utilities.id, rent.id])
     expect(await expenseNames(store)).toEqual(['Utilities', 'Rent', 'Groceries', 'Other'])
-    await moveRow(store, rent.id, 'down') // the end of its group: nothing happens
+    await placeRow(store, rent.id, [utilities.id, rent.id]) // there already: nothing happens
     expect(await expenseNames(store)).toEqual(['Utilities', 'Rent', 'Groceries', 'Other'])
-    await moveRow(store, groceries.id, 'up') // first of the rows without a category: nothing happens
+    await placeRow(store, groceries.id, [rent.id, groceries.id]) // beside a row of another category: nothing happens
     expect(await expenseNames(store)).toEqual(['Utilities', 'Rent', 'Groceries', 'Other'])
     const water = await addRow(store, { name: 'Water', section: 'expense', categoryId: null }, rent.id)
     expect(water.categoryId).toBeNull()
