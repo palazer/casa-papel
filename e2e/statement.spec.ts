@@ -2167,8 +2167,13 @@ test.describe('working the month in the Statement', () => {
     await expect(dlg.locator('input[value="Sports club membership"]')).toHaveCount(1)
     await dlg.getByRole('button', { name: 'Cancel' }).click()
 
-    // one step: undo gives the old name back
+    // one step: undo gives the old name back. The dialog reads the item as it opens, so the page has to have it first:
+    // November names it on a line of its own (December's one item stands on the row's)
     await page.getByRole('button', { name: 'Undo' }).click()
+    await stepMonth(page, -1)
+    await expect(moneyOut.getByRole('button', { name: /^Health: Gym: €30\.00/ })).toBeVisible()
+    await stepMonth(page, 1)
+    await expect(page.getByRole('heading', { level: 2, name: 'December 2026' })).toBeVisible()
     await health.first().click()
     await expect(dlg.locator('input[value="Gym"]')).toHaveCount(1)
     await expect(dlg.locator('input[value="Sports club membership"]')).toHaveCount(0)
