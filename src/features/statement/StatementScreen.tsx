@@ -478,7 +478,7 @@ export function StatementScreen() {
   /** The "…" after a row's name: the Grid's own row menu. */
   function rowMenu(rowId: string): ReactNode {
     const row = engine!.rows.find((r) => r.id === rowId)
-    return row ? <RowMenu row={row} tables={tables!} household={household!} onError={setError} onDeleted={onDeleted} onRestored={notice.say} onRule={() => setEditor({ rowId })} triggerClassName={LINE_MENU} /> : null
+    return row ? <RowMenu row={row} tables={tables!} household={household!} month={m} onError={setError} onDeleted={onDeleted} onRestored={notice.say} onRule={() => setEditor({ rowId })} triggerClassName={LINE_MENU} /> : null
   }
   /**
    * A line that can be put in another place, and the lines it can stand among (`Movable.scope`): a row under Income or
@@ -783,7 +783,7 @@ export function StatementScreen() {
           onRemove={() => { setPoolEdit(null); removeFrom({ kind: 'pool', id: poolEditing.id }) }}
         />
       )}
-      {removing && <RemoveDialog target={removing} tables={tables} household={household} onClose={() => setRemoving(null)} />}
+      {removing && <RemoveDialog target={removing} tables={tables} household={household} month={m} onClose={() => setRemoving(null)} />}
       {removingGoal && <RemoveDialog target={{ kind: 'goal', id: removingGoal.id }} tables={tables} household={household} onClose={() => setRemovingGoal(null)} />}
     </div>
   )

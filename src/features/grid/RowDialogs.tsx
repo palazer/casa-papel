@@ -7,7 +7,7 @@ import { Segmented } from '@/components/Segmented'
 import { formatMonth } from '@/app/format'
 import { useStore } from '@/app/store'
 import { sortRows } from '@/engine'
-import { ENTITY_KIND_LABEL, holdsBalance, isArrivingRow, monthOfDate, payContext, payerContext, rowPayer, usualMethod, type Account, type FundedBy, type Household, type Row, type Section, type Tables } from '@/model'
+import { ENTITY_KIND_LABEL, holdsBalance, isArrivingRow, monthOfDate, payContext, payerContext, rowPayer, usualMethod, type Account, type FundedBy, type Household, type MonthKey, type Row, type Section, type Tables } from '@/model'
 import { accountTypeForRow, derivedRowReason, fitsRow, followRow, setRowAccount, setRowDeductedFrom, setRowFundedBy, setPaidBy, setRowScope, setUsualPayment, thirdCurrencyReason, updateRow } from '@/store'
 import { NativeSelect } from '@/components/NativeSelect'
 import { PaidBySelect, UsualPaidFields, payingAdults } from '@/features/payments/PaidFields'
@@ -68,14 +68,14 @@ function thirdCurrencyOf(tables: Tables, row: Row, patch: Partial<Row>): string 
 }
 const Refusal = ({ text }: { text: string | null }) => (text ? <p className="text-sm text-destructive" role="alert" data-testid="third-currency">{text}</p> : null)
 
-/** Where a spending row's single amounts come out of, from a month on or for all months. */
-export function RowSourceDialog({ row, tables, household, onClose }: Base) {
+/** Where a spending row's single amounts come out of, from a month on (`month`: the one on screen, else the current one) or for all months. */
+export function RowSourceDialog({ row, tables, household, month: shown, onClose }: Base & { month?: MonthKey }) {
   const store = useStore()
   const options = fundingOptions(tables, [row.defaultFundedBy])
   const [fundedBy, setFundedBy] = useState<FundedBy>(row.defaultFundedBy)
   const [scope, setScope] = useState<'from-month' | 'all-months'>('from-month')
   const { error, busy, save } = useSave(onClose)
-  const month = monthOfDate()
+  const month = shown ?? monthOfDate()
   const oldLabel = options.find((o) => o.value === row.defaultFundedBy)?.label ?? T.theOldSource
   const third = thirdCurrencyOf(tables, row, { defaultFundedBy: fundedBy })
 

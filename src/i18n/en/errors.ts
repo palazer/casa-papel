@@ -147,6 +147,7 @@ export const errors = {
   notSavedMonthsOverStay: 'Not saved: the months that are over stay as they were.',
   somethingElseSavedWhileQuestion: 'Something else was saved while the question was open. Nothing was saved: save again.',
   rowGone: 'That row is gone.',
+  rowCannotStandAlone: (row: string) => `"${row}" cannot stand in one month alone: another month has an amount in it, or something else needs it.`,
   notCasaPapelExportFile: 'This is not a Casa Papel export file.',
   topUpMustMoreThan: 'The top-up must be more than zero.',
   archivedRestoreFirst: (name: string, month: string) => `"${name}" is archived in ${month}. Restore it first.`,

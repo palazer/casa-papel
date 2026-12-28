@@ -7,7 +7,7 @@ const since = (month: string): string => `${month} ayından beri`
 export const household: Messages['household'] = {
   archivedRows: {
     archivedRows: 'Arşivlenen satırlar',
-    rowsPutAwayFrom: 'Bir aydan itibaren kaldırılmış satırlar. Önceki ayları hâlâ sayılır; birini geri getirince düzenli kalemleri ve arşivlemenin değiştirdiği diğer şeylerle birlikte döner.',
+    rowsPutAwayFrom: 'Bir aydan itibaren kaldırılmış satırlar ve yalnızca tek bir ayda duranlar. Önceki ayları hâlâ sayılır; birini geri getirince düzenli kalemleri ve arşivlemenin değiştirdiği diğer şeylerle birlikte döner.',
     since,
   },
   categories: {

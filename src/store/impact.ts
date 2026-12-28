@@ -7,7 +7,7 @@
  * in the same commit. Nothing is refused because of the month it lies in: where a delete reaches into months that
  * are over, the impact says which (`over`).
  */
-import { computeEngine, cellKey, type CellResult, type EngineOutput } from '@/engine'
+import { computeEngine, cellKey, firstMonthOf, type CellResult, type EngineOutput } from '@/engine'
 import { formatDate, lower, txt } from '@/i18n'
 import { assertMainAccount } from './mainAccount'
 import {
@@ -41,7 +41,7 @@ export interface ImpactOptions {
   /** The current month; defaults to today's. */
   today?: MonthKey
   locale?: string
-  /** The archive month the texts should describe; defaults to the first sensible one. */
+  /** The archive month the texts should describe: the month on screen, where the screen shows one; else the current one. */
   archiveFrom?: MonthKey
 }
 
@@ -178,6 +178,9 @@ function describeRow(ctx: Ctx, row: Row): Described {
       const at = monthLabel(from, locale)
       const later = months.filter((m) => compareMonths(m, from) >= 0)
       const out = [I.row.archive.hidden(at, later.length)]
+      // an archived row has no line before its first amount either (the Statement's `cellOf`)
+      const first = firstMonthOf(ctx.engine, row.id)
+      if (first && compareMonths(first, from) < 0 && compareMonths(ctx.months[0], first) < 0) out.push(I.row.archive.noEmptyLine(monthLabel(first, locale)))
       if (schedules.length) out.push(I.row.archive.schedulesStop(names(schedules), monthLabel(addMonths(from, -1), locale)))
       if (followers.length) out.push(I.row.archive.followersKeepLast(names(followers), at))
       if (deductions.length) out.push(I.row.archive.deductionsOrdinary(names(deductions), at))

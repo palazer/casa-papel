@@ -51,6 +51,7 @@ export const impact: Messages['impact'] = {
       sharersGetNothing: (names, at) => `${quoteNames(names)} onun bir yüzdesini alıyor; ${at} ayından itibaren, başka bir kural seçilene kadar hiçbir şey almaz`,
       poolNotFilled: (pool, at) => `"${pool}" sanal hesabı ${at} ayından itibaren artık doldurulmaz`,
       noLeftover: (account, at) => `"${account}" ${at} ayından itibaren artık ayın arta kalanını almaz`,
+      noEmptyLine: (first) => `${first} öncesindeki boş satırı da kalkar`,
     },
   },
 

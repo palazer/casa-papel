@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { useStore } from '@/app/store'
-import { canCarryRule, isArrivingRow, isPaymentRow, takesDay, type Household, type Row, type Tables } from '@/model'
+import { canCarryRule, isArrivingRow, isPaymentRow, takesDay, type Household, type MonthKey, type Row, type Tables } from '@/model'
 import { derivedRowReason, removeIfFree, renameRow, restoreRow, restoredText, updateRow } from '@/store'
 import { RemoveDialog } from '@/features/remove/RemoveDialog'
 import { RowAccountDialog, RowCurrencyDialog, RowDeductionDialog, RowFollowDialog, RowPaidByDialog, RowPaidDialog, RowScopeDialog, RowSourceDialog } from './RowDialogs'
@@ -27,8 +27,10 @@ const GRID_TRIGGER = 'size-6 opacity-0 group-hover:opacity-100 focus:opacity-100
  * Everything that can be done to a row, behind the "…" beside its name. The Grid and the Statement show the same
  * menu; `triggerClassName` is the one thing that differs, when the "…" is visible.
  */
-export function RowMenu({ row, tables, household, onError, onDeleted, onRestored, onRule, triggerClassName = GRID_TRIGGER }: {
+export function RowMenu({ row, tables, household, month, onError, onDeleted, onRestored, onRule, triggerClassName = GRID_TRIGGER }: {
   row: Row; tables: Tables; household: Household; onError: (msg: string) => void
+  /** The month on screen: what is changed or archived "from a month on" starts there. Left out in the Grid, which shows many: the current one. */
+  month?: MonthKey
   /** An archived row was restored: what came back with it, as the sentence the screen shows with the way back. */
   onRestored?: (text: string) => void
   /** "Rule…" for a row that can carry one: the screen opens the row's dialog, which holds the rule. */
@@ -107,12 +109,12 @@ export function RowMenu({ row, tables, household, onError, onDeleted, onRestored
       {open === 'scope' && <RowScopeDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'currency' && <RowCurrencyDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'deduction' && <RowDeductionDialog row={row} tables={tables} household={household} onClose={close} />}
-      {open === 'source' && <RowSourceDialog row={row} tables={tables} household={household} onClose={close} />}
+      {open === 'source' && <RowSourceDialog row={row} tables={tables} household={household} month={month} onClose={close} />}
       {open === 'account' && <RowAccountDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'paid' && <RowPaidDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'paid-by' && <RowPaidByDialog row={row} tables={tables} household={household} onClose={close} />}
       {open === 'follow' && <RowFollowDialog row={row} tables={tables} household={household} onClose={close} />}
-      {open === 'remove' && <RemoveDialog target={{ kind: 'row', id: row.id }} tables={tables} household={household} onClose={close} />}
+      {open === 'remove' && <RemoveDialog target={{ kind: 'row', id: row.id }} tables={tables} household={household} month={month} onClose={close} />}
     </>
   )
 }

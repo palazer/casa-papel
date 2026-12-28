@@ -1,7 +1,7 @@
 import { cellKey } from '@/engine'
 import { parseAmount } from '@/app/format'
 import { fromMinor, newId, resolveRules, toMinor, type CellItem, type MonthKey } from '@/model'
-import { clearCell, itemsFromCurrent, saveRowMonth, setCellItems, setCellValue, updateRow, type EditScope } from '@/store'
+import { clearCell, itemsFromCurrent, saveRowMonth, setCellItems, setCellValue, updateRow, type EditScope, type RowChange } from '@/store'
 import { monthName, step } from '../registry'
 import { ScenarioError, type World } from '../world'
 
@@ -11,7 +11,7 @@ import { ScenarioError, type World } from '../world'
  * shows as a single amount there, and is saved as one item that keeps both. "Repeats" is "This and following months"
  * or "Only this month"; a row a rule works out has no such choice and always saves for every month.
  */
-async function typeAmount(world: World, amount: number, rowName: string, month: MonthKey, scope: EditScope): Promise<void> {
+async function typeAmount(world: World, amount: number, rowName: string, month: MonthKey, scope: EditScope, change?: RowChange): Promise<void> {
   const row = await world.row(rowName)
   const { engine, household } = await world.view()
   const cell = engine.cells[cellKey(row.id, month)]
@@ -25,13 +25,15 @@ async function typeAmount(world: World, amount: number, rowName: string, month: 
     // the item as it is stored, with the new amount: what it holds beside the amount stays (a recorded conversion)
     const { effectiveAmount: _worked, ...kept } = solo
     const single: CellItem = { ...kept, amount }
-    await setCellItems(world.store, row.id, month, [single], ruled ? 'from-now-on' : scope)
+    await setCellItems(world.store, row.id, month, [single], ruled ? 'from-now-on' : scope, change)
     return
   }
-  await setCellValue(world.store, row.id, month, amount, ruled ? 'from-now-on' : scope)
+  await setCellValue(world.store, row.id, month, amount, ruled ? 'from-now-on' : scope, change)
 }
 
 step('I type {money} for {string} in {month}, only this month', (world: World, amount: number, row: string, month: string) => typeAmount(world, amount, row, month, 'this-month'))
+// "Show this row in the other months too", unticked
+step('I type {money} for {string} in {month}, only this month, in a row for that month alone', (world: World, amount: number, row: string, month: string) => typeAmount(world, amount, row, month, 'this-month', { onlyIn: month }))
 step('I type {money} for {string} in {month}, this and following months', (world: World, amount: number, row: string, month: string) => typeAmount(world, amount, row, month, 'from-now-on'))
 
 // the amount as it is typed, read in the row's currency as the dialog reads its field: for a currency without cents

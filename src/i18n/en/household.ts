@@ -2,7 +2,7 @@
 export const household = {
   archivedRows: {
     archivedRows: 'Archived rows',
-    rowsPutAwayFrom: 'Rows put away from a month on. Their earlier months still count; restore one to bring it back, with its schedules and what else its archive changed.',
+    rowsPutAwayFrom: 'Rows put away from a month on, and rows that stand in one month alone. Their earlier months still count; restore one to bring it back, with its schedules and what else its archive changed.',
     since: (month: string) => `since ${month}`,
   },
   categories: {

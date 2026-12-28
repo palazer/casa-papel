@@ -100,6 +100,7 @@ export const grid = {
     howOften: 'How often',
     onAScheduleThe: 'On a schedule the amount lands only in its months; the months between stay empty.',
     theAmountStaysIn: 'The amount stays in every later month until you change it.',
+    showInOtherMonths: 'Show this row in the other months too',
     howSure: 'How sure',
     rowDefault: (label: string) => `Row default (${label})`,
     sourceChoice: (label: string, value: string, defaultFundedBy: string) => `${label}${value === defaultFundedBy ? ' (row default)' : ''}`,
@@ -324,6 +325,7 @@ export const grid = {
     staysEmpty: 'stays empty',
     only: (month: string) => `Only ${month}.`,
     goesOnWith: (only: string, name: string, amount: string) => `${only} ${name} goes on with ${amount}.`,
+    showsInNoOther: (only: string) => `${only} The row shows in no other month. To bring it back, tick the box again, or use "Restore" under Household → "Archived rows".`,
   },
   funding: {
     savingsAccount: 'Savings account',

@@ -19,6 +19,8 @@ interface Props {
   target: RemovalTarget
   tables: Tables
   household: Household
+  /** The month on screen: archiving starts there unless another month is picked. The current one where the screen shows no single month. */
+  month?: MonthKey
   onClose: () => void
   /** After the archive or delete went through (the dialog has closed). */
   onDone?: () => void
@@ -30,10 +32,10 @@ interface Props {
  * and what has to be resolved first. Where deleting reaches into months that are over, the list says which.
  * Everything it does is one undoable commit.
  */
-export function RemoveDialog({ target, tables, household, onClose, onDone }: Props) {
+export function RemoveDialog({ target, tables, household, month: shown, onClose, onDone }: Props) {
   const store = useStore()
   const { locale } = household
-  const [from, setFrom] = useState<MonthKey | null>(null)
+  const [from, setFrom] = useState<MonthKey | null>(shown ?? null)
   const { impact, failure } = useMemo(() => {
     try {
       return { impact: describeRemoval(tables, target, { locale, archiveFrom: from ?? undefined }), failure: null }

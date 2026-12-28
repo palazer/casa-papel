@@ -6,6 +6,7 @@ import {
   type Account, type Category, type Cell, type CellItem, type Certainty, type FundedBy, type Household, type ItemStatus, type Money, type MonthKey, type Pool, type Row, type RowKind, type Tables,
 } from '@/model'
 import { NO_QUESTION, type Mutation, type Store } from './store'
+import { canStandAlone } from './alone'
 import { cellPut, cellRecord } from './cells'
 import { refuseThirdCurrency } from './currencies'
 import { monthSpan } from './impact'
@@ -257,6 +258,11 @@ export interface RowChange {
   pay?: UsualPayment
   /** "Paid by": who usually pays the row's amounts; null is nobody said. */
   paidBy?: string | null
+  /**
+   * "Show this row in the other months too", unticked: the one month the row stands in, so it is archived from the
+   * month after. null brings it back to the others. Refused where it cannot stand alone (`canStandAlone`).
+   */
+  onlyIn?: MonthKey | null
 }
 
 /** Where a row goes when it moves to a category of its section (or to none): the end of that group. Throws when it cannot go there. */
@@ -297,6 +303,13 @@ export function rowChangePut(tables: Tables, rowId: string, change: RowChange | 
   if (change.currency !== undefined && (row.currency ?? null) !== change.currency) next = { ...next, currency: change.currency }
   if (change.categoryId !== undefined && (row.categoryId ?? null) !== change.categoryId) next = { ...next, ...categoryPlacement(tables, row, change.categoryId) }
   if (change.paidBy !== undefined && (row.paidBy ?? null) !== change.paidBy) next = { ...next, paidBy: change.paidBy }
+  const from = change.onlyIn ? addMonths(change.onlyIn, 1) : null
+  if (change.onlyIn !== undefined && (row.archivedMonth ?? null) !== from) {
+    // read from what is stored now: the amount this save writes is the row's only one, or it was before
+    const month = change.onlyIn ?? addMonths(row.archivedMonth!, -1)
+    if (!canStandAlone(tables, rowId, month)) throw new Error(txt.errors.rowCannotStandAlone(row.name))
+    next = { ...next, archivedMonth: from, archiveMemo: from ? { month: from, schedules: [], followers: [], with: [], sources: [] } : null }
+  }
   return next === row ? [] : [{ op: 'put', table: 'rows', record: RowSchema.parse({ ...next, updatedAt: now() }) }]
 }
 

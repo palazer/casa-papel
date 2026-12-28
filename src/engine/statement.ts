@@ -191,6 +191,15 @@ export function notSetAside(tables: Tables, engine: EngineOutput, accountId: str
   return balance - inPools
 }
 
+/**
+ * The first month a row shows an amount in; for a row that never does, the first in which something was typed or
+ * landed (a zero), and null for one that is empty throughout. Before that month an archived row has no line.
+ */
+export function firstMonthOf(engine: EngineOutput, rowId: string): MonthKey | null {
+  const cells = engine.months.map((m) => ({ m, c: engine.cells[cellKey(rowId, m)] })).filter(({ c }) => c && c.source !== 'empty' && c.source !== 'archived')
+  return (cells.find(({ c }) => c.value !== 0 || c.items.some((i) => !i.skipped)) ?? cells[0])?.m ?? null
+}
+
 type Bucket = 'income' | 'from-account' | 'expense' | 'pocket' | 'moved' | 'set-aside' | 'pay-off' | 'to-savings'
 
 /** The engine's pass-2 switch, named. */
@@ -291,7 +300,13 @@ export function buildStatement(tables: Tables, engine: EngineOutput, month: Mont
     (pay && takesDay(row) ? payDayOf(item, row, month, pay) ?? undefined : undefined)
   const cellOf = (row: Row): CellResult | null => {
     const c = engine.cells[cellKey(row.id, month)]
-    return c && c.source !== 'archived' ? c : null
+    if (!c || c.source === 'archived') return null
+    // put away, it is not waiting for an amount any more: no empty line in the months before it had one
+    if (row.archivedMonth != null) {
+      const first = firstMonthOf(engine, row.id)
+      if (first && compareMonths(month, first) < 0) return null
+    }
+    return c
   }
 
   function rowLine(row: Row, c: CellResult, amount: Money, over: Partial<StatementLine> = {}): StatementLine {

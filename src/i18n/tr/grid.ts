@@ -108,6 +108,7 @@ export const grid: Messages['grid'] = {
     howOften: 'Sıklık',
     onAScheduleThe: 'Düzenli bir kalemde tutar yalnızca kendi aylarına düşer; aradaki aylar boş kalır.',
     theAmountStaysIn: 'Tutar, sen değiştirene kadar sonraki her ayda kalır.',
+    showInOtherMonths: 'Bu satırı diğer aylarda da göster',
     howSure: 'Ne kadar kesin',
     rowDefault: (label) => `Satırın varsayılanı (${label})`,
     sourceChoice: (label, value, defaultFundedBy) => `${label}${value === defaultFundedBy ? ' (satırın varsayılanı)' : ''}`,
@@ -326,6 +327,7 @@ export const grid: Messages['grid'] = {
     staysEmpty: 'boş kalır',
     only: (month) => `Yalnızca ${month}.`,
     goesOnWith: (only, name, amount) => `${only} ${name}, ${amount} ile devam eder.`,
+    showsInNoOther: (only) => `${only} Satır başka hiçbir ayda görünmez. Geri getirmek için kutuyu yeniden işaretle ya da Hane → "Arşivlenen satırlar" altında "Geri getir"e bas.`,
   },
   funding: {
     savingsAccount: 'Birikim hesabı',

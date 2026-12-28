@@ -12,13 +12,14 @@ import { amountToInput, formatAmount, formatMonth, ordinalDay, parseAmount, unre
 import { readPref, writePref } from '@/app/prefs'
 import { useStore } from '@/app/store'
 import { cellKey, conversionCurrency, householdFx, rateInfo, typedAmount, type EngineOutput } from '@/engine'
+import { Check } from '@/components/Check'
 import { RepeatField } from '@/features/recurring/RepeatField'
 import {
   addMonths, cadenceOf, canCarryRule, certaintyOf, compareMonths, dateOn, dayOfDate, fromMinor, isArrivingRow, isDue, isTakenFromAccount, isoDateOfToday, lastDayOfMonth, newId, nextDue, parseMonth, payContext, payerContext, payerOf, rowPayer, isPaymentRow, isPayOffRow, repeatOf, runningSchedules, sameRepeat, scheduleCertainty, takesDay, toMinor, usualMethod, withStatus,
   type CellItem, type Conversion, type Household, type ItemStatus, type MonthKey, type RepeatChoice, type Repeating, type Row, type Tables,
 } from '@/model'
 import {
-  cellPut, clearCell, currencyHeldReason, derivedRowReason, endRecurringFrom, itemsFromCurrent, oneMonthValuesReplaced, planFollowing, refreshRates, rowInNewCurrency, saveRowMonth, setCellItems, setCellValue, skipRecurringMonth,
+  canStandAlone, cellPut, clearCell, currencyHeldReason, derivedRowReason, endRecurringFrom, itemsFromCurrent, oneMonthValuesReplaced, planFollowing, refreshRates, rowInNewCurrency, saveRowMonth, setCellItems, setCellValue, skipRecurringMonth,
   thirdCurrencyReason, type EditScope, type Mutation, type RuleTarget,
 } from '@/store'
 import { DaySelect, MethodSelect, PaidBySelect, UsualPaidFields, payingAdults } from '@/features/payments/PaidFields'
@@ -29,7 +30,7 @@ import { DoneDot } from '@/components/DoneDot'
 import { NativeSelect } from '@/components/NativeSelect'
 import { ConversionPanel } from './ConversionPanel'
 import { RateLine } from './RateLine'
-import { followingEffects, followingText, onlyThisMonthText } from './followingText'
+import { aloneText, followingEffects, followingText, onlyThisMonthText } from './followingText'
 import { fundingOptions as buildFundingOptions } from './funding'
 import { HELP } from '@/app/help'
 import { InfoTip, TipLabel } from '@/components/InfoTip'
@@ -124,8 +125,6 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
   /** The row as the dialog holds it, for what an amount follows when it says nothing itself. */
   const rowPays = { payDay, payMethodId, paidBy }
   /** The account an expense paid with this method comes out of, where the method says so (rule W2). */
-  /** What changed on the row itself and goes with the save; nothing when nothing did. */
-  const rowChange = newCurrency !== undefined || newCategory !== undefined || newPay || newPaidBy !== undefined ? { currency: newCurrency, categoryId: newCategory, pay: newPay, paidBy: newPaidBy } : undefined
   const locale = household.locale
   /** Rows driven by a schedule: no carry-forward, no single amount; the posted items are the content. */
   const isRecurringRow = engine.recurringRowIds.includes(row.id)
@@ -146,8 +145,12 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
   // other choice. A month that only carries (or is empty) has neither: money taken out of an account is a one-off
   // unless you say otherwise, and any other row opens on the choice you made last.
   const oneOff = isTakenFromAccount(row)
+  /** This month's amount is, or would be, the row's only one: the dialog then asks whether the other months show the row. */
+  const canBeAlone = useMemo(() => canStandAlone(tables, row.id, month), [tables, row.id, month])
+  /** The row was put away from every other month before: the box opens unticked. */
+  const isAlone = canBeAlone && row.archivedMonth != null
   const ownAmount = cell?.cell != null && cell.cell.mode !== 'inherit' && (cell.source === 'value' || cell.source === 'items')
-  const [scope, setScope] = useState<EditScope>(() => (ownAmount ? (cell.cell?.once ? 'this-month' : 'from-now-on') : oneOff ? 'this-month' : readPref<EditScope>('editScope', 'from-now-on')))
+  const [scope, setScope] = useState<EditScope>(() => (ownAmount ? (cell.cell?.once ? 'this-month' : 'from-now-on') : oneOff || isAlone ? 'this-month' : readPref<EditScope>('editScope', 'from-now-on')))
   /** The choice as you make it; it is remembered for the next month that has none of its own. */
   const pickScope = (next: EditScope) => {
     setScope(next)
@@ -254,6 +257,21 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
   const after = moved.engine.cells[cellKey(row.id, nextMonth)]
   /** What the month after goes on with when this month is this month's alone: its own amount, or what this month handed on until now. */
   const goesOn = after?.source === 'archived' ? undefined : after?.cell && after.cell.mode !== 'inherit' ? typedAmount(after) : moved.engine.cells[cellKey(row.id, month)]?.handsOn ?? null
+
+  // ----- "Show this row in the other months too" -----
+  const [inOthers, setInOthers] = useState(!isAlone)
+  /** What is saved is this month's alone: only then can the row do without its other months. */
+  const savesOnce = !ruleRuns && !isRecurringRow && scope === 'this-month' && (mode === 'value' ? !onSchedule : !willRepeat)
+  const alone = canBeAlone && savesOnce && !inOthers
+  const onceText = alone ? aloneText(month, locale) : onlyThisMonthText(month, isAlone ? null : goesOn, currency, locale)
+  const othersBox = canBeAlone && savesOnce && (
+    <Check label={T.showInOtherMonths} checked={inOthers} onChange={(e) => setInOthers(e.target.checked)} />
+  )
+
+  /** What changed on the row itself and goes with the save; nothing when nothing did. An amount for other months too brings the row back to them. */
+  const rowChange = newCurrency !== undefined || newCategory !== undefined || newPay || newPaidBy !== undefined || alone !== isAlone
+    ? { currency: newCurrency, categoryId: newCategory, pay: newPay, paidBy: newPaidBy, ...(alone !== isAlone ? { onlyIn: alone ? month : null } : {}) }
+    : undefined
 
   /** Another currency for the row: the digits on screen stay and are read in it. */
   function pickCurrency(next: string) {
@@ -558,9 +576,10 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
                       </>
                     ) : (
                       <p className="text-xs text-muted-foreground" data-testid="scope-says">
-                        {scope === 'from-now-on' ? followingText(month, following, locale, T.theAmountStaysIn) : onlyThisMonthText(month, goesOn, currency, locale)}
+                        {scope === 'from-now-on' ? followingText(month, following, locale, T.theAmountStaysIn) : onceText}
                       </p>
                     )}
+                    {othersBox}
                   </fieldset>
                 )}
                 <fieldset className="space-y-1.5">
@@ -788,8 +807,9 @@ export function CellEditor({ tables, engine, household, row, month, startRule, o
                     <p className="text-xs text-muted-foreground" data-testid="scope-says">
                       {scope === 'from-now-on'
                         ? [T.nothingHereRepeatsBy(formatAmount(itemsTotal, currency, locale)), followingEffects(following, locale)].filter(Boolean).join(' ')
-                        : onlyThisMonthText(month, goesOn, currency, locale)}
+                        : onceText}
                     </p>
+                    {othersBox}
                   </fieldset>
                 )}
                 {usualFields}

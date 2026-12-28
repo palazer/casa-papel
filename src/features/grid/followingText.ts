@@ -45,3 +45,6 @@ export function onlyThisMonthText(month: MonthKey, goesOn: Money | null | undefi
     : formatMonth(next, locale, 'long')
   return goesOn == null ? `${only} ${name} ${empty}.` : T.goesOnWith(only, name, formatAmount(goesOn, currency, locale))
 }
+
+/** The same sentence with the row put away from every other month: where it still shows, and how it comes back. */
+export const aloneText = (month: MonthKey, locale: string): string => T.showsInNoOther(T.only(formatMonth(month, locale, 'long')))

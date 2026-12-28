@@ -11,6 +11,15 @@ export const releases = {
   updated: 'Updated since you last looked',
   thisVersion: 'this version',
   notes: {
+    '1.16.0': {
+      title: 'One-time rows',
+      items: [
+        'A row for something you pay once can stand in its month alone: open its amount, pick "Only this month" and untick "Show this row in the other months too".',
+        'To bring it back, tick the box again, or use "Restore" under Household → "Archived rows".',
+        '"Archive or delete…" on the Statement now starts at the month on screen, not at today\'s. So does "Comes out of…" in a row\'s menu.',
+        'An archived row no longer leaves an empty line in the months before its first amount.',
+      ],
+    },
     '1.15.0': {
       title: 'Drag lines into order',
       items: [

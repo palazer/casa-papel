@@ -36,6 +36,14 @@ describe('describeRemoval', () => {
     expect(describeRemoval(t, { kind: 'row', id: idOf(t, 'rows', 'Other income') }, { ...OPTS, archiveFrom: '2027-01' }).archiveChanges[0]).toBe('Hidden from Jan 2027 on; its amounts in 12 later months no longer count')
   })
 
+  it('archiving a row that began later says that its empty line before goes too', () => {
+    const t = buildDemoTables()
+    const travel = (archiveFrom: string) => describeRemoval(t, { kind: 'row', id: idOf(t, 'rows', 'Travel') }, { ...OPTS, archiveFrom }).archiveChanges
+    expect(travel('2026-11')).toContain('Its empty line before Oct 2026 goes too')
+    // archived from its first amount on nothing of it is left to show, and before that it stays as it is
+    expect(travel('2026-10').join()).not.toContain('empty line')
+  })
+
   it('a row names its schedules, its followers and the virtual account it fills', () => {
     const t = buildDemoTables()
     const rent = idOf(t, 'rows', 'The flat – Rent')

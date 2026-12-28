@@ -653,6 +653,13 @@ month. A schedule that ended in a month that is over has nothing left to change 
 **K1. Something archived stops in a month and keeps its past.** An archived row shows nothing from that month on.
 An archived account leaves net worth with what it held: the part "accounts starting or ending" in N2.
 
+An archived row has no line on the Statement in the months before its first amount either: it is not waiting for one
+any more. So a row whose only amount is one month's, archived from the month after, shows in that month alone. That is
+what unticking "Show this row in the other months too" beside the amount does. No figure changes by it.
+
+> "Broker fee" is 450.00 in April, only this month, in a row for that month alone: the Statement has a line for it in
+> April, and none in March or May.
+
 A row that followed the archived row (M4) stops following and keeps what it showed: in every month before, its
 amounts, and nothing where it showed nothing. From that month on it goes on with the last amount it showed.
 

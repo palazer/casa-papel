@@ -494,6 +494,18 @@ describe('the Statement, the position', () => {
     expect(find(s, `acc:${gone.id}`)!.link).toBeUndefined()
   })
 
+  it('gives an archived row no line before its first amount, and one that never had any amount its empty line', () => {
+    const fee = row({ name: 'Fee', section: 'expense', archivedMonth: '2026-03', order: 'b0' })
+    const never = row({ name: 'Never used', section: 'expense', archivedMonth: '2026-03', order: 'b1' })
+    const open = row({ name: 'Still open', section: 'expense', order: 'b2' })
+    const t = tables({ household: [household()], rows: [fee, never, open], cells: [cellValue(fee.id, '2026-02', 80_00), cellValue(open.id, '2026-02', 10_00)] })
+    const shown = (m: MonthKey) => [fee, never, open].filter((r) => find(statementFor(t, m).s, r.id)).map((r) => r.name)
+    expect(shown('2026-01')).toEqual(['Never used', 'Still open'])
+    expect(shown('2026-02')).toEqual(['Fee', 'Never used', 'Still open'])
+    expect(shown('2026-03')).toEqual(['Still open'])
+    expectSound(t, months)
+  })
+
   it('groups what the household has by kind: savings, investments and other assets, in their own order inside each', () => {
     const one = account({ name: 'One', type: 'checking', tracked: false })
     const two = account({ name: 'Two', type: 'joint', openingBalance: 40_00, tracked: false, order: 'a1' })

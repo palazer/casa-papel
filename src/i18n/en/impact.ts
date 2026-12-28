@@ -53,6 +53,7 @@ export const impact = {
       sharersGetNothing: (names: string[], at: string) => `${quoteNames(names)} ${pick(names.length, 'takes a percentage of it and gets', 'take a percentage of it and get')} nothing from ${at}, until another rule is picked`,
       poolNotFilled: (pool: string, at: string) => `The virtual account "${pool}" is no longer filled from ${at}`,
       noLeftover: (account: string, at: string) => `"${account}" no longer receives the month's leftover from ${at}`,
+      noEmptyLine: (first: string) => `Its empty line before ${first} goes too`,
     },
   },
 

@@ -135,6 +135,7 @@ export const errors: Messages['errors'] = {
   notSavedMonthsOverStay: 'Kaydedilmedi: geçmiş aylar olduğu gibi kalıyor.',
   somethingElseSavedWhileQuestion: 'Soru açıkken başka bir şey kaydedildi. Hiçbir şey kaydedilmedi: yeniden kaydet.',
   rowGone: 'Bu satır artık yok.',
+  rowCannotStandAlone: (row) => `"${row}" tek bir ayda duramaz: başka bir ayda tutarı var ya da ona bağlı başka bir şey var.`,
   notCasaPapelExportFile: 'Bu bir Casa Papel dışa aktarım dosyası değil.',
   topUpMustMoreThan: 'Takviye sıfırdan büyük olmalı.',
   archivedRestoreFirst: (name, month) => `"${name}" ${month} ayında arşivlendi. Önce geri getir.`,

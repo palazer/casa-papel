@@ -8,6 +8,15 @@ export const releases: Messages['releases'] = {
   updated: 'Son baktığından beri güncellendi',
   thisVersion: 'bu sürüm',
   notes: {
+    '1.16.0': {
+      title: 'Tek seferlik satırlar',
+      items: [
+        'Bir kez ödediğin bir şeyin satırı yalnızca kendi ayında durabilir: tutarını aç, "Yalnızca bu ay" seç ve "Bu satırı diğer aylarda da göster" kutusunun işaretini kaldır.',
+        'Geri getirmek için kutuyu yeniden işaretle ya da Hane → "Arşivlenen satırlar" altında "Geri getir"e bas.',
+        'Bilanço\'daki "Arşivle veya sil…" artık bugünün ayından değil, ekrandaki aydan başlar. Satır menüsündeki "Nereden çıkar…" da öyle.',
+        'Arşivlenen bir satır, ilk tutarından önceki aylarda artık boş bir satır bırakmaz.',
+      ],
+    },
     '1.15.0': {
       title: 'Satırları sürükleyerek sırala',
       items: [

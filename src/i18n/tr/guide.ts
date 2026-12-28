@@ -45,7 +45,7 @@ export const guide: Messages['guide'] = {
       steps: [
         `Bir hücreye tıkla, örneğin bu ayda "Market"; "Tutar (EUR)" alanına yaz ve "Kaydet" düğmesine bas.`,
         `"Tekrarlar" altında, bu ayı ve sonraki ayları değiştirmek için "Bu ay ve sonrası" seçili kalsın, "Yalnızca bu ay" seç ya da tutarı "Düzenli olarak" koy. Sonraki aylar için yazılan yeni bir tutar onların tuttuğunun yerini alır ve seçimin altındaki satır önce o ayları adlandırır; tamam diye işaretlenmiş bir ay tutarını korur.`,
-        `Bir bölümün altındaki "Satır ekle" ile satır ekle: "Satırın adı", bölümün kategorisi varsa bir kategori, sonra "Ekle".`,
+        `Bir bölümün altındaki "Satır ekle" ile satır ekle: "Satırın adı", bölümün kategorisi varsa bir kategori, sonra "Ekle". Tek seferlik bir tutar için "Yalnızca bu ay" seç ve "Bu satırı diğer aylarda da göster" kutusunun işaretini kaldır: satır o zaman yalnızca o ayda durur.`,
         `"Önceki aylar (2)" içinde bulunulan aydan önceki ayları gösterir, sayı kaç tane olduğunu söyler; yeniden bu aydan başlamak için ona bir daha bas.`,
         `Bir ayı orada okuyup işaretlemek için ay adına tıkla → "Bilanço'da aç".`,
         `Planı, Tablo'nun araç çubuğundaki ya da Bilanço'nun son ayındaki "<yıl> yılını ekle" ile uzat.`,
@@ -308,7 +308,7 @@ export const guide: Messages['guide'] = {
       ],
       steps: [
         `Satır menüsü (Tablo'da ve Bilanço'da satır adının yanındaki "…") → "Arşivle veya sil…". Bilanço'da bir kategorinin, bir hesabın ve bir sanal hesabın da "…" menüsü vardır: bir hesabınki "Düzenle…" ve "Arşivle veya sil…" seçeneklerini içerir.`,
-        `"Şu aydan itibaren arşivle" altında bir ay seç → "Arşivle: <Ay> ve sonrası"; ya da "Önce bunları çöz" boşalınca "Sil".`,
+        `"Şu aydan itibaren arşivle" Bilanço'da ekrandaki aydan, Tablo'da ve Hane altında içinde bulunulan aydan başlar; istersen başka bir ay seç → "Arşivle: <Ay> ve sonrası"; ya da "Önce bunları çöz" boşalınca "Sil".`,
         `"Silmek şunları kaldırır" altında "Bu aylardan 2 tanesi geçmiş (Eyl–Eki 2026): onlar da değişir" yazıyorsa ve o aylar olduğu gibi kalmalıysa, onun yerine arşivle.`,
         `Fikrini mi değiştirdin? Hemen ardından geri al.`,
         `Yeni bir hane Bilanço'da hâlâ "Kurulum" gösterirken seçenek "Sil" diye okunur ve hemen siler; pencerenin altında "Geri al" ile birlikte "… silindi." belirir. Şeyin kendisinden fazlası değişecekse pencere yine açılır.`,

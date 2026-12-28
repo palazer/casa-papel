@@ -44,7 +44,7 @@ export const guide = {
       steps: [
         'Click a cell, "Groceries" in this month, say; type in "Amount in EUR" and press "Save".',
         'Under "Repeats", keep "This and following months" to change this month and the months after it, pick "Only this month", or put the amount "On a schedule". A new amount for the following months replaces what they held, and the line under the choice names those months first; a month that is ticked as done keeps its amount.',
-        'Add a row with "Add row" at the foot of a section: a "Row name", a category when the section has any, then "Add".',
+        'Add a row with "Add row" at the foot of a section: a "Row name", a category when the section has any, then "Add". For a one-time amount pick "Only this month" and untick "Show this row in the other months too": the row then stands in that month alone.',
         '"Earlier months (2)" shows the months before the current one, the number says how many; press it again to start at this month.',
         'Click a month name → "Open in the Statement" to read and tick that month there.',
         'Grow the plan with "Add <year>" in the Grid toolbar or at the last month of the Statement.',
@@ -307,7 +307,7 @@ export const guide = {
       ],
       steps: [
         'Row menu (the "…" beside a row\'s name in the Grid and on the Statement) → "Archive or delete…". On the Statement a category, an account and a virtual account have a "…" too: an account\'s holds "Edit…" and "Archive or delete…".',
-        'Choose "Archive from" a month → "Archive from <Month>"; or "Delete" once "Resolve these first" is empty.',
+        '"Archive from" starts at the month on screen on the Statement, and at the current one in the Grid and under Household; pick another if you like → "Archive from <Month>"; or "Delete" once "Resolve these first" is empty.',
         'If "Deleting removes" says "2 of these months are over (Sept–Oct 2026): they change too" and those months should stay as they were, archive it instead.',
         'Changed your mind? Undo right after.',
         'While a new household still shows "Setting up" on the Statement, the entry reads "Delete" and deletes at once; "Deleted …" appears at the foot of the window with "Undo". If more than the thing itself would change, the dialog still opens.',

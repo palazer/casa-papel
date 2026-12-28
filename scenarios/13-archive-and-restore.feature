@@ -18,6 +18,25 @@ Feature: Archiving and restoring
     And nothing has changed before June 2026
 
   @K1
+  Scenario: A row for one month alone shows in that month and in no other
+    Given an expense "Broker fee" with no amount yet
+    When I type 450.00 for "Broker fee" in April 2026, only this month, in a row for that month alone
+    Then the Statement of April 2026 shows "Broker fee" at 450.00
+    And the Statement of March 2026 has no line "Broker fee"
+    And the Statement of May 2026 has no line "Broker fee"
+    And "Current account" ends April 2026 with 7,750.00
+    And "Broker fee" is 0.00 in every month from May 2026 to December 2026
+
+  @K1 @K3
+  Scenario: A row for one month alone is restored to the other months
+    Given an expense "Broker fee" with no amount yet
+    And I type 450.00 for "Broker fee" in April 2026, only this month, in a row for that month alone
+    When I restore the row "Broker fee"
+    Then the Statement of March 2026 shows "Broker fee" at 0.00
+    And the Statement of May 2026 shows "Broker fee" at 0.00
+    And the Statement of April 2026 shows "Broker fee" at 450.00
+
+  @K1
   Scenario: An archived account is gone from net worth from its month on
     When I archive the account "Savings" from June 2026
     Then "Savings" ends May 2026 with 5,000.00

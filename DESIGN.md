@@ -898,6 +898,13 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
     about the total. The estimate dialog has the same line under "Applies to" (`The estimate stays in every later
     month until you change it.`, `April has no estimate.`). A change that reaches other months is always said in
     words before it is saved, never only after.
+  - *A row for one month alone.* Under `Only this month`, below its sentence, stands a `Check` "Show this row in the
+    other months too", ticked. Unticked, the row is archived from the month after in the same step as the amount, and
+    the sentence says so: `Only December 2026. The row shows in no other month. To bring it back, tick the box again,
+    or use "Restore" under Household → "Archived rows".` It is there only while the amount is the row's only one and
+    nothing else needs the row (`canStandAlone` in `src/store/alone.ts`), for a new row and for an old one, and under
+    "The total" of a list too. Such a row opens with the box unticked; ticking it, or choosing an amount that reaches
+    other months, brings the row back. It always starts ticked: no choice is remembered.
   - *The `RepeatField`*: one line in `text-xs`: a muted word, a `NativeSelect` (`h-7`) named `Repeats, <what>`,
     then `in` or `from` and a month select where the rhythm needs a month, or twelve small `Check`s for chosen
     months (a group `Months, <what>`, 4 across, 6 from `sm`). Under it a muted sentence always says where it lands
@@ -1088,7 +1095,10 @@ headers `z-20`, the label cells `z-10`, and the box is `isolate` so none of them
   current one, "Also changes", a note,
   and blockers in a destructive `Alert` "Resolve these first" that says where to fix each). Amounts in months that
   are over forbid nothing: the list says which months change and the choice is the reader's. An archive can start in
-  any month from the household's first; one before that is refused beside the field. Footer: Cancel, `Archive from
+  any month from the household's first; one before that is refused beside the field. It opens on the month on screen:
+  a screen that shows one month (the Statement) hands it to the dialog (`month`), and to every other dialog that says
+  "from <month> on" ("Comes out of…"); the Grid and Household show no single month and offer the current one.
+  An archived row has no line in the months before its first amount (`Its empty line before Dec 2026 goes too`). Footer: Cancel, `Archive from
   <month>` (`outline`), `Delete` (`destructive`, disabled with blockers). The words and the write come from the same scan
   (`describeRemoval` and `planRemoval`/`planArchive` in `src/store/impact.ts`), so they cannot disagree, and every
   removal is one undoable commit ("You can undo this right after"). Archived things are listed with Restore under
